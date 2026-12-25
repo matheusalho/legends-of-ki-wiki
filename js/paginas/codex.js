@@ -158,14 +158,25 @@
   $('#folhas').addEventListener('keydown', function (e) { if (aberto !== null && (e.key === 'Escape' || (e.key === 'Enter' && e.target.matches('[data-num]')))) { e.preventDefault(); e.stopPropagation(); fecha(true); } });
 
   /* ---------- textos ---------- */
+  /* o ritmo medido: um Goku de nível 200 com a Explosive, nas caçadas das duas primeiras páginas */
+  function ritmo(q) {
+    var RAPIDO = 88, LENTO = 75, faz = function (t) { var o = W.ondeCai(t[0])[0]; return o ? Math.ceil(t[1] / o.media) : 0; };
+    var l = D.codex[0].itens.concat(D.codex[1].itens).map(function (t) { return { id: t[0], ab: faz(t) }; }).filter(function (x) { return x.ab; }); if (!l.length) return '';
+    var meio = l.map(function (x) { return x.ab; }).sort(function (a, b) { return a - b; })[l.length >> 1], raros = l.filter(function (x) { return x.ab > meio * 2; }), min = function (ab, r) { return Math.round(ab / r / 5) * 5; };
+    var comuns = l.filter(function (x) { return x.ab <= meio * 2; }).map(function (x) { return x.ab; });
+    return '<li><b>Quanto demora:</b> num teste com um Goku de nível 200, usando a <a href="magias.html#explosive">Explosive</a>, morreram de ' + LENTO + ' a ' + RAPIDO + ' bichos por minuto nas caçadas mais fracas. Nesse ritmo, juntar os ' + q + ' de cada item das páginas 1 e 2 leva de ' + min(Math.min.apply(null, comuns), RAPIDO) + ' a ' + min(Math.max.apply(null, comuns), LENTO) + ' minutos.' +
+      (raros.length ? ' ' + (raros.length === 1 ? 'A exceção é ' : 'As exceções são ') + raros.map(function (x) { return '<a href="itens.html#' + x.id + '">' + W.esc(W.itens[x.id].n) + '</a>'; }).join(' e ') + ', que são bem mais raros: conte de ' + min(raros[0].ab, RAPIDO) + ' a ' + min(raros[raros.length - 1].ab, LENTO) + ' minutos.' : '') + '</li>';
+  }
   function textos() {
     var teto = Math.ceil(B.teto / (D.codex[0].itens.length * B.por_tarefa + B.por_pagina)), q = D.codex[0].itens[0][1];
-    $('#como').innerHTML = '<ul><li>Abra a Central Z, aba Codex, e entregue ' + q + ' de cada item. Conta o que está na mochila e no Depot. <b>Os itens entregues são destruídos.</b></li>' +
+    $('#como').innerHTML = '<ul><li>Abra a Central Z, aba Codex, e entregue ' + q + ' de cada item. <b>Os itens entregues são destruídos.</b></li>' +
+      '<li><b>Na janela da caçada, deixe o destino do item em Guardar.</b> O Codex conta a mochila e o que está em <b>Materiais</b>, no Depot. O item que a caçada manda para o Depot fica fora dos Materiais, junto com as peças, e ali não conta. Já foi para lá? Pare a caçada, abra o Depot, clique no item e use “Levar para a mochila”.</li>' +
       '<li>A sua XP não mexeu depois de uma entrega? É normal. O jogo soma Codex, chefes e Bestiário e arredonda para um número inteiro antes de dar o <a href="bonus-xp.html">bônus de XP</a>. A diferença pode aparecer só no próximo item.</li>' +
       '<li>As páginas não têm tranca. Você pode começar por qualquer uma e ir pulando entre elas.</li>' +
       '<li>O bônus é para sempre: até ' + pct(B.xp_teto) + ' de XP e ' + pct(B.teto) + ' de poder. Cada item dá ' + pct(B.por_tarefa) + ' de poder, e a página inteira dá mais ' + W.dec(B.por_pagina, 1) + '%.</li>' +
       '<li>O poder chega ao teto com ' + teto + ' páginas completas. Depois disso, as outras só somam XP. A conta inteira está em <a href="bonus-xp.html">Bônus de XP</a>.</li>' +
       '<li>Comece pelas caçadas que dão 3 itens ou mais ao mesmo tempo: cada abate vale por três. Quando elas acabarem, vá para as de 1 item.</li>' +
+      ritmo(q) +
       '<li>Com a página completa abre a troca do que sobrar: itens repetidos dela mais ouro viram fragmentos do mesmo tier. O limite renova na segunda, às 6h.</li></ul>';
     var rb = Object.keys(pede).filter(function (id) { return reborn(+id).length; }).length;
     $('#gasta').innerHTML = '<ul><li><b><a href="imbuements.html">Imbuements</a>.</b> Todos pedem itens do Codex. Se você está perto dos ' + q + ', entregue primeiro.</li>' +

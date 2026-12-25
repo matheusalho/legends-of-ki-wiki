@@ -18,6 +18,7 @@
   var v = function (n, html) { poe('[data-v="' + n + '"]', html); };
   v('guerreiros', TODOS.length); v('primeira-nv', primeira.nv);
   v('pocoes-livres', junta(D.pocoes.filter(function (p) { return p.nv === 1; }).map(function (p) { return '<a href="itens.html#pocoes">' + esc(p.n) + '</a>'; })));
+  (function (p) { if (p) v('livre-ate', p.livre - 1); })(D.pocoes.filter(function (p) { return p.livre; })[0]);
   if (bless) v('bless-pts', W.plural(bless.pts, 'ponto', 'pontos')); else W.$$('[data-se="bless"]').forEach(function (e) { e.remove(); });
   var mg = missao('e05'); if (mg) v('missao-grupo', ' A missão <a href="missoes.html#' + mg.id + '">' + esc(mg.n) + '</a> ainda paga ' + W.n(mg.rec.ouro) + ' de ouro na primeira vez.');
   (function () {
@@ -47,19 +48,21 @@
       primeira.lm[b].forEach(function (d) {
         var x = W.itens[d[0]]; if (!x || vistos[x.id] || x.c === 'Moedas') return; vistos[x.id] = 1;
         if (x.ln && x.ln !== linha && !x.v) return;                      // peça de outra classe que o NPC não compra: nem vale pegar
-        if (x.c === 'Fragmentos' && l.depot.some(function (y) { return y.c === x.c; })) return;      // uma linha só para as várias raridades
-        l[/^(Itens do Codex|Fragmentos|Materiais)$/.test(x.c) ? 'depot' : x.ln && x.ln !== linha ? 'vender' : 'guardar'].push(x);
+        if (x.c === 'Fragmentos' && l.guardar.some(function (y) { return y.c === x.c; })) return;      // uma linha só para as várias raridades
+        l[x.ln && x.ln !== linha ? 'vender' : 'guardar'].push(x);
       });
     });
-    var ordem = function (x) { return x.cx ? 0 : x.c === 'Fragmentos' ? 1 : 2; };
-    l.depot.sort(function (a, b) { return ordem(a) - ordem(b); });
+    var ordem = function (x) { return x.cx ? 0 : x.c === 'Fragmentos' ? 1 : x.c === 'Materiais' ? 2 : 3; };
+    l.guardar.sort(function (a, b) { return ordem(a) - ordem(b); });
     $('#destinos').innerHTML = [
-      ['Guardar', 'inventario', 'Fica na mochila. Serve para comida e para peça da sua classe que você vai vestir.', l.guardar],
+      ['Guardar', 'inventario', 'Fica com você. Use para o item do <a href="codex.html">Codex</a>, que assim já conta na entrega, e para fragmento, material, comida e peça da sua classe.', l.guardar],
       ['Vender', 'moeda', 'Vira ouro na hora. Peça de outra classe só serve para isso.', l.vender],
-      ['Depot', 'depot', 'O seu armazém, que abre de qualquer lugar. O Codex aceita os itens direto dele.', l.depot]
+      ['Depot', 'depot', 'O seu armazém, que abre de qualquer lugar. Use para a peça que você quer guardar para depois. Não mande item do Codex para cá: ele só conta quando volta para a mochila.', l.depot]
     ].map(function (c) {
       return '<div><h4>' + icone(c[1]) + c[0] + '</h4><p>' + c[2] + '</p>' + (c[3].length ? '<ul>' + c[3].map(function (x) { return '<li>' + W.liga.item(x.id, x.cx ? 'Item do Codex' : x.c === 'Fragmentos' ? 'E as outras raridades' : '', 26) + '</li>'; }).join('') + '</ul>' : '<p class="nota">Nada desta caçada.</p>') + '</div>';
     }).join('');
+    $('#destinos-g').hidden = !!g;
+    $('#destinos-g').innerHTML = g ? '' : '<button type="button" class="btn fino" data-nivel>Escolher meu guerreiro</button> Sem isso, as peças de todas as classes aparecem em Vender.';
   }
 
   function premio(r) {
@@ -199,7 +202,7 @@
     D.chefes.forEach(function (b) { add(b.entra, W.liga.chefe(b.id, 'Chefe, ' + W.n(b.ouro) + ' de ouro', 38)); });
     D.tiers.forEach(function (t) { var x = peca(t); add(t.nv, elo('oficina.html', x ? W.itemImg(x.id, 34) : icone('forja'), 'Peças ' + t.fam, 'Equipamento do tier ' + t.T)); });
     D.pocoes.forEach(function (p) { add(p.nv, elo('itens.html#pocoes', W.img('itens/' + p.cid + '.png', 34), p.n, W.n(p.cura) + ' de ' + p.o)); });
-    D.imbuements.graus.forEach(function (x) { add(x[1], elo('imbuements.html', icone('imbuements'), 'Imbuement ' + x[0], '+' + x[2] + '% no efeito escolhido')); });
+    D.imbuements.graus.forEach(function (x, k) { add(x[1], elo('imbuements.html', icone('imbuements'), 'Imbuement ' + x[0], W.maiusc(W.imbueBonus(k)))); });
     add(20, elo('cidade.html#torneio', icone('ranking'), 'Torneios', 'Ouro de graça todo dia'));
     add(20, elo('cidade.html#guilda', icone('guilda'), 'Guilda', 'Já dá para fundar a sua'));
     add(50, elo('cidade.html#casas', icone('centralz'), 'Casas', 'Você já pode dar lance'));

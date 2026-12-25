@@ -27,7 +27,7 @@
       ['missoes', 'Missões', 'diaria', 'Missões e conquistas, com os prêmios']]],
     ['Equipamento e cidade', [
       ['oficina', 'Oficina', 'forja', 'Montar, evoluir, melhorar e desmontar peças'],
-      ['imbuements', 'Imbuements', 'imbuements', 'Os 4 efeitos e a lista de materiais'],
+      ['imbuements', 'Imbuements', 'imbuements', 'Bônus para arma, armadura e capacete, e os materiais'],
       ['cidade', 'Cidade', 'guilda', 'O que pegar de graça todo dia, casas e guilda']]]
   ];
 
@@ -164,6 +164,13 @@
   W.elemento = function (k) { return Object.prototype.hasOwnProperty.call(ELEM, k) ? ELEM[k][0] : (k.charAt(0).toUpperCase() + k.slice(1)).replace(/-/g, ' '); };
   W.temRes = D.bichos.concat(D.chefes).some(function (x) { return x.res; });
   W.temElemento = D.bichos.concat(D.chefes).some(function (x) { return Object.keys(x.res || {}).some(function (k) { return k !== 'tudo'; }); });      // hoje o jogo publica um número só, para todo dano
+  W.maiusc = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+  /* o bônus de um grau de Imbuement em cada peça: "arma +8%, armadura e capacete +4%" */
+  W.imbueBonus = function (k) {
+    var por = {}, l = []; D.imbuements.efeitos.forEach(function (e) { por[e.p] = e.graus[k].pct; });
+    Object.keys(por).forEach(function (p) { var x = l.filter(function (y) { return y[1] === por[p]; })[0]; if (x) x[0].push(p); else l.push([[p], por[p]]); });
+    return l.map(function (x) { return x[0].join(' e ') + ' +' + x[1] + '%'; }).join(', ');
+  };
   /* a resistência acompanha o nível: [{ pct, de, ate }], ou null se um dia isso deixar de ser verdade */
   W.faixasRes = (function () {
     var m = {}; if (!W.temRes || W.temElemento) return null;

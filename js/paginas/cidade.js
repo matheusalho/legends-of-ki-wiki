@@ -67,7 +67,7 @@
       ['Vados', 'vip', 'Mostra as ofertas em coins.', 'Loja, aba Loja'],
       ['Dr. Brief', 'centralz', 'Recebe os itens do <a href="codex.html">Codex</a>.', 'Central Z, aba Codex']]],
     ['patio', 'Pátio do Palácio', 'depot', 'ouro', [
-      ['Baú do equipamento', 'depot', 'Dá o kit da sua profissão, uma vez por personagem. Fica no fim do tapete.'],
+      ['Baú do equipamento', 'depot', 'Dá o kit da sua profissão, uma vez por personagem, e 3 dias de <a href="bonus-xp.html">Conta VIP</a>, uma vez por conta. Fica no fim do tapete.'],
       ['Estátuas', 'personagem', 'Cada uma mostra a ficha de um <a href="guerreiros.html">guerreiro</a>.'],
       ['Os 8 mestres', 'personagem', 'Ficam na Torre das Profissões. Pise na plataforma da sua cor para ir ao andar do seu, que mostra as transformações e evolui você.', 'botão Perfil']]],
     ['comercio', 'Rua do comércio', 'comercio', 'terra', [
@@ -82,7 +82,7 @@
     ['guildas', 'Guildas', 'guilda', 'terra', [['Yamcha', 'guilda', 'Funda uma <a href="#guilda">guilda</a> ou deixa você entrar numa.', 'botão Guilda']]],
     ['banco', 'Banco e depósito', 'depot', 'terra', [
       ['Mr. Satan', 'moeda', 'Guarda o seu ouro no banco. O aluguel da casa sai daqui primeiro.'],
-      ['Lunch', 'depot', 'Abre o seu depósito de itens.', 'botão Depot']]],
+      ['Lunch', 'depot', 'Abre o seu depósito de itens. Com mais de 255 itens, ele vem em páginas, e a busca procura só na página aberta.', 'botão Depot']]],
     ['treino', 'Treino e arena', 'ranking', 'terra', [
       ['Mr. Popo', 'personagem', 'Leva você ao <a href="#treino">treino</a>.', 'Aventuras, aba Treino', 1],
       ['Locutor', 'ranking', 'Faz a inscrição nos <a href="#torneio">torneios</a>.', 'Aventuras, aba Torneio', 1]]],

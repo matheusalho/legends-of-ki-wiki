@@ -134,7 +134,7 @@
     ['Funda em Místico', 'A peça Lendária vira Mística e nunca falha. Pede ' + CUSTO['Místico'] + ' Fragmentos Lendários e 3 materiais iguais de <a href="imbuements.html">Imbuement Powerful</a>.'],
     ['Melhore de +1 a +10', 'Até o +5 nunca falha: gasta ouro e 1 cópia Comum da mesma peça. Do +6 em diante gasta ouro e itens do Codex e pode falhar. Se falhar, a peça não quebra nem desce, e a próxima tentativa ganha 2% de chance.'],
     ['Transfira antes de trocar de peça', 'Achou uma peça melhor? Passe a forja para ela. Tem de ser da mesma raridade e do mesmo tipo, do mesmo tier ou um acima. A antiga fica +0. Custa ouro.'],
-    ['Trave as que você quer guardar', 'Peça travada não vende, não desmonta e não entra como peça sobrando na evolução.']
+    ['Trave as que você quer guardar', 'Peça travada não vende, não desmonta e não entra como peça sobrando na evolução. Peça com <a href="imbuements.html">Imbuement</a> também não é gasta na forja nem na evolução.']
   ].map(function (p) { return '<li><h3>' + p[0] + '</h3><p>' + p[1] + '</p></li>'; }).join('');
 
   /* ---------- conjuntos ---------- */

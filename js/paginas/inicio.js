@@ -36,7 +36,7 @@
     D.chefes.forEach(function (b) { poe(b.entra, W.chefeImg(b.id, 38), 'Chefe ' + b.n, W.n(b.ouro) + ' de ouro por vitória', 'chefes.html#' + b.id); });
     D.tiers.forEach(function (t) { poe(t.nv, '<span class="fig"><img class="pix" src="' + W.icone('forja') + '" alt=""></span>', 'Peças ' + t.fam, 'Equipamento do tier ' + t.T, 'oficina.html'); });
     D.pocoes.forEach(function (p) { poe(p.nv, W.img('itens/' + p.cid + '.png', 34), p.n, 'Recupera ' + W.n(p.cura) + ' de ' + p.o, 'itens.html#pocoes'); });
-    D.imbuements.graus.forEach(function (x) { poe(x[1], '<span class="fig"><img class="pix" src="' + W.icone('imbuements') + '" alt=""></span>', 'Imbuement ' + x[0], '+' + x[2] + '% no efeito que você escolher', 'imbuements.html'); });
+    D.imbuements.graus.forEach(function (x, k) { poe(x[1], '<span class="fig"><img class="pix" src="' + W.icone('imbuements') + '" alt=""></span>', 'Imbuement ' + x[0], W.maiusc(W.imbueBonus(k)), 'imbuements.html'); });
     poe(20, '<span class="fig"><img class="pix" src="' + W.icone('guilda') + '" alt=""></span>', 'Guilda e torneio', 'Você já pode fundar uma guilda e lutar no torneio', 'cidade.html');
     poe(50, '<span class="fig"><img class="pix" src="' + W.icone('bless') + '" alt=""></span>', 'A morte deixa de ser protegida', 'Compre as bênçãos antes de testar mapa novo', 'guia.html#morte');
     poe(D.reborn.passos[0].nv, '<span class="fig"><img class="pix" src="' + W.icone('reborn') + '" alt=""></span>', 'Reborn', 'Dá para renascer. Comece a juntar os itens antes', 'reborn.html');
