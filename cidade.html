@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cidade · Wiki do Legends of Ki</title>
+<meta name="description" content="O que pegar de graça todo dia na cidade do Legends of Ki, quem é cada morador, torneios, treino, casas, guilda, mochilas e bonecos.">
+<meta name="theme-color" content="#06080f">
+<link rel="icon" href="img/arte/emblema.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wiki.css">
+<link rel="stylesheet" href="css/cidade.css">
+</head>
+<body data-pagina="cidade">
+<main>
+  <div class="conteudo">
+    <div class="cabeca"><img class="pix" src="img/icones/guilda.png" alt=""><div><h1>Cidade</h1><p>O que pegar de graça hoje, com quem falar para cada coisa e como funcionam torneio, treino, casa e guilda.</p></div></div>
+    <nav class="chips atalhos" aria-label="Partes desta página">
+      <a class="chip" href="#moradores">Quem é quem</a><a class="chip" href="#torneio">Torneios</a><a class="chip" href="#treino">Treino</a><a class="chip" href="#casas">Casas</a><a class="chip" href="#guilda">Guilda</a><a class="chip" href="#mochilas">Mochilas e bonecos</a>
+    </nav>
+
+    <section id="diario">
+      <div class="topo-dia"><h2>De graça todo dia</h2><div class="barra" aria-hidden="true"><i id="dia-barra"></i></div><p id="dia-conta" role="status"></p><button type="button" class="btn fino" id="dia-limpa">Desmarcar tudo</button></div>
+      <ul class="dia-lista" id="dia-lista"></ul>
+      <p class="nota">Está na ordem do caminho, da entrada da cidade para cima. As marcas ficam só neste navegador e somem sozinhas à meia-noite. Horta e pesca valem uma vez para cada personagem.</p>
+      <div class="selos" data-selos="jogo tela"></div>
+    </section>
+
+    <section id="moradores">
+      <h2>Quem é quem na cidade</h2>
+      <div class="cidade">
+        <div class="mapa-cx">
+          <div class="mapa" id="mapa" role="group" aria-label="Partes da cidade"></div>
+          <p class="nota">O norte fica em cima. Você nasce embaixo, ao lado do portal. É um desenho para se achar, sem escala. Toque numa parte para ver só quem fica ali.</p>
+        </div>
+        <div>
+          <div class="filtros"><label class="campo busca"><span class="lupa"></span><span class="fora">Buscar morador ou serviço</span><input id="q" type="search" placeholder="Forja, banco, missões…" autocomplete="off"></label><button type="button" class="btn fino" id="todos" hidden>Ver a cidade toda</button></div>
+          <div id="gente"></div>
+        </div>
+      </div>
+      <div class="texto"><p>Para falar com alguém no computador, clique nele com o botão direito. Quase tudo também abre pelos botões no alto da tela, sem andar.</p>
+      <p id="quest">No nível 50 aparece a missão dos moradores. Uma seta no chão leva você até os mais importantes, e no fim você escolhe um presente: uma nuvem, uma aura ou um dragão, que deixa o guerreiro mais rápido (+30 de velocidade). No nível 150 você escolhe outro.</p></div>
+      <div class="selos" data-selos="tela"></div>
+    </section>
+
+    <section id="torneio">
+      <h2>Torneios</h2>
+      <div class="texto"><p>São lutas 1 contra 1, automáticas, com o Locutor, no jardim de treino. A partir do nível 20. Cada luta dura até 3 minutos, e se ninguém cair vence quem tiver mais vida. Ninguém morre nem perde nada.</p></div>
+      <div class="rola"><table class="tabela simples quadro"><thead><tr><th scope="col"></th><th scope="col">Torneio Relâmpago</th><th scope="col">Torneio de Artes Marciais</th></tr></thead><tbody>
+        <tr><th scope="row">Lutadores</th><td>4</td><td>8</td></tr>
+        <tr><th scope="row">Fases</th><td>Semifinal e final</td><td>Quartas, semifinal e final</td></tr>
+        <tr><th scope="row">Quem ganha ouro</th><td>Só o campeão</td><td>1º, 2º e 3º lugar</td></tr>
+      </tbody></table></div>
+      <div class="colunas">
+        <div class="texto"><h3>Contra o computador</h3><p>Começa na hora, numa arena só sua. O ouro é pago uma vez por dia em cada torneio, então dá para ganhar os dois hoje. O prêmio cresce com o seu nível, e a janela do Locutor mostra o valor.</p></div>
+        <div class="texto"><h3>Contra jogadores</h3><p>Você entra na fila e continua caçando. Quando chamarem, tem 60 segundos para entrar na arena. O ouro também sai uma vez por dia e é separado do outro. Aqui a vida dos dois aumenta e a cura vale a metade.</p></div>
+      </div>
+      <p class="dica">Poção e Senzu não funcionam no torneio. Antes de se inscrever, deixe pelo menos uma magia de cura na barra.</p>
+      <div class="selos" data-selos="tela"></div>
+    </section>
+
+    <section id="treino">
+      <h2>Treino</h2>
+      <div class="texto"><p>O treino sobe a habilidade da sua arma sem caçar, por até 8 horas por dia. Fale com o Mr. Popo, no jardim de treino. São três jeitos, e as 8 horas valem para a soma deles.</p></div>
+      <p class="nota">Os números comparam com o treino dos Cell Jr, que é o 1x daqui.</p>
+      <ul class="modos">
+        <li><b>Com os Cell Jr</b><strong>1x</strong><span>Numa sala só sua, com dois Cell Jr que não morrem. É o único jeito de treinar escudo.</span></li>
+        <li><b>Arma de treino no jardim</b><strong>1,5x</strong><span>No boneco do jardim. Você pode fechar o jogo: o treino segue até a arma acabar.</span></li>
+        <li><b>Arma de treino na sala VIP ou em casa</b><strong>2x</strong><span>Na sala do VIP ou no boneco de treino da sua casa. Também segue com o jogo fechado.</span></li>
+      </ul>
+      <div class="texto"><p>Cada arma dá 4 horas de treino e custa coins, na Loja. As horas se somam e só andam enquanto você treina. Para começar, use a arma que está na mochila: o guerreiro vai direto treinar.</p></div>
+      <h3>O que cada guerreiro treina</h3>
+      <ul class="treinos" id="treinos"></ul>
+      <div class="selos" data-selos="tela"></div>
+    </section>
+
+    <section id="casas">
+      <h2>Casas</h2>
+      <div class="texto"><p>Toda casa vai a leilão. Você dá o lance na Central Z, aba Houses, a partir do nível 50. Só cabe 1 casa por conta.</p></div>
+      <div id="casas-t"></div>
+      <div class="texto"><ul>
+        <li>O primeiro lance abre 7 dias de leilão. No fim, leva quem deu mais.</li>
+        <li>O ouro do lance sai da mochila na hora e volta inteiro se alguém cobrir.</li>
+        <li>O aluguel é cobrado sozinho a cada 30 dias. Sai primeiro do banco, até com o jogo fechado, e depois da mochila. Deixe uma reserva com o Mr. Satan.</li>
+        <li>Com 7 dias de atraso você perde a casa. Se entregar por conta própria, o ouro não volta e a decoração some.</li>
+        <li>Dentro dela você põe decoração, chama convidados e pode ter o boneco que treina 2x.</li>
+      </ul></div>
+      <div class="selos" data-selos="jogo tela"></div>
+    </section>
+
+    <section id="guilda">
+      <h2>Guilda</h2>
+      <div class="texto"><p id="guilda-p"></p></div>
+      <div id="guilda-t"></div>
+      <div class="texto"><p id="guilda-b"></p></div>
+      <div class="selos" data-selos="jogo tela"></div>
+    </section>
+
+    <section id="mochilas">
+      <h2>Mochilas e bonecos</h2>
+      <div class="texto"><p>São enfeite e não dão poder. Para trocar, abra a Central Z, aba Cosméticos, ou fale com o Oolong. <span id="moch-t"></span></p></div>
+      <h3 id="moch-h">Mochilas por nível</h3>
+      <ul class="vitrine" id="moch"></ul>
+      <h3>Mochilas de conquista</h3>
+      <ul class="vitrine" id="moch-c"></ul>
+      <h3>Bonecos da história</h3>
+      <div class="texto"><p>Um para cada saga. Você escolhe um para expor na sua Sala de Troféus.</p></div>
+      <ul class="vitrine grande" id="bon"></ul>
+      <div class="selos" data-selos="jogo"></div>
+    </section>
+  </div>
+</main>
+<noscript><p style="padding:20px">A Wiki precisa do JavaScript ligado para montar as tabelas.</p></noscript>
+<script src="dados/dados.js"></script>
+<script src="js/base.js"></script>
+<script src="js/paginas/cidade.js"></script>
+</body>
+</html>

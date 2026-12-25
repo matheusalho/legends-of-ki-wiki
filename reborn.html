@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reborn · Wiki do Legends of Ki</title>
+<meta name="description" content="O que juntar para renascer e para cada transformação do Reborn: nível, ouro, itens, onde cai cada um e quantos abates faltam.">
+<meta name="theme-color" content="#06080f">
+<link rel="icon" href="img/arte/emblema.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wiki.css">
+<link rel="stylesheet" href="css/reborn.css">
+</head>
+<body data-pagina="reborn">
+<main>
+  <div class="conteudo">
+    <div class="cabeca"><img class="pix" src="img/icones/reborn.png" alt=""><div><h1>Reborn</h1><p id="frase"></p></div></div>
+
+    <div class="quem-vai"><span id="de-quem"></span><div class="rostos" id="rostos" role="group" aria-label="Ver a trilha de qual guerreiro"></div></div>
+    <ol class="trilha" id="trilha" aria-label="Os passos do Reborn"></ol>
+
+    <section id="passo" class="passo" aria-labelledby="passo-t"></section>
+
+    <h2 id="total-t">Tudo o que ainda falta até o último passo</h2>
+    <p class="texto suave" id="total-n"></p>
+    <div id="total"></div>
+    <div class="selos"><span data-selo="jogo"></span><span data-selo="tela"></span></div>
+
+    <h2 id="fica">O que fica e o que muda ao renascer</h2>
+    <div class="colunas fica">
+      <section class="texto">
+        <h3>Fica com você</h3>
+        <ul>
+          <li><b>A vida e o ki dos níveis antigos.</b> Eles continuam somando, e você ainda ganha <span data-vk></span> de cada.</li>
+          <li><b>As habilidades e o Nível de Ki.</b> Não voltam ao começo.</li>
+          <li><b>O progresso.</b> Os itens entregues no <a href="codex.html">Codex</a>, os abates do <a href="bestiario.html">Bestiário</a> e os pontos de <a href="chefes.html">chefe</a> não são apagados. O <a href="bonus-xp.html">bônus de XP</a> dos três já vale no nível 1.</li>
+          <li><b>O Depot e o ouro.</b> Do ouro sai só o custo do Reborn.</li>
+          <li><b>Os conjuntos de magias.</b> A barra põe um cadeado nas <a href="magias.html">magias</a> acima do seu nível e pula elas. Uma barra só, com magias de vários níveis, serve para a subida toda.</li>
+        </ul>
+      </section>
+      <section class="texto">
+        <h3>Muda</h3>
+        <ul>
+          <li><b>O nível volta a 1.</b> A forma e a roupa também mudam.</li>
+          <li><b>O equipamento sai do corpo.</b> Peça que pede nível vai para a mochila, com a mesma raridade e a mesma forja, até você poder vestir de novo.</li>
+          <li><b>O <a href="imbuements.html">Imbuement</a> pausa.</b> Se ele pede um nível acima do seu, para de valer, e o tempo dele não corre.</li>
+          <li><b>Os chefes fecham por um tempo.</b> Para entrar na arena, você precisa ter o nível dela de novo.</li>
+          <li><b>O ouro e os itens pedidos são gastos.</b></li>
+          <li><b>O jogo desconecta.</b> É só entrar de novo.</li>
+          <li><b>Não tem como desfazer.</b></li>
+        </ul>
+      </section>
+    </div>
+    <p class="dica" id="exemplo"></p>
+    <div class="selos"><span data-selo="testado"></span></div>
+
+    <h2 id="muda-t">O que muda no seu guerreiro</h2>
+    <div class="texto" id="muda-n"></div>
+    <div id="muda"></div>
+    <div class="selos"><span data-selo="jogo"></span><span data-selo="tela"></span></div>
+
+    <h2>Antes de renascer</h2>
+    <div class="texto" id="antes"></div>
+    <div class="selos"><span data-selo="jogo"></span><span data-selo="tela"></span><span data-selo="medido"></span></div>
+
+    <section id="volta">
+      <h2>A subida de volta</h2>
+      <div class="texto" id="volta-t"></div>
+      <ol class="elos caminho" id="caminho"></ol>
+      <div class="texto" id="volta-n"></div>
+      <div class="selos"><span data-selo="medido"></span></div>
+    </section>
+  </div>
+</main>
+<noscript><p style="padding:20px">A Wiki precisa do JavaScript ligado para montar as tabelas.</p></noscript>
+<script src="dados/dados.js"></script>
+<script src="js/base.js"></script>
+<script src="js/paginas/reborn.js"></script>
+</body>
+</html>

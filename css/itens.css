@@ -1,0 +1,84 @@
+/* Itens: a busca "Onde cai?", a lista e a ficha */
+.onde { position: relative; z-index: 6; margin: 0 0 8px; }
+.onde h2 { margin: 0 0 10px; }
+.procura { position: relative; max-width: 560px; }
+.procura .campo { height: 48px; font-size: 16px; }
+.procura ul { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none; max-height: 392px; overflow: auto; border-radius: 10px; border: 1px solid var(--linha2); background: #0d1220; box-shadow: 0 18px 44px rgba(0,0,0,.65); }
+.procura li { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 10px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+.procura li small { margin-left: auto; font-weight: 400; font-size: 12.5px; color: var(--suave); text-align: right; }
+.procura li[aria-selected="true"], .procura li:hover { background: rgba(255,157,28,.17); }
+.procura li.nada { color: var(--suave); font-weight: 400; cursor: default; background: none; }
+.sugere { margin: 14px 0 0; }
+.sugere p { margin: 0 0 8px; color: var(--suave); font-size: 13.5px; }
+.sugere button.elo { font: 600 14px/1.3 var(--corpo); text-align: left; }
+.achou { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin: 16px 0 6px; }
+.achou .elo { font-size: 17px; }
+.onde .tabela th, #ficha .tabela th { position: static; }
+.onde .tabela.simples { font-size: 14.5px; }
+.grupo td { padding: 14px 10px 6px !important; border: 0 !important; background: none !important; font-weight: 700; font-size: 13.5px; color: var(--ouro); }
+.grupo.fora-nv td { color: var(--suave); }
+.convite { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 12px 0 0; color: var(--suave); font-size: 13.5px; }
+
+/* categorias com a figura de um item de cada */
+.cats { margin: 0 0 12px; }
+.cats .chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 7px; }
+.cats .chip[data-c=""] { padding-left: 13px; }
+.cats .chip small { font-weight: 400; color: var(--suave); }
+.cats .chip[aria-pressed="true"] small { color: #ffe9c2; }
+.so-cel { display: none; }
+.ordena select { color: var(--texto); font-size: 15px; }
+.ordena { display: inline-flex; align-items: center; gap: 8px; color: var(--suave); font-size: 13.5px; }
+.marcas { gap: 4px 22px; margin-bottom: 8px; } .marcas:empty { display: none; }
+#tabela .serve { font-size: 13px; color: #cfd5e4; line-height: 1.45; }
+#tabela .elo.pq, .vende .elo.pq { font-weight: 400; font-size: 13.5px; gap: 6px; }
+#tabela td .mini b { color: #dbe0ec; font-weight: 600; }
+
+/* poções e vendas */
+.pocoes tr.fam td { padding: 16px 10px 6px; font: 400 18px/1.2 var(--titulo); letter-spacing: .03em; color: var(--creme); background: none !important; }
+.pocoes tr.sua td { background: rgba(255,157,28,.12); }
+.tag { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 5px; font: 600 12px/1.4 var(--corpo); color: #1c1204; background: var(--ouro); white-space: nowrap; }
+.pocoes td.nome .fig { margin-right: 10px; }
+.pocoes tr.longe td { color: #9aa3b8; }
+.vende h3 { margin-top: 6px; }
+
+/* ficha */
+.palco.item { min-height: 0; align-items: center; }
+.palco.item .vitrine { flex: none; display: grid; place-items: center; width: 178px; height: 178px; margin-left: auto; border-radius: 50%; background: radial-gradient(circle, rgba(255,206,110,.42), rgba(255,157,28,.13) 52%, transparent 70%); }
+.palco.item .vitrine .fig { filter: drop-shadow(0 0 1px #000) drop-shadow(0 10px 8px rgba(0,0,0,.55)); }
+.palco.item .quem p { text-wrap: pretty; }
+.palco.item .etiqueta { color: var(--ouro); font-weight: 700; }
+.usos { margin: 0; padding: 0 0 0 18px; }
+.usos li { margin: 6px 0; color: #cfd5e4; }
+.usos a { font-weight: 600; }
+.quem-usa { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; padding: 0; list-style: none; }
+.quem-usa a { display: flex; align-items: flex-end; gap: 8px; padding: 6px 14px 0 8px; height: 58px; border-radius: 8px; border: 1px solid var(--linha); background: linear-gradient(180deg, color-mix(in srgb, var(--cor) 22%, #0a0d17), #0a0d17); color: #fff; font-weight: 600; text-decoration: none; }
+.quem-usa a:hover { border-color: var(--cor); }
+.quem-usa img { height: 50px; width: auto; }
+.quem-usa span { align-self: center; padding-bottom: 6px; }
+.juntar { margin: 30px 0 0; }
+.juntar h2 { margin-top: 0; }
+.juntar .linha { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.juntar .campo.num input { width: 44px; font-size: 18px; text-align: right; }
+.juntar .campo.num { font-size: 15px; }
+.juntar .barra { flex: 1 1 200px; height: 12px; }
+.juntar p { margin: 12px 0 0; color: #cfd5e4; max-width: 74ch; }
+.elos .elo.este { border-color: var(--ouro); background: linear-gradient(180deg, rgba(232,144,26,.38), rgba(138,71,8,.3)); }
+.tabela tr.este td { background: rgba(255,157,28,.12); }
+
+@media (max-width: 720px) {
+  .cats { display: none; } .so-cel { display: block; }
+  .filtros select.escolha { flex: 1 1 calc(50% - 5px); min-width: 0; height: 44px; }
+  .ordena { flex: 1 1 calc(50% - 5px); min-width: 0; } .ordena > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .ordena select { width: 100%; }
+  .onde { padding: 16px 12px; }
+  .palco.item { flex-direction: column-reverse; align-items: stretch; gap: 0; }
+  .palco.item .vitrine { width: 132px; height: 132px; margin: -6px auto 2px; } .palco.item .vitrine .fig { --px: 92px !important; }
+  .palco.item .quem { flex: none; align-self: stretch; }
+  .palco.item { background-image: linear-gradient(180deg, rgba(6,9,18,.2), rgba(6,9,18,.86) 58%), url(../img/arte/cenario_goku.webp); }
+  [data-onde] .dupla .fig { --px: 32px !important; } [data-onde] .dupla .fig + .fig { margin-left: -19px; }
+  .onde .tabela td, .onde .tabela th { padding-left: 4px; padding-right: 4px; }
+  .tabela .quanto .mini { font-size: 15px; color: inherit; margin: 0; }
+  .pocoes tr.fam td, .grupo td { padding-left: 6px !important; }
+  #ficha .fatos div:last-child:nth-child(odd) { grid-column: span 2; }
+  .juntar { padding: 16px 14px; }
+  .elos.larga > li, .elos.larga > li .elo { width: 100%; }
+}

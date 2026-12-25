@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Itens · Wiki do Legends of Ki</title>
+<meta name="description" content="Todos os itens do Legends of Ki: onde cada um cai, a chance por abate, para que serve, quanto custa e quanto o NPC paga.">
+<meta name="theme-color" content="#06080f">
+<link rel="icon" href="img/arte/emblema.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wiki.css">
+<link rel="stylesheet" href="css/itens.css">
+</head>
+<body data-pagina="itens">
+<main>
+  <div class="conteudo">
+    <div id="lista">
+      <div class="cabeca"><img class="pix" src="img/icones/inventario.png" alt=""><div><h1>Itens</h1><p>Onde cai, para que serve e quanto vale. Toque num item para ver a ficha dele. Procurando outra coisa? Veja as <a href="#pocoes">poções da barra</a> ou <a href="#vender">o que vender</a>.</p></div></div>
+
+      <section class="painel onde" aria-labelledby="t-onde">
+        <h2 id="t-onde">Onde cai?</h2>
+        <div class="procura">
+          <label class="campo"><span class="lupa"></span><span class="fora">Nome do item</span><input id="onde-q" type="text" role="combobox" aria-expanded="false" aria-controls="onde-op" aria-autocomplete="list" placeholder="Digite o item que você quer achar" autocomplete="off" spellcheck="false"></label>
+          <ul id="onde-op" role="listbox" aria-label="Itens encontrados" hidden></ul>
+        </div>
+        <div id="onde-r"></div>
+      </section>
+
+      <h2 id="todos">Todos os itens</h2>
+      <div class="chips cats" id="cats" role="group" aria-label="Categoria"></div>
+      <div class="filtros">
+        <label class="campo busca"><span class="lupa"></span><span class="fora">Buscar item, uso ou bicho</span><input id="q" type="search" placeholder="Item, uso ou bicho" autocomplete="off"></label>
+        <select class="escolha so-cel" id="cat" aria-label="Categoria"></select>
+        <select class="escolha" id="tier" aria-label="Tier ou página do Codex"></select>
+        <select class="escolha" id="linha" aria-label="Linha de equipamento"></select>
+        <label class="ordena"><span>Ordem</span><select class="escolha" id="ordem"></select></label>
+      </div>
+      <div class="filtros marcas" id="marcas"></div>
+      <p class="conta" id="conta" role="status"></p>
+      <div id="tabela"></div>
+      <div class="selos"><span data-selo="jogo"></span></div>
+
+      <h2 id="pocoes">Poções da barra de ações</h2>
+      <div class="texto"><p>As poções fortes não ficam na mochila. Você põe a poção na barra de ações, e o jogo cobra o ouro a cada uso.</p></div>
+      <div id="tab-pocoes"></div>
+      <div class="texto" id="dica-pocoes"></div>
+      <div class="selos"><span data-selo="tela"></span><span data-selo="medido"></span></div>
+
+      <h2 id="vender">O que vender</h2>
+      <div id="tab-vender"></div>
+      <div class="selos"><span data-selo="jogo"></span></div>
+      <h3>Como vender</h3>
+      <div class="texto">
+        <ul>
+          <li><b>Durante a caçada:</b> na janela da caçada, antes de iniciar, escolha o destino de cada item: Guardar, Vender ou Depot. O que estiver em Vender vira ouro sozinho.</li>
+          <li><b>Depois dela:</b> no Inventário, o botão <b>Despachar loot</b> vende ou manda para o Depot o que você marcar. O que o Codex ainda pede, o que você está vestindo e as peças raras ou forjadas ficam fora do “Vender tudo”.</li>
+          <li><b>Para outro jogador:</b> item que o NPC não compra pode valer ouro na Loja, aba Leilão. O leilão fica com <span id="taxa"></span> da venda.</li>
+        </ul>
+        <div id="nao-venda"></div>
+      </div>
+      <div class="selos"><span data-selo="tela"></span></div>
+    </div>
+    <article id="ficha" hidden></article>
+  </div>
+</main>
+<noscript><p style="padding:20px">A Wiki precisa do JavaScript ligado para montar as tabelas.</p></noscript>
+<script src="dados/dados.js"></script>
+<script src="js/base.js"></script>
+<script src="js/paginas/itens.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+/* Chefes: a fila de faixas com a arte de cada um, a conta da luta e o contador de vitórias */
+
+/* trilha dos marcos: cada trecho termina numa esfera que acende quando o marco é alcançado (igual à do Bestiário) */
+.trilha { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; margin: 0; padding: 0; list-style: none; }
+.trilha li { display: grid; grid-template-columns: minmax(0, 1fr) 24px; align-items: center; row-gap: 5px; }
+.trilha .fio { height: 8px; background: #0a0e18; border: solid var(--fria); border-width: 1px 0; overflow: hidden; }
+.trilha li:first-child .fio { border-left-width: 1px; border-radius: 5px 0 0 5px; }
+.trilha .fio i { display: block; height: 100%; width: var(--p); background: linear-gradient(90deg, #e8780e, #ffd35a); transition: width .25s; }
+.trilha .bola { width: 24px; height: 24px; color: #7d879d; background: radial-gradient(circle at 34% 28%, #3a4562, #1c2439 60%, #131a2b); box-shadow: 0 0 0 1px var(--fria); }
+.trilha .ok .bola { color: #a3150b; background: radial-gradient(circle at 34% 28%, #fff3bf, #ffb52b 38%, #e4780c 78%, #9c4a05); box-shadow: 0 0 8px rgba(255,170,50,.5); }
+.trilha .leg { grid-column: 1 / -1; padding: 0 2px 0 8px; text-align: right; font-size: 13px; line-height: 1.35; color: var(--suave); }
+.trilha .leg b { display: block; color: #fff; font-size: 15px; font-variant-numeric: tabular-nums; }
+.trilha .ok .leg b { color: var(--ouro); }
+.trilha.so li { grid-template-columns: minmax(0, 1fr) 14px; }
+.trilha.so .fio { height: 6px; }
+.trilha.so .bola { width: 14px; height: 14px; font-size: 0; }
+
+/* conta da luta */
+.conta-luta { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px 44px; align-items: center; margin: 0 0 18px; padding: 16px 20px; }
+.conta-luta p { margin: 0; color: #cfd5e4; } .conta-luta p b { color: #fff; }
+.conta-luta #meu p { margin-bottom: 12px; }
+.par { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 16px; align-items: center; }
+.par + .par { margin-top: 10px; }
+.par .rot { font-weight: 600; }
+.par .chip { min-width: 40px; font-variant-numeric: tabular-nums; }
+.campo.dps { display: inline-flex; width: 150px; } .campo.dps input { width: 100%; }
+button.link { padding: 0; border: 0; background: none; color: var(--ouro); font-weight: 600; text-decoration: underline; text-decoration-color: rgba(255,211,90,.4); text-underline-offset: 3px; }
+button.link:hover { text-decoration-color: currentColor; }
+.sei { margin: 12px 0 0; } .sei summary { cursor: pointer; width: fit-content; min-height: 34px; display: flex; align-items: center; color: var(--ouro); font-size: 14px; }
+.sei summary::before { content: ""; width: 7px; height: 7px; margin-right: 9px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.sei[open] summary::before { transform: rotate(45deg) translate(-2px, -1px); }
+.sei summary::-webkit-details-marker { display: none; }
+.sei .linha { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.sei .campo.num input { width: 52px; }
+
+/* fila de chefes */
+.fila { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.faixa { position: relative; isolation: isolate; overflow: hidden; min-height: 226px; padding: 16px 22px 18px; border-radius: 12px; border: 1px solid var(--linha); background: #090c15; }
+.faixa:hover { border-color: var(--ouro); }
+.faixa:focus-within { border-color: var(--linha2); }
+.faixa > .arte { position: absolute; z-index: -1; right: 0; top: 0; bottom: 0; width: 540px; max-width: 100%; background: right center / cover no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 46%); mask-image: linear-gradient(90deg, transparent, #000 46%); transition: filter .2s; }
+.faixa.fechado > .arte { filter: brightness(.62) saturate(.7); }
+.faixa.fechado:hover > .arte { filter: none; }
+.faixa .dentro { max-width: 640px; }
+.faixa h2 { margin: 0; font: 400 31px/1.15 var(--titulo); letter-spacing: .025em; }
+.faixa h2 a { text-decoration: none; }
+.faixa h2 span { display: inline-block; padding-right: .1em; transform: skewX(-6deg); transform-origin: 0 100%; background: linear-gradient(180deg, #fff6cf 8%, #ffd35a 40%, #ff9d1c 68%, #e2650c 94%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.faixa h2 a::after { content: ""; position: absolute; inset: 0; }   /* a faixa toda abre a ficha */
+.faixa .quando { margin: 1px 0 0; color: var(--suave); } .faixa .quando b { color: var(--ouro); } .faixa .quando .sim { color: var(--verde); }
+.faixa .como { margin: 6px 0 0; color: #dde3f0; max-width: 58ch; text-shadow: 0 1px 3px #000; }
+.numeros { display: grid; grid-template-columns: repeat(4, max-content); gap: 4px 30px; margin: 12px 0 0; }
+.numeros dt { font-size: 12.5px; color: var(--suave); }
+.numeros dd { margin: 0; font-weight: 700; font-size: 17px; color: #fff; font-variant-numeric: tabular-nums; }
+.veredito { margin: 8px 0 0; font-weight: 600; font-size: 14px; } .veredito.sim { color: var(--verde); } .veredito.nao { color: #ff9b91; }
+.placar { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; margin: 12px 0 0; width: fit-content; }
+.vit { display: inline-flex; border-radius: 7px; border: 1px solid var(--linha); background: #0b0f1b; overflow: hidden; }
+.vit:focus-within { border-color: var(--ouro); }
+.vit button { width: 36px; height: 36px; border: 0; background: rgba(40,46,68,.85); font: 700 18px/1 var(--corpo); }
+.vit button:hover { background: rgba(255,196,90,.2); color: #fff; }
+.vit input { width: 50px; border: 0; background: none; outline: none; text-align: center; font-weight: 700; color: var(--ouro); font-variant-numeric: tabular-nums; }
+.placar .trilha { width: 190px; }
+.placar .txt { font-size: 13px; color: var(--suave); }
+.divisa { display: flex; align-items: center; gap: 12px; padding: 4px 0; color: var(--ouro); font-weight: 700; font-size: 13.5px; }
+.divisa::before, .divisa::after { content: ""; height: 2px; background: linear-gradient(90deg, transparent, var(--ouro)); flex: 0 0 28px; }
+.divisa::after { flex: 1; background: linear-gradient(90deg, var(--ouro), transparent); }
+
+/* retrato: um recorte da arte, para a tabela e as ligações */
+.retrato { flex: none; width: 58px; height: 46px; border-radius: 6px; background: no-repeat 84% 8% / auto 168%; box-shadow: 0 0 0 1px var(--fria); }
+.elo:hover .retrato { box-shadow: 0 0 0 1px var(--ouro); }
+.retrato.p { width: 34px; height: 34px; }
+
+/* ficha */
+.palco.chefe { min-height: 330px; background: #090c15; }
+.palco.chefe .arte { position: absolute; z-index: -1; inset: 0; background: center 22% / cover no-repeat; }
+.palco.chefe .arte::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,9,18,.9) 0%, rgba(6,9,18,.66) 38%, rgba(6,9,18,0) 66%); }
+.palco.chefe .quem { max-width: 520px; }
+.fatos.quatro { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.vitorias { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px 40px; align-items: center; margin-top: 30px; }
+.vitorias h2 { margin: 0 0 6px; }
+.vitorias .linha { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+.vitorias .vit button { width: 44px; height: 42px; } .vitorias .vit input { width: 66px; font-size: 18px; }
+.vitorias #progresso p { margin: 0 0 14px; color: #cfd5e4; } .vitorias #progresso p b { color: #fff; }
+.eu td { background: rgba(255,157,28,.1); }
+.tabela td.nome small.meu { color: var(--ouro); }
+#grupo .quem { white-space: nowrap; } #grupo th, #ficha th { white-space: normal; }
+.junto-luta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 12px; }
+
+@media (max-width: 960px) { .conta-luta, .vitorias { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) {
+  .conta-luta { padding: 14px; margin-bottom: 14px; } .par { display: flex; justify-content: space-between; gap: 10px; } .par .chips { flex-wrap: nowrap; } .campo.dps { width: 140px; }
+  .trilha .leg { font-size: 12px; } .trilha .leg b { font-size: 14px; }
+  .faixa { padding: 128px 14px 16px; }
+  .faixa > .arte { bottom: auto; left: 0; width: 100%; max-width: none; height: auto; aspect-ratio: 528 / 224; background-size: 100%; background-position: center top; -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent); mask-image: linear-gradient(180deg, #000 62%, transparent); }
+  .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .placar { width: 100%; } .placar .trilha { flex: 1; width: auto; min-width: 120px; } .placar .txt { flex-basis: 100%; }
+  .vit button { height: 40px; width: 40px; }
+  .palco.chefe { min-height: 0; padding-top: 128px; } .palco.chefe .arte { bottom: auto; aspect-ratio: 528 / 224; background-position: center top; } .palco.chefe .arte::after { background: linear-gradient(180deg, rgba(9,12,21,0) 45%, #090c15 98%); }
+  .fatos.quatro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 721px) and (max-width: 1340px) {                         /* tela média: a tabela de comparar quebra os títulos em duas linhas */
+  #tabela th { white-space: normal; height: 52px; } #tabela th, #tabela td { padding-left: 7px; padding-right: 7px; }
+}
+@media (min-width: 721px) and (max-width: 1200px) {                         /* e tira o soco e as fases, que continuam na ficha */
+  #tabela tr > :nth-child(5), #tabela tr > :nth-child(8) { display: none; }
+  #tabela td.nome { min-width: 170px; }
+}
+@media (max-width: 1100px) { .placar .txt { flex-basis: 100%; } }                      /* a frase não fica em cima da arte */

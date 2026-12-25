@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magias · Wiki do Legends of Ki</title>
+<meta name="description" content="Magias do Legends of Ki: nível, ki, recarga e força de cada ataque, as curas, os apoios e o desenho dos quadrados que cada área acerta.">
+<meta name="theme-color" content="#06080f">
+<link rel="icon" href="img/arte/emblema.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wiki.css">
+<link rel="stylesheet" href="css/magias.css">
+</head>
+<body data-pagina="magias">
+<main>
+  <div class="conteudo">
+    <div id="lista">
+      <div class="cabeca"><img class="pix" src="img/magias/genki-dama.png" alt=""><div><h1>Magias</h1><p>Veja qual ataque bate mais no seu nível, quanto ki ele gasta e quais quadrados ele acerta.</p><p class="atalhos" id="atalhos"></p></div></div>
+      <div class="quem-m" id="quem" role="group" aria-label="Magias de qual guerreiro"></div>
+
+      <div id="com-lista">
+        <div id="melhores"></div>
+        <div class="filtros">
+          <label class="campo busca"><span class="lupa"></span><span class="fora">Buscar magia ou efeito</span><input id="q" type="search" placeholder="Nome ou efeito" autocomplete="off"></label>
+          <div class="chips" id="tipos" role="group" aria-label="Tipo de magia"></div>
+          <label class="marcar"><input type="checkbox" id="so-minhas"> Só as que eu já posso usar</label>
+        </div>
+        <p class="conta" id="conta" role="status"></p>
+        <div id="tabela"></div>
+        <h2>Como ler a força</h2>
+        <div class="texto">
+          <ul>
+            <li><b>Força</b> é um número para comparar ataques. Uma magia de força 200 bate o dobro de uma de força 100, no mesmo nível e na mesma forma.</li>
+            <li>O dano sobe com o seu nível e com o poder de ki da sua forma. Por isso a ordem entre as magias não muda, mas todas ficam mais fortes quando você evolui. <a href="guerreiros.html">Ver as transformações</a></li>
+            <li>Magia de vários acertos já vem com todos eles somados. Nas de área, a força vale para <b>cada bicho</b> atingido.</li>
+            <li><b>Força por mil de ki</b> mostra qual rende mais antes de o ki acabar. <b>Força por segundo</b> divide a força pela recarga.</li>
+          </ul>
+          <div class="selos" id="selos-tab"></div>
+        </div>
+
+        <h2 id="comparar">Área ou alvo único: quando vale a pena</h2>
+        <p class="texto">Escolha duas ou três magias de ataque e mexa no número de bichos juntos.</p>
+        <div id="comparador"></div>
+      </div>
+      <div id="sem-lista" hidden></div>
+
+      <div id="barra-cx">
+      <h2 id="barra">Como a barra usa as magias</h2>
+      <div class="barra-ex" aria-hidden="true"><span><b>1</b>recarregando</span><span><b>2</b>falta ki</span><span class="sai"><b>3</b>sai esta</span><span><b>4</b>espera a vez</span><span><b>5</b>espera a vez</span></div>
+      <div class="texto">
+        <ul>
+          <li>A barra lê os quadrados da esquerda para a direita e usa <b>o primeiro que puder</b>. A ordem é a prioridade.</li>
+          <li>Ataque, cura e apoio dividem um relógio só: sai cerca de <b>uma magia por segundo</b>, somando tudo.</li>
+          <li id="pocoes"></li>
+          <li>Cada quadrado aceita condições, como “vida menor que 50%”. Todas precisam ser verdadeiras. Sem condição, a ação sai sempre que puder.</li>
+          <li>Magia acima do seu nível fica com um cadeado, e a barra pula ela.</li>
+          <li>Nas magias de área, a condição “Área” conta os bichos que estão dentro do desenho da magia.</li>
+          <li>Magia de área não precisa de alvo: sai em volta de você ou para o lado que você olha. As de alvo único precisam de um bicho marcado, dentro do alcance.</li>
+          <li>Deixe o apoio para quando não houver bicho por perto. No meio do grupo, ele toma a vez de um ataque.</li>
+          <li>A magia de alvo único rende mais em bicho com a vida cheia, longe do grupo. Com vários em volta, use a de área.</li>
+          <li id="demora"></li>
+          <li>Shift + clique num quadrado usa a ação na hora.</li>
+        </ul>
+        <div class="selos" id="selos-barra"></div>
+      </div>
+      </div>
+
+      <div id="desenhos-cx">
+        <h2 id="desenhos">O desenho de todas as áreas</h2>
+        <div id="desenhos-l"></div>
+      </div>
+    </div>
+    <article id="ficha" hidden></article>
+  </div>
+</main>
+<noscript><p style="padding:20px">A Wiki precisa do JavaScript ligado para montar as tabelas.</p></noscript>
+<script src="dados/dados.js"></script>
+<script src="js/base.js"></script>
+<script src="js/paginas/magias.js"></script>
+</body>
+</html>

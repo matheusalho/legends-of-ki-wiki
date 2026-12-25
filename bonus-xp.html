@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bônus de XP · Wiki do Legends of Ki</title>
+<meta name="description" content="Todas as fontes de XP extra do Legends of Ki e a conta de quanto elas rendem juntas: VIP, poção de XP, Codex, chefes e Bestiário.">
+<meta name="theme-color" content="#06080f">
+<link rel="icon" href="img/arte/emblema.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wiki.css">
+<link rel="stylesheet" href="css/calculadora.css">
+<link rel="stylesheet" href="css/bonus-xp.css">
+</head>
+<body data-pagina="bonus-xp">
+<main>
+  <div class="conteudo">
+    <div class="cabeca"><img class="pix" src="img/icones/vip.png" alt=""><div><h1>Bônus de XP</h1><p>Marque o que você tem e veja por quanto a sua XP é multiplicada e o que vale mais a pena buscar agora.</p></div></div>
+
+    <section class="calc" aria-label="Calculadora de XP">
+      <div class="escolhas">
+        <fieldset class="op"><legend>Ligado agora</legend><div class="sims"><button type="button" class="chip" id="vip">Conta VIP<small></small></button><button type="button" class="chip" id="pocao">Poção de XP<small></small></button></div></fieldset>
+        <fieldset class="op"><legend>Bônus para sempre, em %</legend><div class="tres" id="tres"></div>
+          <button type="button" class="btn fino" id="meu">Usar o meu progresso</button>
+          <p class="nota" id="meu-nota"></p></fieldset>
+        <div class="op"><label class="nome" for="cac">Caçada</label><select class="escolha" id="cac"></select></div>
+        <div class="op"><label class="nome" for="abates">Abates por hora</label><div class="campo num"><input id="abates" type="number" inputmode="numeric" min="0" max="20000" step="10"></div><p class="nota">Conte os abates de 10 minutos e multiplique por 6.</p></div>
+      </div>
+      <div class="resultado" id="resultado" aria-live="polite"></div>
+    </section>
+
+    <h2>O que rende mais para você agora</h2>
+    <div id="ganhos"></div>
+
+    <h2>Todas as fontes de XP extra</h2>
+    <div id="fontes"></div>
+    <div class="selos" data-selos="tela jogo"></div>
+
+    <h2>Como a conta funciona</h2>
+    <div class="texto" id="como"></div>
+    <div class="selos" data-selos="medido"></div>
+
+    <h2>Quando usar a poção</h2>
+    <div class="texto" id="dicas"></div>
+    <div class="selos" data-selos="tela"></div>
+  </div>
+</main>
+<noscript><p style="padding:20px">A Wiki precisa do JavaScript ligado para montar as tabelas.</p></noscript>
+<script src="dados/dados.js"></script>
+<script src="js/base.js"></script>
+<script src="js/paginas/bonus-xp.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Missões · Wiki do Legends of Ki</title>
+<meta name="description" content="Todas as missões e conquistas do Legends of Ki, em ordem, com o nível, o prêmio em ouro, XP e fragmentos, e o que falta fazer.">
+<meta name="theme-color" content="#06080f">
+<link rel="icon" href="img/arte/emblema.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wiki.css">
+<link rel="stylesheet" href="css/missoes.css">
+</head>
+<body data-pagina="missoes">
+<main>
+  <div class="conteudo">
+    <div class="cabeca"><img class="pix" src="img/icones/diaria.png" alt=""><div><h1>Missões</h1><p>O jogo confere sozinho o que você já cumpriu. Para receber, abra a aba Missões da Central Z ou fale com o Dende, no palácio. Mais abaixo estão as <a href="#conquistas">conquistas</a>.</p></div></div>
+    <div id="soma"></div>
+    <div class="chips" id="filtro" role="group" aria-label="Quais missões mostrar"></div>
+    <p class="conta" id="conta" role="status"></p>
+    <div id="missoes"></div>
+    <div class="selos"><span data-selo="jogo"></span><span data-selo="tela"></span></div>
+
+    <h2 id="conquistas">Conquistas</h2>
+    <div class="texto"><p>Conquista não dá poder: dá pontos e um título para mostrar aos outros. Quanto mais difícil, mais pontos.</p></div>
+    <div id="pontos"></div>
+    <div id="lista-conquistas"></div>
+    <div class="selos"><span data-selo="jogo"></span></div>
+    <p class="nota">O que você marca aqui fica guardado só neste navegador. Não muda nada no jogo.</p>
+  </div>
+</main>
+<noscript><p style="padding:20px">A Wiki precisa do JavaScript ligado para montar as tabelas.</p></noscript>
+<script src="dados/dados.js"></script>
+<script src="js/base.js"></script>
+<script src="js/paginas/missoes.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+/* Calculadoras: usado por oficina.html, imbuements.html e bonus-xp.html. De um lado o que o jogador escolhe, do outro o resultado. */
+.calc { display: grid; grid-template-columns: 336px minmax(0, 1fr); grid-template-rows: auto 1fr; margin: 0 0 12px; border: 1px solid var(--linha2); border-radius: 12px; background: var(--placa); }
+.calc > .escolhas, .calc > .extra { padding: 18px 20px 20px; min-width: 0; }
+.calc > .extra { grid-column: 1; padding-top: 0; }
+.calc > .resultado { grid-column: 2; grid-row: 1 / span 2; padding: 18px 22px 20px; border-left: 1px solid var(--linha); min-width: 0; }
+.op { margin: 0 0 16px; padding: 0; border: 0; min-width: 0; }
+.op:last-child { margin-bottom: 0; }
+.op > legend, .op > label.nome { display: block; padding: 0; margin: 0 0 6px; font: 600 13px/1.35 var(--corpo); color: var(--suave); }
+.op select.escolha { width: 100%; }
+.op .campo { width: 100%; }
+
+/* botões com figura */
+.quadros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.quadro { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-height: 66px; padding: 7px 4px 6px; border-radius: 8px; border: 1px solid var(--linha); background: rgba(12,16,28,.9); color: #d6dcec; font: 600 12.5px/1.2 var(--corpo); text-align: center; }
+.quadro:hover:not(:disabled) { border-color: var(--linha2); color: #fff; }
+.quadro[aria-pressed="true"] { color: #fff; border-color: var(--ouro); background: linear-gradient(180deg, rgba(232,144,26,.55), rgba(110,56,8,.5)); }
+.quadro:disabled { opacity: .4; cursor: default; }
+.quadro small { display: block; font-weight: 400; color: var(--suave); }
+.quadro[aria-pressed="true"] small { color: #ffe7bd; }
+.chip:disabled { opacity: .4; cursor: default; }
+.chip small { display: block; font-weight: 400; font-size: 12px; color: var(--suave); }
+.chip[aria-pressed="true"] small { color: #ffe7bd; }
+
+/* o que a conta diz */
+.alvo { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; }
+.alvo h2 { margin: 0; }
+.alvo h2 a { color: inherit; text-decoration: none; } .alvo h2 a:hover { color: var(--ouro); }
+.alvo p { margin: 2px 0 0; color: #b9c1d6; }
+.resultado .tabela td { padding-top: 6px; padding-bottom: 6px; }
+.resultado .tabela th { height: 34px; background: none; }
+.resultado .tabela tr:last-child td { border-bottom-color: transparent; }
+.resultado .tabela td.nome { min-width: 0; }
+.resultado td.nome > .mini { margin-left: 42px; }
+.qtd { font: 400 20px/1 var(--titulo); letter-spacing: .03em; color: var(--ouro); }
+.fecho { margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid var(--linha); color: #dbe0ec; }
+.fecho p { margin: 0 0 6px; max-width: 74ch; } .fecho p:last-child { margin: 0; }
+.fecho b { color: #fff; }
+.resultado .selos { margin-top: 12px; }
+.linha-op { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 12px; }
+.linha-op label { color: var(--suave); font-weight: 600; font-size: 13px; }
+
+.texto ul { padding-left: 22px; }
+
+/* uma coluna só quando a tela é estreita, ou quando o menu do lado come o espaço */
+@media (max-width: 860px), (min-width: 961px) and (max-width: 1240px) {
+  .calc { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .calc > .escolhas, .calc > .extra { padding: 16px 14px; }
+  .calc > .resultado { grid-column: 1; grid-row: auto; border-left: 0; border-top: 1px solid var(--linha); padding: 16px 14px 18px; }
+  .calc > .extra { border-top: 1px solid var(--linha); }
+}
+@media (max-width: 720px) {
+  .elos { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .elos .elo { display: flex; width: 100%; }
+  .elos.pares { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

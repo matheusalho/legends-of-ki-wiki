@@ -1,0 +1,87 @@
+/* Bestiário: as 3 fases, a galeria e o anotador de abates */
+
+/* trilha das fases: três trechos, cada um termina numa esfera que acende quando o marco é alcançado */
+.trilha { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; margin: 0; padding: 0; list-style: none; }
+.trilha li { display: grid; grid-template-columns: minmax(0, 1fr) 24px; align-items: center; row-gap: 5px; }
+.trilha .fio { height: 8px; background: #0a0e18; border: solid var(--fria); border-width: 1px 0; overflow: hidden; }
+.trilha li:first-child .fio { border-left-width: 1px; border-radius: 5px 0 0 5px; }
+.trilha .fio i { display: block; height: 100%; width: var(--p); background: linear-gradient(90deg, #e8780e, #ffd35a); transition: width .25s; }
+.trilha .bola { width: 24px; height: 24px; color: #7d879d; background: radial-gradient(circle at 34% 28%, #3a4562, #1c2439 60%, #131a2b); box-shadow: 0 0 0 1px var(--fria); }
+.trilha .ok .bola { color: #a3150b; background: radial-gradient(circle at 34% 28%, #fff3bf, #ffb52b 38%, #e4780c 78%, #9c4a05); box-shadow: 0 0 8px rgba(255,170,50,.5); }
+.trilha .leg { grid-column: 1 / -1; padding: 0 2px 0 10px; text-align: right; font-size: 13px; line-height: 1.35; color: var(--suave); }
+.trilha .leg b { display: block; color: #fff; font-size: 15px; font-variant-numeric: tabular-nums; }
+.trilha .ok .leg b { color: var(--ouro); }
+.trilha.so li { grid-template-columns: minmax(0, 1fr) 12px; }
+.trilha.so .fio { height: 5px; }
+.trilha.so .bola { width: 12px; height: 12px; font-size: 0; }
+
+.painel.fases { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px 36px; align-items: center; margin: 0 0 18px; padding: 16px 20px; }
+.fases p { margin: 0; color: #cfd5e4; }
+.fases #legenda > p { margin: 0 0 12px; }
+.fases b { color: #fff; }
+.fases .elos { margin-top: 10px; }
+.fases .elos .elo { padding: 3px 12px 3px 4px; }
+.filtros .ver { margin-left: auto; }
+.filtros .campo.busca { max-width: 300px; }
+
+/* abates na tabela e na ficha */
+.abates { display: inline-flex; width: 92px; height: 34px; border-radius: 6px; border: 1px solid var(--fria); background: rgba(10,14,24,.7); }
+.abates:hover { border-color: var(--linha2); }
+.abates:focus-within { border-color: var(--ouro); }
+.abates input { width: 100%; padding: 0 10px; border: 0; background: none; outline: none; text-align: right; font-weight: 700; color: var(--ouro); font-variant-numeric: tabular-nums; }
+.abates input::placeholder { color: #5f6a83; font-weight: 400; }
+.falta { display: block; min-height: 0; margin-top: 3px; font-size: 12px; color: var(--suave); white-space: nowrap; }
+.falta:empty { display: none; }
+.rapido { color: #ff9b91; }
+td .sob { display: block; font-size: 12px; color: var(--suave); white-space: normal; line-height: 1.3; }
+.tabela td.nome { min-width: 178px; }
+.tabela td.lugar a { color: #d6dcec; text-decoration-color: rgba(163,172,193,.35); }
+.tabela td.lugar a:hover { color: var(--ouro); }
+
+/* galeria */
+.cartas { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.carta { display: flex; flex-direction: column; height: 100%; padding: 12px 14px 14px; border-radius: 12px; border: 1px solid var(--linha); color: var(--texto); text-decoration: none;
+  background: radial-gradient(74% 52% at 50% 44%, rgba(255,160,40,.15), transparent), var(--placa); }
+.carta:hover { border-color: var(--ouro); }
+.carta .fig { width: 100%; height: 166px; margin: 0 0 10px; }
+.carta .fig img { width: auto; height: auto; max-width: 100%; max-height: 100%; align-self: end; filter: drop-shadow(0 6px 4px rgba(0,0,0,.55)); }
+.carta b { font-size: 15px; line-height: 1.25; }
+.carta .nv { color: var(--ouro); font-weight: 700; }
+.carta span.t { color: var(--suave); font-size: 13px; line-height: 1.4; }
+.carta .prog { margin-top: auto; padding-top: 10px; }
+.carta .falta { white-space: normal; }
+.carta.longe .fig img { filter: brightness(.72) saturate(.75) drop-shadow(0 6px 4px rgba(0,0,0,.55)); }
+
+/* ficha */
+.palco .um { margin-left: auto; align-self: flex-end; padding-right: 5%; }
+.palco .um .fig img { width: auto; height: auto; max-width: 100%; max-height: 100%; align-self: end; filter: drop-shadow(0 0 1px #000) drop-shadow(0 10px 8px rgba(0,0,0,.55)); }
+.painel.seus { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px 40px; align-items: center; margin-top: 30px; }
+.painel.seus h2 { margin-top: 0; }
+.anota { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; }
+.anota .abates { width: 122px; height: 40px; background: var(--campo); border-color: var(--linha); }
+.anota .abates input { font-size: 18px; }
+.anota .btn { min-height: 40px; padding: 8px 12px; flex: none; }
+.painel h2 { margin-bottom: 6px; }
+.painel .falta-txt { margin: 0 0 14px; color: #cfd5e4; }
+.painel .falta-txt b { color: #fff; }
+
+@media (max-width: 960px) { .painel.fases, .painel.seus { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) {
+  .painel.fases { padding: 14px; gap: 12px; margin-bottom: 14px; }
+  .trilha .leg { padding-left: 4px; font-size: 12px; } .trilha .leg b { font-size: 14px; }
+  .filtros > label:has(select) { flex: 1 1 calc(100% - 160px); min-width: 0; } .filtros select.escolha { width: 100%; }
+  .filtros .campo.busca { max-width: none; } .filtros .ver { flex-wrap: nowrap; order: 1; } .filtros .marcar { order: 2; font-size: 14px; gap: 6px; }
+  #meu .elos li + li { display: none; }
+  #faixas { flex: 1 0 100%; min-width: 0; margin-right: -18px; padding: 2px 18px 2px 2px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } #faixas .chip { flex: none; }
+  .painel.seus { padding: 16px; } .anota .abates { flex: 1 1 80px; width: auto; min-width: 0; } .anota { gap: 6px; } .anota .btn { padding: 8px 10px; }
+  .trilha .leg b span { display: none; }
+  .tabela td.nome { min-width: 0; }
+  .cartas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .carta { padding: 10px 10px 12px; } .carta .fig { height: 132px; }
+  .palco .um { margin: 0 auto; padding: 0; }
+}
+@media (min-width: 721px) and (max-width: 1240px) {                         /* tela média: a tabela aperta os títulos e tira a XP, que continua na ficha */
+  #tabela th { white-space: normal; } #tabela th, #tabela td { padding-left: 6px; padding-right: 6px; }
+  #tabela tr:not(.aqui) > :nth-child(4) { display: none; }
+  #tabela td.nome { min-width: 130px; } #tabela .abates { width: 74px; } #tabela .abates input { padding: 0 8px; } #tabela .falta { white-space: normal; max-width: 96px; margin-left: auto; }
+}
+@media (max-width: 374px) { #faixas { margin-right: -14px; padding-right: 14px; } }

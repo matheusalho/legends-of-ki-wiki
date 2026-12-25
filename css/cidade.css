@@ -1,0 +1,74 @@
+/* Cidade */
+section > h2 { margin-top: 46px; }
+.atalhos { margin: 0 0 22px; }
+.atalhos .chip { display: inline-flex; align-items: center; }
+
+/* de graça todo dia */
+#diario { border: 1px solid var(--linha2); border-radius: 12px; background: var(--placa); padding: 16px 20px 16px; }
+.topo-dia { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-bottom: 8px; min-height: 34px; }
+.topo-dia h2 { margin: 0; } .topo-dia .barra { flex: 1 1 140px; max-width: 260px; } .topo-dia p { margin: 0; color: var(--creme); font-weight: 600; font-size: 14px; }
+.topo-dia .btn { margin-left: auto; }
+.dia-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+.dia-lista li { position: relative; display: grid; grid-template-columns: 18px 40px minmax(0, 1fr); column-gap: 12px; align-content: center; min-height: 62px; padding: 7px 0; border-top: 1px solid rgba(255,255,255,.07); }
+.dia-lista input { grid-row: 1 / 3; align-self: center; margin: 0; cursor: pointer; }
+.dia-lista label { display: contents; cursor: pointer; } .dia-lista label::after { content: ""; position: absolute; inset: 0; }
+.dia-lista .fig { grid-row: 1 / 3; grid-column: 2; align-self: center; --px: 40px; } .dia-lista label b { grid-column: 3; color: #fff; }
+.dia-lista small { grid-column: 3; font-size: 13px; line-height: 1.4; color: #b9c1d6; } .dia-lista small a { position: relative; z-index: 1; }
+.dia-lista li:hover b { color: var(--ouro); }
+.dia-lista li:has(input:checked) b { color: var(--suave); text-decoration: line-through; } .dia-lista li:has(input:checked) .fig { opacity: .5; }
+.dia-lista .fecha { opacity: .55; }
+#diario .nota { margin: 10px 0 0; max-width: 120ch; } #diario .selos { margin-top: 8px; }
+
+/* mapa e moradores */
+.cidade { display: grid; grid-template-columns: 392px minmax(0, 1fr); gap: 32px; align-items: start; }
+.mapa-cx { position: sticky; top: calc(var(--topo) + 16px); }
+.mapa { position: relative; isolation: isolate; display: grid; gap: 8px; padding: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(66px, auto);
+  grid-template-areas: "jardim lago lago" ". palacio torre" ". patio ." "comercio praca praca" "guildas banco treino" "moradias moradias moradias" ". chegada .";
+  border-radius: 12px; border: 1px solid #28483a; background: repeating-linear-gradient(0deg, transparent 0 21px, rgba(160,220,170,.045) 21px 22px), repeating-linear-gradient(90deg, transparent 0 21px, rgba(160,220,170,.045) 21px 22px), linear-gradient(180deg, #12291f, #0c1d17); }
+.mapa::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 96px; bottom: 30px; width: 26px; margin-left: -13px; background: linear-gradient(90deg, #6d5836, #8a7147 30%, #8a7147 70%, #6d5836); opacity: .55; }
+.mapa button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 4px; border-radius: 8px; border: 1px solid var(--b); background: var(--f); color: #f3f5fb; font: 600 12.5px/1.2 var(--corpo); text-align: center; }
+.mapa img { width: 30px; height: 30px; object-fit: contain; }
+.mapa .verde { --b: #3f7a55; --f: #173526; } .mapa .agua { --b: #3a78ad; --f: #12324f; } .mapa .terra { --b: #7c6640; --f: #2b2418; } .mapa .ouro { --b: #a87a2c; --f: #33260f; }
+.mapa button:hover { border-color: #fff; }
+.mapa button[aria-pressed="true"] { border-color: var(--ouro); box-shadow: 0 0 0 2px var(--ouro); color: #fff; }
+#gente h3 { margin: 22px 0 2px; } #gente h3:first-child { margin-top: 4px; } #gente h3 small { font-weight: 400; font-size: 13px; color: var(--suave); }
+.gente { list-style: none; margin: 0; padding: 0; }
+.gente li { display: grid; grid-template-columns: 40px minmax(0, 1fr) minmax(0, 172px); gap: 14px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.07); }
+.gente .fig { --px: 38px; } .gente p { margin: 0; font-size: 14px; line-height: 1.45; color: #cfd5e4; }
+.gente .sem { font-size: 13px; line-height: 1.35; color: var(--creme); } .gente .sem i { font-style: normal; color: var(--suave); display: block; }
+
+/* torneio e treino */
+.quadro { max-width: 760px; } .quadro th[scope="row"] { position: static; background: none; box-shadow: none; border-bottom: 1px solid rgba(255,255,255,.07); height: auto; padding: 9px 10px; }
+.quadro td { width: 38%; }
+.modos { list-style: none; margin: 12px 0; padding: 0; max-width: 820px; }
+.modos li { display: grid; grid-template-columns: 210px 62px minmax(0, 1fr); gap: 4px 18px; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.07); }
+.modos strong { font: 400 25px/1 var(--titulo); letter-spacing: .03em; color: var(--ouro); } .modos span { font-size: 14px; color: #cfd5e4; }
+.treinos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0 28px; }
+.treinos li { display: flex; align-items: center; gap: 12px; padding: 8px 6px; border-bottom: 1px solid rgba(255,255,255,.07); border-radius: 8px; }
+.treinos li > img { width: 50px; height: 54px; object-fit: contain; object-position: bottom; flex: none; }
+.treinos div > span { color: var(--ouro); font-weight: 600; font-size: 14px; } .treinos .elo { display: flex; gap: 6px; font-weight: 400; font-size: 13.5px; color: #cfd5e4; min-height: 28px; }
+.treinos .elo:hover { color: var(--ouro); } .treinos .meu { background: rgba(255,157,28,.12); }
+.pocoes-g { max-width: 820px; } #casas-t .tabela { max-width: 900px; }
+
+/* mochilas e bonecos */
+.vitrine { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.vitrine li { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 10px 6px 10px; border-radius: 10px; border: 1px solid var(--fria); background: rgba(16,21,35,.7); }
+.vitrine img { width: 64px; height: 64px; object-fit: contain; margin-bottom: 6px; }
+.vitrine b { font-size: 13px; line-height: 1.25; } .vitrine small { font-size: 12.5px; line-height: 1.35; color: var(--suave); }
+.vitrine i { margin-top: 2px; font-style: normal; font-weight: 600; font-size: 12px; color: var(--verde); }
+.vitrine .tem { border-color: var(--linha2); background: radial-gradient(80% 60% at 50% 36%, rgba(255,160,40,.2), transparent), rgba(16,21,35,.7); }
+.vitrine .falta img { opacity: .38; filter: grayscale(.7); } .vitrine .falta b { color: #b9c1d6; }
+.vitrine .todas { grid-column: 1 / -1; border: 0; background: none; }
+.vitrine.grande { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); } .vitrine.grande img { width: 96px; height: 96px; }
+#moch-c { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); max-width: 560px; }
+
+@media (max-width: 1180px) { .cidade { grid-template-columns: 330px minmax(0, 1fr); gap: 24px; } .gente li { grid-template-columns: 40px minmax(0, 1fr); } .gente .sem { grid-column: 2; margin-top: -6px; } .gente .sem i { display: inline; } }
+@media (max-width: 960px) { .cidade { grid-template-columns: minmax(0, 1fr); gap: 14px; } .mapa-cx { position: static; } .mapa { max-width: 520px; } }
+@media (max-width: 720px) {
+  #diario { padding: 14px 14px 14px; } .dia-lista { grid-template-columns: minmax(0, 1fr); } .topo-dia h2 { flex: 1 1 100%; } .topo-dia .barra { flex: 1 1 90px; }
+  .mapa { padding: 10px; gap: 7px; } .mapa button { font-size: 12px; }
+  .modos li { grid-template-columns: minmax(0, 1fr) auto; } .modos span { grid-column: 1 / -1; }
+  .quadro th, .quadro td { font-size: 13.5px; } .quadro td { width: auto; }
+  .vitrine { grid-template-columns: repeat(3, minmax(0, 1fr)); } .vitrine.grande { grid-template-columns: repeat(2, minmax(0, 1fr)); } #moch-c { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.conteudo .btn.fino { min-height: 34px; }

@@ -1,0 +1,90 @@
+/* Imbuements: calculadora de custo e a tabela completa */
+(function () {
+  'use strict';
+  var W = window.W, D = W.d, $ = W.$, esc = W.esc, I = D.imbuements;
+  var precisaCodex = {}; D.codex.forEach(function (p) { p.itens.forEach(function (t) { precisaCodex[t[0]] = t[1]; }); });
+  function maiorGrau(n) { var r = 0; I.graus.forEach(function (g, i) { if (n && n >= g[1]) r = i; }); return r; }
+  function lista(l) { return l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1]; }
+  function icone(e, px) { return '<span class="fig ef' + e + '" style="--px:' + px + 'px"><img class="pix" src="' + W.icone('imbuements') + '" alt=""></span>'; }
+
+  var S = { e: 0, g: maiorGrau(W.nivel()), h: I.tempo.length - 1, mexeu: false };
+
+  /* ---------- escolhas ---------- */
+  function escolhas() {
+    var n = W.nivel(), ef = I.efeitos[S.e];
+    $('#efeitos').innerHTML = I.efeitos.map(function (e, i) { return '<button type="button" class="quadro" data-e="' + i + '" aria-pressed="' + (i === S.e) + '">' + icone(i, 32) + '<span>' + esc(e.n) + '</span></button>'; }).join('');
+    $('#graus').innerHTML = I.graus.map(function (g, i) { return '<button type="button" class="chip' + (n && n >= g[1] ? ' livre' : '') + '" data-g="' + i + '" aria-pressed="' + (i === S.g) + '">' + esc(g[0]) + '<small>' + (n && n >= g[1] ? 'você já pode' : 'nível ' + g[1]) + '</small></button>'; }).join('');
+    $('#horas').innerHTML = I.tempo.map(function (t, i) { return '<button type="button" class="chip" data-h="' + i + '" aria-pressed="' + (i === S.h) + '">' + t[0] + ' h<small>' + W.curto(ef.graus[S.g].ouro * t[1]) + '</small></button>'; }).join('');
+    var a = I.tempo[0], b = I.tempo[I.tempo.length - 1];
+    $('#hora-dica').textContent = b[0] + ' h custam ' + b[1] + ' vezes o preço de ' + a[0] + ' h e duram ' + b[0] / a[0] + ' vezes mais. Cada hora sai ' + W.dec((1 - (b[1] / b[0]) / (a[1] / a[0])) * 100, 0) + '% mais barata.';
+  }
+  function clica(sel, attr, chave) {
+    $(sel).onclick = function (e) {
+      var b = e.target.closest('[data-' + attr + ']'); if (!b) return;
+      S[chave] = +b.dataset[attr]; if (chave === 'g') S.mexeu = true; tudo(); $(sel + ' [data-' + attr + '="' + S[chave] + '"]').focus();
+    };
+  }
+  clica('#efeitos', 'e', 'e'); clica('#graus', 'g', 'g'); clica('#horas', 'h', 'h');
+
+  /* ---------- resultado ---------- */
+  function avisoCodex(id, gasta) {
+    var x = W.itens[id]; if (!x.cx) return '';
+    var q = precisaCodex[id] || W.codexPede[id], c = +W.ler('codex', {})[id] || 0, p = '<a href="codex.html#p' + x.cx + '">Codex, página ' + x.cx + '</a>';
+    if (c >= q) return '<small class="cx ok">' + p + ': já entregue, pode gastar</small>';
+    if (c) { var sobra = Math.max(0, c - gasta); return '<small class="cx falta">' + p + ': você tem ' + c + '. ' + (c < gasta ? 'Não chega para o Imbuement' : 'Gastando ' + gasta + (sobra === 1 ? ', sobra ' : ', sobram ') + sobra + (q - sobra === 1 ? ' e falta ' : ' e faltam ') + (q - sobra) + ' para os ' + q) + '</small>'; }
+    return '<small class="cx">' + p + ': pede ' + q + ' deste item</small>';
+  }
+  function resultado() {
+    var e = I.efeitos[S.e], g = I.graus[S.g], x = e.graus[S.g], t = I.tempo[S.h], n = W.nivel(), ouro = x.ouro * t[1], codex = x.mat.filter(function (m) { return W.itens[m[0]].cx; });
+    var h = '<div class="alvo">' + icone(S.e, 48) + '<div><h2>' + esc(g[0]) + ' ' + esc(e.n) + '</h2><p>+' + x.pct + '% de ' + esc(e.o) + ', por ' + t[0] + ' h de caçada</p></div></div>';
+    h += '<dl class="fatos"><div><dt>Ouro</dt><dd class="ouro">' + W.n(ouro) + '</dd></div><div><dt>Ouro por hora</dt><dd>' + W.n(ouro / t[0]) + '</dd></div><div><dt>Nível mínimo</dt><dd>' + g[1] + ' <small>' + (!n ? '' : n >= g[1] ? 'você já pode' : (g[1] - n === 1 ? 'falta ' : 'faltam ') + (g[1] - n)) + '</small></dd></div></dl>';
+    h += '<table class="tabela"><thead><tr><th>Material</th><th class="n">Juntar</th><th class="largo onde">Onde cai</th><th class="n largo">Em média</th></tr></thead><tbody>' + x.mat.map(function (m) {
+      var q = m[1] * t[1], cai = W.ondeCai(m[0]), o = cai[0], ab = o ? W.n(Math.ceil(q / o.media)) + ' abates' : '';
+      return '<tr><td class="nome">' + W.liga.item(m[0]) + avisoCodex(m[0], q) + (o ? '<span class="mini">' + ab + ' em <a href="cacadas.html#' + o.h.id + '">' + esc(o.h.n) + '</a>, nível ' + o.h.nv + '</span>' : '') + '</td><td class="n"><span class="qtd">' + q + '</span></td><td class="largo onde">' +
+        (o ? W.liga.cacada(o.h.id, 'Nível ' + o.h.nv + (cai.length > 1 ? ', e em mais ' + (cai.length - 1) : ''), 34) : '<span class="suave">Ainda não sabemos</span>') + '</td><td class="n largo">' + ab + '</td></tr>';
+    }).join('') + '</tbody></table><div class="fecho">';
+    if (codex.length) h += '<p><b>Cuidado com o Codex.</b> ' + (codex.length === x.mat.length ? 'Todos os materiais são' : W.plural(codex.length, 'material é', 'materiais são')) + ' também do Codex, que pede ' + W.codexPede[codex[0][0]] + ' de cada. Entregue lá primeiro e use aqui o que sobrar.</p>';
+    if (S.g > 0) h += '<p><b>O ' + esc(g[0]) + ' também pede os materiais dos graus de baixo.</b> Aqui estão só os próprios dele. Antes de caçar, veja a lista inteira na janela Imbuements do jogo.</p>';
+    if (n && n < g[1]) { var pode = I.graus.filter(function (k) { return n >= k[1]; }).map(function (k) { return k[0]; }); h += '<p>No nível ' + n + ' ' + (pode.length ? 'você faz só o ' + lista(pode) + '.' : 'ainda não dá para fazer nenhum. O primeiro abre no nível ' + I.graus[0][1] + '.') + '</p>'; }
+    $('#resultado').innerHTML = h + '</div><div class="selos">' + W.selo('tela') + W.selo('jogo') + '</div>';
+  }
+
+  /* ---------- caçadas que juntam mais de um ---------- */
+  function juntas() {
+    var x = I.efeitos[S.e].graus[S.g], por = {};
+    x.mat.forEach(function (m) { W.ondeCai(m[0]).forEach(function (o) { var p = por[o.h.id] = por[o.h.id] || { h: o.h, m: [], cx: 0 }; p.m.push(m[0]); if (W.itens[m[0]].cx) p.cx++; }); });
+    var l = Object.keys(por).map(function (k) { return por[k]; }).filter(function (p) { return p.m.length > 1; }).sort(function (a, b) { return b.m.length - a.m.length || b.cx - a.cx || a.h.nv - b.h.nv; }).slice(0, 5);
+    $('#juntas').hidden = !l.length;
+    $('#juntas').innerHTML = '<h3>Caçadas que soltam mais de um</h3><ul class="juntas">' + l.map(function (p) {
+      return '<li>' + W.liga.cacada(p.h.id, 'Nível ' + p.h.nv, 30) + '<span class="figs">' + p.m.map(function (i) { return '<a href="itens.html#' + i + '" title="' + esc(W.itens[i].n) + '" aria-label="' + esc(W.itens[i].n) + '">' + W.itemImg(i, 30) + '</a>'; }).join('') + '</span></li>';
+    }).join('') + '</ul>';
+  }
+
+  /* ---------- regras ---------- */
+  function deQuem(cond) { return lista(Object.keys(D.guerreiros).filter(cond)); }
+  $('#regras').innerHTML = '<ul><li>Vale para a <b>arma equipada</b>, e cada arma aguenta um por vez. Aplicar outro substitui o que estava nela.</li>' +
+    '<li>O tempo <b>só corre durante a caçada</b>. Parado na cidade, ele não gasta.</li>' +
+    '<li>Se o seu nível ficar abaixo do que ele pede, como depois do <a href="reborn.html#fica">Reborn</a>, ele <b>pausa</b>: para de valer, e o tempo não corre.</li>' +
+    '<li>Contam os materiais que estão na mochila e na bolsa de materiais.</li>' +
+    '<li><b>Força</b> aumenta o golpe da arma, de perto ou de longe. <b>Poder de ki</b> aumenta o poder dos golpes de ki, as magias. Ainda não sabemos quanto isso muda o dano de cada uma.</li>' +
+    '<li>' + deQuem(function (g) { return D.guerreiros[g].linha === 'Curandeiro'; }) + ' batem com magia, e a arma deles é fraca de propósito. Para eles, Força rende pouco.</li>' +
+    '<li><b>Vitalidade</b> e <b>Ki ampliado</b> aumentam a vida e o ki máximos. Escolha um deles se você morre ou fica sem ki no meio da caçada.</li>' +
+    '<li>A Oficina também usa estes materiais: fundir uma peça em Místico pede 3 iguais do Powerful. Veja na <a href="oficina.html">Oficina</a>.</li></ul>';
+
+  /* ---------- tabela completa ---------- */
+  function completa() {
+    var n = W.nivel(), pode = I.graus.filter(function (g) { return n && n >= g[1]; });
+    $('#todos-nota').textContent = 'Preço e materiais para ' + I.tempo[0][0] + ' h. ' + lista(I.tempo.slice(1).map(function (t) { return t[0] + ' h gastam ' + t[1] + ' vezes isso'; })) + '. O ' + lista(I.graus.slice(1).map(function (g) { return g[0]; })) + ' pedem também os materiais dos graus de baixo.' + (n ? pode.length ? ' No nível ' + n + ' você faz ' + lista(pode.map(function (g) { return 'o ' + g[0]; })) + '.' : ' O primeiro grau abre no nível ' + I.graus[0][1] + '.' : '');
+    $('#tabela').innerHTML = I.efeitos.map(function (e, i) {
+      return '<h3>' + icone(i, 34) + '<span>' + esc(e.n) + ' <small>mais ' + esc(e.o) + '</small></span></h3><table class="tabela simples"><thead><tr><th>Grau</th><th class="n largo">Ouro</th><th>Materiais</th></tr></thead><tbody>' + e.graus.map(function (g, k) {
+        var G = I.graus[k];
+        return '<tr' + (n ? ' class="' + (n >= G[1] ? 'livre' : 'longe') + '"' : '') + '><td class="grau"><b>' + esc(G[0]) + '</b> +' + g.pct + '%<small>nível ' + G[1] + '</small><span class="mini">' + W.curto(g.ouro) + ' de ouro</span></td><td class="n largo">' + W.n(g.ouro) + '</td><td><ul class="mats">' + g.mat.map(function (m) { return '<li><b>' + m[1] + '</b>' + W.liga.item(m[0], W.itens[m[0]].cx ? '<span class="cx">Codex, página ' + W.itens[m[0]].cx + '</span>' : undefined, 30) + '</li>'; }).join('') + '</ul></td></tr>';
+      }).join('') + '</tbody></table>';
+    }).join('');
+  }
+
+  W.$$('[data-selos]').forEach(function (d) { d.innerHTML = d.dataset.selos.split(' ').map(W.selo).join(''); });
+  function tudo() { escolhas(); resultado(); juntas(); }
+  W.aoMudarJogador(function () { if (!S.mexeu) S.g = maiorGrau(W.nivel()); tudo(); completa(); });
+  tudo(); completa();
+})();

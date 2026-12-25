@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guerreiros · Wiki do Legends of Ki</title>
+<meta name="description" content="Compare os guerreiros do Legends of Ki: vida, ki, golpe, técnica e cura, com todas as transformações da Fase 1, do Reborn e do Ultra God.">
+<meta name="theme-color" content="#06080f">
+<link rel="icon" href="img/arte/emblema.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wiki.css">
+<link rel="stylesheet" href="css/guerreiros.css">
+</head>
+<body data-pagina="guerreiros">
+<main>
+  <div class="conteudo">
+    <div id="lista">
+      <div class="cabeca"><img class="pix" src="img/icones/personagem.png" alt=""><div><h1>Guerreiros</h1><p>Nenhum é melhor em tudo. Toque num deles para ver como ele joga, ou compare todos logo abaixo.</p></div></div>
+      <div class="fila" id="fila" role="group" aria-label="Escolha um guerreiro"></div>
+      <div id="vitrine" aria-live="polite"></div>
+
+      <h2 id="comparar">Compare todos lado a lado</h2>
+      <div class="filtros"><div class="chips" id="medidas" role="group" aria-label="O que comparar"></div></div>
+      <p class="conta" id="lider" role="status"></p>
+      <div id="comparador"></div>
+      <div class="selos" id="selos-comp"></div>
+
+      <h2>O que cada número quer dizer</h2>
+      <div class="texto">
+        <ul>
+          <li><b>Vida e ki por nível</b> são o que o guerreiro ganha cada vez que sobe de nível. A diferença parece pequena no começo e fica grande lá na frente.</li>
+          <li><b>Golpe da arma</b> é o dano da arma comparado com o do Goku. Quem está em ×1,15 bate 15% mais que ele, com a mesma arma e na mesma forma.</li>
+          <li><b>Técnica</b> é a mesma conta para o dano das magias.</li>
+          <li><b>Cura</b> é o quanto as magias de cura rendem na mão dele.</li>
+        </ul>
+        <p>Dende e Kaio têm golpe fraco de propósito. O dano deles sai das magias, então não olhe só a coluna do golpe.</p>
+      </div>
+      <h2>Vai jogar em grupo?</h2>
+      <div class="texto">
+        <p>Profissões diferentes no mesmo grupo rendem mais XP: +10% com duas, +20% com três e +40% com quatro. A formação completa tem um da frente, Piccolo, Dende e Kaio, e ganha mais 10%.</p>
+        <p>XP, ouro e itens são divididos entre os jogadores do grupo.</p>
+        <div class="selos" id="selos-grupo"></div>
+      </div>
+    </div>
+    <article id="ficha" hidden></article>
+  </div>
+</main>
+<noscript><p style="padding:20px">A Wiki precisa do JavaScript ligado para montar as fichas dos guerreiros.</p></noscript>
+<script src="dados/dados.js"></script>
+<script src="js/base.js"></script>
+<script src="js/paginas/guerreiros.js"></script>
+</body>
+</html>

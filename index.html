@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiki do Legends of Ki</title>
+<meta name="description" content="Caçadas, bichos, itens, chefes, Codex e Reborn do Legends of Ki. Diga o seu nível e veja onde caçar.">
+<meta name="theme-color" content="#06080f">
+<link rel="icon" href="img/arte/emblema.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wiki.css">
+</head>
+<body data-pagina="index">
+<main>
+  <section class="abertura">
+    <div class="dentro">
+      <div>
+        <h1 class="duas"><span>Wiki do</span> <span>Legends of Ki</span></h1>
+        <p class="frase" id="frase">Onde caçar, o que cai e para que serve cada item. Cada número diz de onde veio.</p>
+        <form class="pergunta" id="pergunta">
+          <label for="nv">Qual é o seu nível?</label>
+          <div class="linha">
+            <button type="button" class="passo" data-p="-1" aria-label="Um nível a menos">−</button>
+            <input id="nv" type="number" inputmode="numeric" min="1" max="1000">
+            <button type="button" class="passo" data-p="1" aria-label="Um nível a mais">+</button>
+            <a class="btn ouro" href="cacadas.html#meu-nivel">Ver caçadas</a>
+          </div>
+          <input id="nv-barra" type="range" min="1" max="800" aria-label="Seu nível, na barra">
+        </form>
+      </div>
+      <div>
+        <div class="radar" id="radar"><div class="tela"><div class="grade"></div><div class="varre"></div><div id="pontos"></div><div class="eu"></div></div></div>
+        <p class="radar-legenda">Você está no centro. Para cima, caçadas mais fortes; para baixo, mais fracas. O número na esfera é quantos itens do Codex caem lá.</p>
+      </div>
+    </div>
+  </section>
+  <div class="conteudo">
+    <h2 id="perto-t" style="margin-top:8px">Caçadas perto do seu nível</h2>
+    <ul class="perto" id="perto"></ul>
+    <p class="nota" id="perto-n" style="margin-top:12px"></p>
+    <h2>O que vem pela frente</h2>
+    <p class="texto suave" id="marcos-t"></p>
+    <ol class="marcos" id="marcos"></ol>
+    <div class="selos" id="selos"></div>
+    <h2>Todas as páginas</h2>
+    <ul class="paginas" id="paginas"></ul>
+  </div>
+</main>
+<noscript><p style="padding:20px">A Wiki precisa do JavaScript ligado para montar as tabelas.</p></noscript>
+<script src="dados/dados.js"></script>
+<script src="js/base.js"></script>
+<script src="js/paginas/inicio.js"></script>
+</body>
+</html>

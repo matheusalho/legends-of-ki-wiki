@@ -1,0 +1,33 @@
+/* Imbuements: a cor de cada efeito é a mesma da janela do jogo */
+.ef0 img { filter: none; } .ef1 img { filter: hue-rotate(95deg) saturate(1.3); } .ef2 img { filter: hue-rotate(200deg) saturate(1.4); } .ef3 img { filter: hue-rotate(300deg) saturate(1.3); }
+.efeitos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.efeitos .quadro { flex-direction: row; justify-content: flex-start; gap: 8px; padding: 7px 8px; min-height: 52px; text-align: left; }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.trio .chip { padding: 7px 4px; text-align: center; }
+.trio .chip.livre:not([aria-pressed="true"]) small { color: var(--verde); }
+.resultado .fatos { margin: 0 0 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tabela .onde { width: 232px; }
+.cx { color: #ffc46b; } .resultado small.cx { display: block; margin: 1px 0 0 42px; font-size: 12.5px; line-height: 1.4; } .resultado .cx a { color: inherit; }
+ .cx.falta { color: #ff9b8f; } .cx.ok { color: var(--verde); }
+.extra h3 { margin: 0 0 8px; }
+.juntas { list-style: none; margin: 0; padding: 0; }
+.juntas li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid rgba(255,255,255,.07); }
+.juntas .figs { display: flex; gap: 4px; flex: none; }
+
+/* tabela completa */
+.todos h3 { display: flex; align-items: center; gap: 10px; margin: 26px 0 6px; }
+.todos h3 small { font-weight: 400; color: var(--suave); }
+.todos td { vertical-align: top; }
+.todos .mats { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; }
+.todos .mats li { display: flex; align-items: center; gap: 6px; }
+.todos .mats .elo { gap: 6px; }
+.todos .mats b { color: var(--ouro); min-width: 20px; text-align: right; }
+.todos td.grau { white-space: nowrap; } .todos td.grau small { display: block; color: var(--suave); }
+.todos tr.livre td.grau small { color: var(--verde); }
+.todos .cx { font-size: 12.5px; }
+
+@media (max-width: 720px) {
+  .resultado .fatos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .resultado .fatos div:first-child { grid-column: span 2; }
+  .todos .mats { display: grid; gap: 4px; }
+}

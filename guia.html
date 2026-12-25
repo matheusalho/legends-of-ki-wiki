@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia de iniciante · Wiki do Legends of Ki</title>
+<meta name="description" content="Por onde começar no Legends of Ki: guerreiro, primeira caçada, barra de ações, bênçãos, stamina, grupo e o que muda a cada faixa de nível.">
+<meta name="theme-color" content="#06080f">
+<link rel="icon" href="img/arte/emblema.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wiki.css">
+<link rel="stylesheet" href="css/guia.css">
+</head>
+<body data-pagina="guia">
+<main>
+  <div class="conteudo">
+    <div class="palco abre">
+      <div class="quem">
+        <h1>Guia de iniciante</h1>
+        <p>Abriu o jogo hoje? Leia de cima para baixo e vá fazendo. Já passou do começo? Vá direto para a parte que interessa.</p>
+        <p id="abre-nivel"></p>
+      </div>
+      <div class="bonecos"><span><img class="pix" src="img/arte/mestre_kame.png" alt="">Mestre Kame</span></div>
+    </div>
+
+    <div class="guia">
+      <nav class="indice" aria-labelledby="indice-t">
+        <h2 id="indice-t">Nesta página</h2>
+        <ol>
+          <li><a href="#guerreiro">Escolha o guerreiro</a></li>
+          <li><a href="#primeiros-minutos">Os primeiros minutos</a></li>
+          <li><a href="#barra">A barra de ações</a></li>
+          <li><a href="#onde-cacar">Onde caçar</a></li>
+          <li><a href="#morte">Morte e bênçãos</a></li>
+          <li><a href="#stamina">Stamina</a></li>
+          <li><a href="#grupo">Caçar em grupo</a></li>
+          <li><a href="#roteiro">O que muda por nível</a></li>
+          <li><a href="#erros">Erros comuns</a></li>
+        </ol>
+      </nav>
+
+      <div class="corpo">
+        <section class="resumo" aria-labelledby="resumo-t">
+          <h2 id="resumo-t">Se você só tiver um minuto</h2>
+          <ul>
+            <li>Pegue o equipamento no baú do Pátio do Palácio e vista tudo.</li>
+            <li>Cace em <span data-primeira>Man-Wolf</span>, no Cauteloso, e troque de mapa assim que ele ficar fácil.</li>
+            <li>Na barra de ações, poção vem primeiro e ataque vem depois.</li>
+            <li>Não gaste nem venda o que tiver “Item do Codex” na descrição.</li>
+            <li>Até o nível 49 morrer não custa nada. Do 50 em diante, compre as bênçãos antes de testar mapa novo.</li>
+          </ul>
+        </section>
+
+        <section id="guerreiro">
+          <h2>Escolha o guerreiro</h2>
+          <div class="texto"><p>São <span data-v="guerreiros"></span> guerreiros e nenhum é o melhor em tudo. Cada um tem arma, magias e transformações próprias. Se não gostar do primeiro, crie outro: cabem até 8 personagens na mesma conta.</p></div>
+          <ul class="turma" id="turma"></ul>
+          <div class="texto"><p>Na dúvida, Goku e Trunks servem para tudo. Kuririn é o mais tranquilo, porque apanha menos e quase não precisa de poção. Se a ideia é jogar com amigos, o Kaio também cura os aliados.</p></div>
+          <div class="selos" data-selos="tela"></div>
+        </section>
+
+        <section id="primeiros-minutos">
+          <h2>Os primeiros minutos</h2>
+          <ol class="passos">
+            <li><span class="fig"><img class="pix" src="img/arte/mestre_kame.png" alt=""></span><div><h3>Fale com o Mestre Kame</h3><p>Ele mostra a tela, ensina a andar e leva você até o baú. Quer rever depois? O botão Tutorial, no menu, mostra as telas de novo.</p></div></li>
+            <li><span class="fig"><img class="pix" src="img/icones/depot.png" alt=""></span><div><h3>Abra o baú do Pátio do Palácio</h3><p>Ele fica no fim do tapete e traz arma, armadura e poções da sua profissão. Cada personagem pega uma vez só. Vista todas as peças antes de sair.</p></div></li>
+            <li><span class="fig"><img class="pix" src="img/icones/cacadas.png" alt=""></span><div><h3>Aperte Caçar e escolha <span data-primeira>Man-Wolf</span></h3><p>É a primeira da lista, de nível <span data-v="primeira-nv"></span>. Deixe o ritmo no Cauteloso e clique em Iniciar caçada. O guerreiro anda, luta e pega os itens sozinho.</p></div></li>
+            <li><span class="fig"><img class="pix" src="img/icones/comercio.png" alt=""></span><div><h3>Pare e venda o que sobrou</h3><p>Durante a caçada, o botão Caçar vira Parar. De volta à cidade, abra a Loja, na aba NPC, e venda as peças que você não vai usar.</p></div></li>
+          </ol>
+
+          <h3>O ritmo é quantos bichos vêm de cada vez</h3>
+          <div class="ritmos" id="ritmos"></div>
+          <p class="nota">Cada jogador tem a sua cópia do mapa. Ninguém disputa bicho com você.</p>
+
+          <h3>Guardar, Vender ou Depot</h3>
+          <div class="texto"><p>Na janela da caçada, marque o que o guerreiro deve pegar e para onde vai cada item. Você só configura uma vez por mapa. No <span data-primeira>Man-Wolf</span>, uma boa divisão é esta:</p></div>
+          <div class="destinos" id="destinos"></div>
+
+          <h3>As primeiras missões pagam bem</h3>
+          <div class="texto"><p>Elas ficam na Central Z, aba Missões, ou com o Dende, no Palácio do Guardião. Quando terminar uma, volte lá para coletar o prêmio. As do grupo “Primeiros passos” somam <b><span data-v="missoes-ouro"></span> de ouro</b>.</p></div>
+          <div id="missoes"></div>
+          <div class="selos" data-selos="jogo tela"></div>
+        </section>
+
+        <section id="barra">
+          <h2>Monte a barra de ações</h2>
+          <div class="texto"><p>É a barra que luta por você. Ela olha os quadrados da esquerda para a direita e usa o primeiro que puder. Quem está na frente tem a preferência.</p></div>
+          <div class="painel exemplo">
+            <p class="exemplo-t" id="barra-t"></p>
+            <div class="quadros" id="quadros" role="group" aria-label="Exemplo de barra"></div>
+            <div class="porque" id="porque" aria-live="polite"></div>
+          </div>
+          <div class="texto">
+            <ul>
+              <li><b>Cure com poção.</b> As magias dividem um relógio só, e sai cerca de uma por segundo. A poção tem recarga própria. Quando você cura com magia, perde um ataque.</li>
+              <li><b>Use condições.</b> Clique num quadrado para dizer quando ele vale: vida abaixo de 50%, 2 alvos ou mais por perto. Sem condição, a ação sai sempre que puder.</li>
+              <li><b>Deixe um ataque sem condição no fim.</b> Assim o guerreiro nunca fica parado esperando.</li>
+              <li><b>Poção sai do seu ouro na hora do uso.</b> Não precisa comprar antes. <span data-v="pocoes-livres"></span> são de graça até o nível 50.</li>
+              <li><b>Enquanto você não mexe na barra, o jogo cuida dela</b> e troca poções e magias pelas melhores do seu nível. Depois que você mexer, confira de novo a cada magia nova.</li>
+            </ul>
+            <p>Bagunçou tudo? O botão Organizar barra junta por tipo: poções, curas, apoios, ataques em área e ataques.</p>
+          </div>
+          <div class="selos" data-selos="tela medido"></div>
+        </section>
+
+        <section id="onde-cacar">
+          <h2>Escolha onde caçar</h2>
+          <div class="texto"><p>O melhor mapa é <b>o mais forte que você ainda mata rápido</b>. A XP vem do bicho que morre, e bicho forte dá muito mais. <span data-v="xp-exemplo"></span></p></div>
+          <dl class="sinais">
+            <div class="fraco"><dt>Fraco demais</dt><dd>O guerreiro anda mais do que luta. Aqui o limite é a quantidade de bichos que nasce, e bater mais forte não ajuda. Suba de mapa.</dd></div>
+            <div class="bom"><dt>No ponto</dt><dd>Os bichos caem com poucos golpes e a vida não desce da metade. É aqui que a XP rende.</dd></div>
+            <div class="forte"><dt>Forte demais</dt><dd>A poção sai sem parar ou a vida despenca de repente. Baixe o ritmo ou desça um mapa.</dd></div>
+          </dl>
+          <h3 id="sugere-t"></h3>
+          <ul class="elos" id="sugere"></ul>
+          <div class="texto"><p id="sugere-n"></p>
+          <p>O jogo não deixa entrar em caçada acima do seu nível. Entre duas parecidas, fique com a que tem item do Codex que ainda falta: o bônus dele é para sempre. A lista completa, com filtros, está em <a href="cacadas.html">Caçadas</a>.</p></div>
+          <div class="selos" data-selos="jogo medido"></div>
+        </section>
+
+        <section id="morte">
+          <h2>Morte e bênçãos</h2>
+          <div class="regua" id="regua"><div class="calma"><b>Do 1 ao 49</b><span>A morte é protegida. Você não perde nada, só precisa começar a caçada de novo.</span></div><div class="perigo"><b>Do 50 em diante</b><span>Você perde XP e itens, e a caçada acaba.</span></div></div>
+          <p class="regua-n" id="regua-n"></p>
+          <div class="texto">
+            <p>As bênçãos cortam essa perda. São 5, cada uma tira 10%, e com as 5 a proteção é a maior possível. Elas duram até você morrer. Morreu, some tudo, e você precisa comprar de novo antes de voltar.</p>
+            <ul>
+              <li>Compre pelo botão Blessings, no menu Mais, ou com o Curandeiro Kibito, na <a href="cidade.html#moradores">Torre dos Serviços</a>. As 5 juntas saem com desconto.</li>
+              <li data-se="bless">Quem luta com <a href="chefes.html">chefes</a> pode trocar <span data-v="bless-pts"></span> por todas de uma vez.</li>
+              <li><span data-item="Amulet of Loss">Amulet of Loss</span> e <span data-item="Band Of Loss">Band Of Loss</span> protegem os itens, mas não a XP. Cada um tem 1 carga e some na morte. Os dois são vendidos na mesma janela das bênçãos.</li>
+              <li>Nos chefes e nos torneios você pode perder à vontade. Lá a morte não leva XP nem item.</li>
+            </ul>
+          </div>
+          <h3>Antes de testar um mapa novo</h3>
+          <ul class="confere">
+            <li>As 5 bênçãos ativas</li>
+            <li>Ritmo no Cauteloso</li>
+            <li>Poção de vida no primeiro quadrado</li>
+            <li>Uns minutos de olho na vida, antes de fechar a página</li>
+          </ul>
+          <div class="selos" data-selos="tela"></div>
+        </section>
+
+        <section id="stamina">
+          <h2>Stamina</h2>
+          <div class="dia" aria-hidden="true"><i class="gasta">12 h caçando</i><i class="volta-st">12 h recuperando</i></div>
+          <div class="texto">
+            <p>Você tem 24 horas de stamina. Ela gasta enquanto o guerreiro caça e volta no mesmo ritmo quando ele não está caçando, até com o jogo fechado. Na prática, dá para caçar metade do dia, todo dia, sem pagar nada. Se ela zerar, a caçada para.</p>
+            <ul>
+              <li>Pode fechar a página: o guerreiro continua caçando por até 12 horas, enquanto tiver stamina e não morrer.</li>
+              <li>Clique na stamina, no alto da tela, para recuperar com ouro. O preço aparece ali e muda com o nível.</li>
+              <li>Enquanto ela volta, deixe o guerreiro <a href="cidade.html#treino">treinando</a>. A habilidade sobe sozinha.</li>
+            </ul>
+          </div>
+          <div class="selos" data-selos="tela"></div>
+        </section>
+
+        <section id="grupo">
+          <h2>Cace em grupo</h2>
+          <div class="texto"><p>O grupo tem até 4 jogadores. A XP, o ouro e os itens de cada bicho são divididos, mas aparecem mais bichos no mapa, e profissões diferentes dão XP extra para todos.</p></div>
+          <ul class="times" id="times"></ul>
+          <div class="texto"><p>Monte o grupo na janela Party. O líder começa a caçada e os outros entram nela pela mesma janela. O bônus só vale para quem está no mapa do líder, e quando ele para, todos param.<span data-v="missao-grupo"></span></p></div>
+          <div class="selos" data-selos="tela"></div>
+        </section>
+
+        <section id="roteiro">
+          <h2>O que muda a cada faixa de nível</h2>
+          <p class="texto suave" id="roteiro-t"></p>
+          <div id="faixas"></div>
+          <div class="selos" data-selos="jogo tela"></div>
+        </section>
+
+        <section id="erros">
+          <h2>Erros comuns de quem começa</h2>
+          <ul class="erros" id="erros-l"></ul>
+          <div class="selos" data-selos="jogo tela medido"></div>
+        </section>
+
+        <section>
+          <h2>Para continuar</h2>
+          <ul class="paginas segue" id="segue"></ul>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+<noscript><p style="padding:20px">A Wiki precisa do JavaScript ligado para montar as tabelas.</p></noscript>
+<script src="dados/dados.js"></script>
+<script src="js/base.js"></script>
+<script src="js/paginas/guia.js"></script>
+</body>
+</html>

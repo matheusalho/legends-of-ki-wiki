@@ -1,0 +1,50 @@
+/* Oficina: passo a passo, conjuntos, risco de desmontar */
+/* as cores de raridade são as mesmas do jogo */
+.r0 { color: #d7dce6; } .r1 { color: #50dc5a; } .r2 { color: #46a0ff; } .r3 { color: #c86eff; } .r4 { color: #ffb347; } .r5 { color: #ff5f7a; }
+.cor-r { width: 9px; height: 9px; border-radius: 2px; background: currentColor; flex: none; }
+#raridades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#raridades .chip { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 4px; }
+
+/* passo a passo */
+.passos { list-style: none; counter-reset: passo; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 40px; }
+.passos li { counter-increment: passo; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 14px; align-content: start; }
+.passos li::before { content: counter(passo); grid-row: span 2; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; font: 400 19px/1 var(--titulo); color: #a3150b; background: radial-gradient(circle at 34% 28%, #fff3bf, #ffb52b 38%, #e4780c 78%, #9c4a05); }
+.passos h3 { margin: 6px 0 4px; }
+.passos p { margin: 0; color: #cfd5e4; max-width: 62ch; }
+
+/* caçadas dentro da calculadora */
+.fecho .elos { margin: 8px 0 10px; }
+
+/* conjuntos */
+.conjuntos td { text-align: center; } .conjuntos th { text-align: center; }
+.conjuntos td.tier, .conjuntos th:first-child { text-align: left; }
+.conjuntos td.tier b { display: block; } .conjuntos td.tier small { color: var(--suave); white-space: nowrap; }
+.conjuntos .n { text-align: right; }
+.peca { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; color: var(--texto); text-decoration: none; font-weight: 600; }
+.peca:hover { color: var(--ouro); }
+
+/* itens da forja, do +6 ao +10 */
+.forja .n { width: 52px; } .forja td.vazia { color: #48516a; }
+
+/* risco de desmontar */
+.riscos { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; max-width: 820px; }
+.riscos li { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; gap: 14px; }
+.riscos b { font-weight: 700; }
+.risco { display: flex; height: 34px; gap: 2px; font: 700 14px/1 var(--corpo); }
+.risco span { display: grid; place-items: center; min-width: 30px; color: #0d1220; }
+.risco span:first-child { border-radius: 6px 0 0 6px; } .risco span:last-child { border-radius: 0 6px 6px 0; }
+.risco .sai { background: #7be08a; } .risco .sobra { background: #ffd35a; } .risco .perde { background: #ff7d72; }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0 0 14px; padding: 0; list-style: none; color: #d6dcec; }
+.legenda li { display: flex; align-items: center; gap: 8px; }
+.legenda i { width: 14px; height: 14px; border-radius: 3px; flex: none; }
+
+@media (max-width: 720px) {
+  .passos { grid-template-columns: minmax(0, 1fr); }
+  .conjuntos td, .conjuntos th { padding-left: 2px !important; padding-right: 2px !important; }
+  .peca { flex-direction: column; gap: 1px; font-size: 13px; }
+  .conjuntos th { font-size: 12px; }
+  .conjuntos td.tier small { white-space: normal; }
+  .forja .n { width: 36px; padding-left: 2px !important; padding-right: 2px !important; }
+  #chefe-tabela .n { white-space: normal; width: 62px; } #chefe-tabela .elo { gap: 6px; } #chefe-tabela .fig { width: 38px; height: 38px; }
+  .riscos li { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+}

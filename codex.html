@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codex · Wiki do Legends of Ki</title>
+<meta name="description" content="Marque os itens do Codex que você já entregou, veja o bônus de XP e de poder e descubra em qual caçada juntar os que faltam.">
+<meta name="theme-color" content="#06080f">
+<link rel="icon" href="img/arte/emblema.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wiki.css">
+<link rel="stylesheet" href="css/codex.css">
+</head>
+<body data-pagina="codex">
+<main>
+  <div class="conteudo">
+    <div class="cabeca"><img class="pix" src="img/icones/centralz.png" alt=""><div><h1>Codex</h1><p id="frase"></p></div></div>
+
+    <section class="painel resumo" aria-label="O seu progresso no Codex">
+      <div class="placar" role="status"><p id="r-itens"></p><div class="barra"><i id="r-barra"></i></div><span class="suave" id="r-meio"></span></div>
+      <dl class="fatos" id="r-fatos"></dl>
+      <nav class="indice" id="indice" aria-label="Ir para uma página do Codex"></nav>
+    </section>
+
+    <h2 id="onde-cacar">Onde caçar agora</h2>
+    <div class="filtros">
+      <label class="campo num">Seu nível <input id="nv" type="number" inputmode="numeric" min="1" max="1000" placeholder="ex.: 80"></label>
+      <label class="marcar" id="acima-l"><input type="checkbox" id="acima"> Mostrar também as acima do meu nível</label>
+    </div>
+    <p class="conta" id="cacar-conta" role="status"></p>
+    <div id="cacar"></div>
+    <p class="nota" id="cacar-nota"></p>
+    <div class="selos"><span data-selo="jogo"></span></div>
+
+    <h2 id="paginas-t">As páginas e o que falta em cada uma</h2>
+    <p class="nota legenda">Toque num item para dizer quantos você tem. <span><i class="amostra"></i>não comecei</span> <span><i class="amostra" data-e="1"></i>juntando</span> <span><i class="amostra" data-e="2"></i>entregue</span> <span><img class="pix" src="img/icones/reborn.png" alt="">o Reborn também pede</span></p>
+    <div class="folhas" id="folhas"></div>
+    <div class="selos"><span data-selo="jogo"></span></div>
+
+    <h2>Como funciona a entrega</h2>
+    <div class="texto" id="como"></div>
+    <div class="selos"><span data-selo="jogo"></span><span data-selo="tela"></span></div>
+
+    <h2>O que gasta item do Codex sem você perceber</h2>
+    <div class="texto" id="gasta"></div>
+    <div class="selos"><span data-selo="jogo"></span><span data-selo="tela"></span></div>
+
+    <h2 id="copia">Levar o progresso para outro aparelho</h2>
+    <div class="texto"><p>O que você marca fica só neste navegador. Para usar no celular ou guardar uma cópia, leve este texto com você. Ele junta tudo o que você marcou na Wiki: nível, guerreiro, Codex, Reborn, chefes e Bestiário.</p></div>
+    <div class="filtros">
+      <button type="button" class="btn" id="copiar">Copiar meu progresso</button>
+      <button type="button" class="btn" id="colar">Colar progresso</button>
+      <button type="button" class="btn" id="zerar">Zerar o Codex</button>
+    </div>
+    <div id="mexe" class="mexe" hidden></div>
+  </div>
+</main>
+<noscript><p style="padding:20px">A Wiki precisa do JavaScript ligado para montar as tabelas.</p></noscript>
+<script src="dados/dados.js"></script>
+<script src="js/base.js"></script>
+<script src="js/paginas/codex.js"></script>
+</body>
+</html>

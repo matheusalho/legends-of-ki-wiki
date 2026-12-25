@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caçadas · Wiki do Legends of Ki</title>
+<meta name="description" content="Todas as caçadas do Legends of Ki, com nível, vida, XP, ouro, perigo e a lista do que cai em cada uma.">
+<meta name="theme-color" content="#06080f">
+<link rel="icon" href="img/arte/emblema.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wiki.css">
+</head>
+<body data-pagina="cacadas">
+<main>
+  <div class="conteudo">
+    <div id="lista">
+      <div class="cabeca"><img class="pix" src="img/icones/cacadas.png" alt=""><div><h1>Caçadas</h1><p>Escolha pelo nível, pelo ouro ou pelos itens do Codex. Toque numa caçada para ver tudo o que cai nela.</p></div></div>
+      <div class="filtros">
+        <label class="campo busca"><span class="lupa"></span><span class="fora">Buscar caçada, bicho ou lugar</span><input id="q" type="search" placeholder="Caçada, bicho ou lugar" autocomplete="off"></label>
+        <div class="chips" id="faixas" role="group" aria-label="Faixa de nível"></div>
+      </div>
+      <div class="filtros">
+        <label><span class="fora">Ordem</span><select class="escolha" id="ordem"><option value="1">Por nível</option><option value="3">Mais XP por abate</option><option value="4">Mais XP por mil de vida</option><option value="6">Mais ouro por abate</option><option value="7">Mais itens do Codex</option><option value="5">Golpe mais fraco primeiro</option><option value="" hidden>Pela coluna</option></select></label>
+        <label class="marcar"><input type="checkbox" id="so-codex"> Só com item do Codex que me falta</label>
+      </div>
+      <p class="conta" id="conta" role="status"></p>
+      <div id="tabela"></div>
+      <h2>Como ler esta tabela</h2>
+      <div class="texto">
+        <ul>
+          <li><b>Nível</b> é o mínimo para entrar. Abaixo dele o jogo não deixa começar a caçada.</li>
+          <li><b>Vida</b> e <b>XP</b> são a média dos bichos da caçada, por abate e sem nenhum bônus.</li>
+          <li><b>XP por mil de vida</b> ajuda quando você precisa de vários golpes. Quanto maior, mais XP cada golpe rende. Se você já mata com um ou dois golpes, olhe só a XP por abate.</li>
+          <li><b>Maior golpe</b> é o dano máximo de um golpe só. No modo Agressivo são até 12 bichos por canto, então some os golpes de quem está em volta.</li>
+          <li><b>Ouro</b> junta as moedas que caem e o que o NPC paga pelos itens, na média de cada abate.</li>
+        </ul>
+        <div class="selos" id="selos"></div>
+      </div>
+    </div>
+    <article id="ficha" hidden></article>
+  </div>
+</main>
+<noscript><p style="padding:20px">A Wiki precisa do JavaScript ligado para montar as tabelas.</p></noscript>
+<script src="dados/dados.js"></script>
+<script src="js/base.js"></script>
+<script src="js/paginas/cacadas.js"></script>
+</body>
+</html>

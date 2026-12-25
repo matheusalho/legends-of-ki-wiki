@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bestiário · Wiki do Legends of Ki</title>
+<meta name="description" content="Todos os bichos do Legends of Ki: vida, XP, golpes, velocidade, onde achar e o que cada um derruba. Anote os seus abates e veja o que falta para fechar cada fase.">
+<meta name="theme-color" content="#06080f">
+<link rel="icon" href="img/arte/emblema.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wiki.css">
+<link rel="stylesheet" href="css/bestiario.css">
+</head>
+<body data-pagina="bestiario">
+<main>
+  <div class="conteudo">
+    <div id="lista">
+      <div class="cabeca"><img class="pix" src="img/icones/cyclopedia.png" alt=""><div><h1>Bestiário</h1><p>Quanto cada bicho aguenta, quanto bate e onde ele fica. Toque num bicho para ver os golpes e tudo o que ele derruba.</p></div></div>
+      <section class="painel fases" aria-label="As três fases de cada bicho">
+        <div id="legenda"></div>
+        <div id="meu" role="status"></div>
+      </section>
+      <div class="filtros">
+        <label class="campo busca"><span class="lupa"></span><span class="fora">Buscar bicho, golpe ou lugar</span><input id="q" type="search" placeholder="Bicho, golpe ou lugar" autocomplete="off"></label>
+        <label><span class="fora">Ordem</span><select class="escolha" id="ordem"><option value="nivel">Por nível</option><option value="fraco">Mais fracos primeiro</option><option value="perigo">Mais perigosos primeiro</option><option value="" hidden>Pela coluna</option></select></label>
+        <label id="res-cx" hidden><span class="fora">Resistência</span><select class="escolha" id="res"></select></label>
+        <label class="marcar"><input type="checkbox" id="perto"> Perto de fechar a fase</label>
+        <label class="marcar" id="so-meus" hidden><input type="checkbox" id="meus"> Só os que eu anotei</label>
+        <div class="chips ver" role="group" aria-label="Jeito de ver"><button type="button" class="chip" data-ver="tabela" aria-pressed="true">Tabela</button><button type="button" class="chip" data-ver="galeria" aria-pressed="false">Galeria</button></div>
+      </div>
+      <div class="filtros">
+        <div class="chips" id="faixas" data-rola role="group" aria-label="Faixa de nível"></div>
+      </div>
+      <p class="conta" id="conta" role="status"></p>
+      <div id="tabela"></div>
+      <h2>Como ler estes números</h2>
+      <div class="texto">
+        <ul>
+          <li><b>Nível</b> é o da caçada onde o bicho aparece.</li>
+          <li><b>Vida</b> e <b>XP</b> valem para um abate, sem nenhum bônus.</li>
+          <li><b>Soco</b> é o golpe de perto. <b>Golpe especial</b> é o mais forte dos outros ataques dele. Os dois são o máximo de um golpe só, contra um bicho só. Na caçada vêm vários juntos, então some os golpes de quem está em volta.</li>
+          <li><b>Velocidade</b> diz quem chega primeiro. Até 400 o bicho é lento e dá tempo de bater antes. De 700 para cima ele costuma chegar em você antes de você atacar.</li>
+          <li><b>Mais fracos</b> e <b>mais perigosos</b> comparam o maior golpe do bicho, seja soco ou especial.</li>
+          <li id="ler-res" hidden><b>Resistência</b> muda o dano que o bicho recebe de cada tipo de golpe. Ainda não sabemos o tipo de cada magia.</li>
+        </ul>
+        <div class="selos" id="selos-lista"></div>
+      </div>
+      <h2>Como fechar as fases mais rápido</h2>
+      <div class="texto" id="dicas"></div>
+    </div>
+    <article id="ficha" hidden></article>
+  </div>
+</main>
+<noscript><p style="padding:20px">A Wiki precisa do JavaScript ligado para montar as tabelas.</p></noscript>
+<script src="dados/dados.js"></script>
+<script src="js/base.js"></script>
+<script src="js/paginas/bestiario.js"></script>
+</body>
+</html>

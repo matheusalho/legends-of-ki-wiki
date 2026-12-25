@@ -1,0 +1,221 @@
+/* Codex: o que já entreguei, quanto isso dá de bônus e onde caçar o que falta (codex.html#p3 rola até a página 3).
+   Guarda em 'codex' = { id do item: quantos já juntou, 50 = entregue } */
+(function () {
+  'use strict';
+  var W = window.W, D = W.d, $ = W.$, B = D.codex_bonus, CHAVE = 'codex';
+  var meu, pede = {}, pagina = {}, onde = {}, aberto = null, antes = {}, ver = 0, POR = 6, acima = false;
+  var pct = function (v) { return '+' + W.dec(v, 1) + '%'; };
+  var TOTAL = D.codex.reduce(function (s, p) { return s + p.itens.length; }, 0);
+  D.codex.forEach(function (p) { pagina[p.T] = p; p.itens.forEach(function (t) { pede[t[0]] = t[1]; }); });
+
+  function le() { var v = W.ler(CHAVE, {}); meu = v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+  var tem = function (id) { return Math.max(0, Math.min(pede[id], Math.floor(+meu[id]) || 0)); };
+  var falta = function (id) { return pede[id] - tem(id); };
+  var estado = function (id) { return tem(id) >= pede[id] ? 2 : tem(id) ? 1 : 0; };
+  /* a melhor caçada de um item: média de itens por abate na caçada inteira. Chance acima de 100% nos arquivos não entra na conta */
+  function melhor(id) {
+    if (id in onde) return onde[id];
+    var l = W.ondeCai(id).map(function (o) { return { h: o.h, media: o.quem.reduce(function (s, q) { return s + (q.ch > 100 ? 0 : q.ch / 100 * (1 + q.max) / 2); }, 0) / o.h.mon.length }; }).filter(function (o) { return o.media > 0; });
+    return onde[id] = l.sort(function (a, b) { return Math.abs(b.media - a.media) > 1e-9 ? b.media - a.media : a.h.nv - b.h.nv; })[0] || null;
+  }
+  var abates = function (id) { var m = melhor(id); return m ? Math.round(falta(id) / m.media) : null; };
+  /* o que o Reborn ainda pede deste item: [[passo, quantos]] */
+  function reborn(id) {
+    var r = W.ler('reborn', {}), feito = r && +r.feito || 0, l = [];
+    D.reborn.passos.forEach(function (p) { if (p.n > feito) p.itens.forEach(function (t) { if (t[0] === id) l.push([p.n, t[1]]); }); });
+    return l;
+  }
+  
+  /* ---------- guardar ---------- */
+  function poe(id, v) {
+    v = Math.max(0, Math.min(pede[id], Math.round(+v) || 0));
+    if (v) meu[id] = v; else delete meu[id];
+  }
+  function salva() { if (!W.guardar(CHAVE, Object.keys(meu).length ? meu : null)) W.aviso('Este navegador não deixou guardar. O que você marcar some quando fechar a página.'); }
+
+  /* ---------- placar ---------- */
+  $('#frase').textContent = 'São ' + TOTAL + ' itens em ' + D.codex.length + ' páginas. Cada item entregue dá XP e poder para sempre. Marque o que você já tem e veja onde caçar o resto.';
+  $('#indice').innerHTML = D.codex.map(function (p) { return '<a href="#p' + p.T + '">' + p.T + '<small></small><div class="barra"><i></i></div></a>'; }).join('');
+  function placar() {
+    var b = W.bonus().codex, juntando = 0;
+    D.codex.forEach(function (p) {
+      var q = 0, soma = 0, a = $('#indice a[href="#p' + p.T + '"]');
+      p.itens.forEach(function (t) { var e = estado(t[0]); q += +(e === 2); juntando += +(e === 1); soma += tem(t[0]) / t[1]; });
+      a.className = q === p.itens.length ? 'cheia' : '';
+      a.setAttribute('aria-label', 'Página ' + p.T + ', ' + p.n + ': ' + q + ' de ' + p.itens.length + ' entregues');
+      $('small', a).textContent = q + '/' + p.itens.length; $('i', a).style.width = soma / p.itens.length * 100 + '%';
+    });
+    $('#r-itens').textContent = b.itens === TOTAL ? 'Codex completo' : b.itens + ' de ' + TOTAL + ' itens entregues';
+    $('#r-meio').textContent = juntando ? W.plural(juntando, 'item', 'itens') + ' a caminho' : '';
+    $('#r-barra').style.width = b.itens / TOTAL * 100 + '%';
+    $('#r-fatos').innerHTML = '<div><dt>XP extra</dt><dd>' + pct(b.xp) + ' <small>de ' + W.dec(B.xp_teto) + '%</small></dd></div><div><dt>Poder extra</dt><dd>' + pct(b.poder) + ' <small>de ' + W.dec(B.teto) + '%</small></dd></div>' +
+      '<div><dt>Páginas</dt><dd>' + b.paginas + ' <small>de ' + D.codex.length + '</small></dd></div>';
+  }
+
+  /* ---------- onde caçar agora ---------- */
+  /* sem saber o nível, 4 itens juntos valem o mesmo que 3: assim as primeiras da lista são as mais fáceis */
+  function peso(r) { return W.nivel() ? r.itens.length : Math.min(3, r.itens.length); }
+  function cacadas() {
+    var por = {}, l = [];
+    Object.keys(pede).forEach(function (k) {
+      var id = +k, m = melhor(id); if (!m || !falta(id)) return;
+      var r = por[m.h.id]; if (!r) l.push(r = por[m.h.id] = { h: m.h, itens: [], total: 0 });
+      r.itens.push(id); r.total = Math.max(r.total, abates(id));
+    });
+    l.forEach(function (r) { r.itens.sort(function (a, b) { return abates(a) - abates(b); }); });
+    return l.sort(function (a, b) { return peso(b) - peso(a) || a.total - b.total || a.h.nv - b.h.nv; });
+  }
+  function desenhaCacar() {
+    var n = W.nivel(), tudo = cacadas(), l = n && !acima ? tudo.filter(function (r) { return r.h.nv <= n; }) : tudo, soma = l.reduce(function (s, r) { return s + r.total; }, 0), el = $('#cacar'), grupo = 0, h = '';
+    if (document.activeElement !== $('#nv')) $('#nv').value = n || '';
+    $('#acima-l').hidden = !n;
+    $('#cacar-conta').textContent = !tudo.length ? '' : !l.length ? '' : (n ? (acima ? 'Contando todas: ' : 'Até o nível ' + n + ': ') : 'Em todos os níveis: ') + W.plural(l.length, 'caçada', 'caçadas') + ' com item que falta. Para fechar todas, cerca de ' + W.curto(soma) + ' abates.' + (n ? '' : ' Diga o seu nível para tirar da lista o que ainda é forte demais.');
+    if (!tudo.length) { el.innerHTML = '<div class="vazio">Você entregou tudo. Não falta nenhum item do Codex.</div>'; return; }
+    if (!l.length) { var p = tudo.slice().sort(function (a, b) { return a.h.nv - b.h.nv; })[0]; el.innerHTML = '<div class="vazio">Você já fechou tudo o que cai até o nível ' + n + '. A próxima com item que falta é ' + W.esc(p.h.n) + ', no nível ' + p.h.nv + '.<br><button type="button" class="btn" data-acima>Mostrar as acima do meu nível</button></div>'; return; }
+    ver = Math.max(ver, POR);
+    l.slice(0, ver).forEach(function (r) {
+      var q = r.itens.length;
+      if (peso(r) !== grupo) { grupo = peso(r); h += '<li class="grupo">' + (q > 1 ? grupo + (!n && grupo === 3 ? ' ou mais' : '') + ' itens que faltam, todos ao mesmo tempo' : '1 item que falta') + '</li>'; }
+      h += '<li class="rota' + (n && r.h.nv > n ? ' longe' : '') + '"><div>' + W.liga.cacada(r.h.id) + '</div><ul class="alvos' + (q === 4 ? ' quatro' : '') + '">' + r.itens.map(function (id) {
+        return '<li>' + W.liga.item(id, W.n(abates(id)) + ' abates') + '<button type="button" class="quantos" data-ir="' + id + '" title="Mudar quantos você tem" aria-label="' + W.esc(W.itens[id].n) + ': tenho ' + tem(id) + ' de ' + pede[id] + '. Mudar">' + tem(id) + '/' + pede[id] + '</button></li>';
+      }).join('') + '</ul><div class="fim"><b>' + W.n(r.total) + '</b><span>' + (q > 1 ? 'abates pelos ' + q : 'abates') + '</span></div></li>';
+    });
+    el.innerHTML = '<ol class="cacar">' + h + '</ol>' + (l.length > ver ? '<div class="mais"><button type="button" class="btn" data-mais>Mostrar mais ' + Math.min(POR, l.length - ver) + ' de ' + (l.length - ver) + '</button></div>' : '');
+  }
+  $('#cacar-nota').textContent = 'A conta: o que falta dividido pela chance média por abate na caçada inteira. Vêm primeiro as que fecham mais itens juntos e, no empate, as que pedem menos abates. É uma média: pode vir antes ou demorar mais.';
+  $('#nv').oninput = function () { ver = 0; W.setNivel(this.value); };
+  $('#acima').onchange = function () { acima = this.checked; ver = 0; desenhaCacar(); };
+  $('#cacar').addEventListener('click', function (e) {
+    if (e.target.closest('[data-mais]')) { var de = ver; ver += POR; desenhaCacar(); var a = W.$$('.rota', this)[de]; if (a) $('a', a).focus({ preventScroll: true }); return; }
+    if (e.target.closest('[data-acima]')) { acima = $('#acima').checked = true; ver = 0; desenhaCacar(); return; }
+    var b = e.target.closest('[data-ir]'); if (b) abre(+b.dataset.ir, true);
+  });
+
+  /* ---------- as folhas ---------- */
+  function niveis(p) { var l = p.itens.map(function (t) { var m = melhor(t[0]); return m ? m.h.nv : null; }).filter(Boolean); return l.length ? 'Caçadas do nível ' + Math.min.apply(null, l) + ' ao ' + Math.max.apply(null, l) + '. ' : ''; }
+  $('#folhas').innerHTML = D.codex.map(function (p) {
+    return '<section class="folha" id="p' + p.T + '" data-p="' + p.T + '" aria-labelledby="pt' + p.T + '"><header><h3 id="pt' + p.T + '">Página ' + p.T + ': ' + W.esc(p.n) + '</h3><p>' + niveis(p) + pct(B.xp_tarefa[p.T - 1]) + ' de XP por item, mais ' + W.dec(B.xp_pagina[p.T - 1], 1) + '% na página inteira.</p><button type="button" class="btn fino" data-inteira="' + p.T + '"></button></header>' +
+      '<div class="pecas">' + p.itens.map(function (t) { return '<button type="button" class="pc" id="i' + t[0] + '" data-i="' + t[0] + '" aria-expanded="false">' + W.itemImg(t[0], 40) + '<b>' + W.esc(W.itens[t[0]].n) + '</b><small></small><span class="q"></span><i></i></button>'; }).join('') + '</div></section>';
+  }).join('');
+  function peca(id) {
+    var b = $('#i' + id), e = estado(id), m = melhor(id), r = reborn(id), im = $('.rb', b);
+    b.dataset.e = e; $('.q', b).textContent = e === 1 ? tem(id) : ''; $(':scope > i', b).style.width = tem(id) / pede[id] * 100 + '%';
+    $('small', b).innerHTML = e === 2 ? 'Entregue' : m ? '<span>Nível ' + m.h.nv + ',</span> <span>' + W.n(abates(id)) + ' abates</span>' : 'Ainda não sabemos onde cai';
+    if (r.length && !im) b.insertAdjacentHTML('beforeend', '<img class="rb pix" src="img/icones/reborn.png" alt="">'); else if (!r.length && im) im.remove();
+    b.setAttribute('aria-label', W.itens[id].n + ': ' + (e === 2 ? 'entregue' : 'tenho ' + tem(id) + ' de ' + pede[id] + (m ? '. Cai em ' + m.h.n + ', nível ' + m.h.nv + ', cerca de ' + W.n(abates(id)) + ' abates' : '')) + (r.length ? '. O Reborn também pede' : ''));
+  }
+  function folha(T) {
+    var p = pagina[T], el = $('#p' + T), cheia = p.itens.every(function (t) { return estado(t[0]) === 2; }), b = $('[data-inteira]', el);
+    el.classList.toggle('cheia', cheia); b.textContent = cheia ? 'Desmarcar' : 'Marcar tudo'; b.setAttribute('aria-label', (cheia ? 'Desmarcar a página ' : 'Marcar como entregue a página ') + T + ' inteira');
+    p.itens.forEach(function (t) { peca(t[0]); });
+  }
+
+  /* o controle: régua de 0 a 50, número e "Entregue" */
+  function texto(id) {
+    var m = melhor(id), r = reborn(id), q = r.reduce(function (s, x) { return s + x[1]; }, 0), e = estado(id);
+    return (m ? '<p>' + (e === 2 ? 'Já entregue. Se precisar de mais, cai em ' : (falta(id) === 1 ? 'Falta ' : 'Faltam ') + falta(id) + ', cerca de <b>' + W.n(abates(id)) + ' abates</b> em ') + '<a href="cacadas.html#' + m.h.id + '">' + W.esc(m.h.n) + '</a> (nível ' + m.h.nv + ', um a cada ' + W.n(1 / m.media) + ' abates em média).</p>' : '<p>Ainda não sabemos onde este item cai.</p>') +
+      (r.length ? '<p>' + r.map(function (x) { return '<a href="reborn.html#' + x[0] + '">' + (x[0] === 1 ? 'Renascer' : 'O Reborn ' + x[0]) + '</a> também pede ' + x[1] + '. '; }).join('') + (e === 2 ? 'Os que você entregou não contam: junte mais ' + q + '.' : 'Junte ' + (pede[id] + q) + ' no total.') + '</p>' : '');
+  }
+  function mostra(id, menos) {                                    // atualiza o controle aberto sem tirar o foco de quem está digitando
+    var a = $('.ajuste'); if (!a || aberto !== id) return;
+    [['[data-regua]'], ['[data-num]']].forEach(function (s) { var i = $(s[0], a); if (i !== menos) i.value = tem(id); });
+    $('[data-ok]', a).setAttribute('aria-pressed', estado(id) === 2); $('[data-ok]', a).textContent = estado(id) === 2 ? 'Entregue' : 'Já entreguei';
+    $('.diz', a).innerHTML = texto(id);
+  }
+  function fecha(foco) {
+    if (aberto === null) return; var b = $('#i' + aberto), a = $('.ajuste'); if (a) a.remove();
+    b.setAttribute('aria-expanded', 'false'); aberto = null; if (foco) b.focus();
+  }
+  function abre(id, rola) {
+    fecha(); aberto = id;
+    var b = $('#i' + id), a = document.createElement('div'), n = W.esc(W.itens[id].n); b.setAttribute('aria-expanded', 'true');
+    a.className = 'ajuste'; a.setAttribute('role', 'group'); a.setAttribute('aria-label', 'Quantos ' + W.itens[id].n + ' você tem');
+    a.innerHTML = '<div class="topo-a">' + W.liga.item(id, 'Ver para que serve') + '<button type="button" class="btn fino" data-fecha>Fechar</button></div>' +
+      '<div class="regua"><input type="range" min="0" max="' + pede[id] + '" data-regua aria-label="Quantos ' + n + ' você tem"><label class="campo num">Tenho <input type="number" inputmode="numeric" min="0" max="' + pede[id] + '" data-num> de ' + pede[id] + '</label><button type="button" class="chip" data-ok></button></div><div class="diz"></div>';
+    b.after(a); mostra(id);
+    if (rola) b.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    $('[data-num]', a).focus({ preventScroll: true }); $('[data-num]', a).select();
+  }
+  function mudou(id, menos) { salva(); if (id) { folha(W.itens[id].cx); mostra(id, menos); } placar(); desenhaCacar(); }
+  $('#folhas').addEventListener('click', function (e) {
+    var b = e.target.closest('.pc'); if (b) { if (aberto === +b.dataset.i) fecha(); else abre(+b.dataset.i); return; }
+    if (e.target.closest('[data-fecha]')) { fecha(true); return; }
+    if (e.target.closest('[data-ok]')) {
+      var id = aberto, v = estado(id) === 2; if (!v) antes['i' + id] = tem(id); poe(id, v ? antes['i' + id] || 0 : pede[id]); mudou(id); return;
+    }
+    var t = e.target.closest('[data-inteira]'); if (!t) return;
+    var T = +t.dataset.inteira, p = pagina[T], cheia = p.itens.every(function (x) { return estado(x[0]) === 2; });
+    if (!cheia) { antes['p' + T] = {}; p.itens.forEach(function (x) { antes['p' + T][x[0]] = tem(x[0]); poe(x[0], x[1]); }); }
+    else p.itens.forEach(function (x) { poe(x[0], (antes['p' + T] || {})[x[0]] || 0); });      // volta para o que estava antes de marcar tudo
+    salva(); folha(T); mostra(aberto); placar(); desenhaCacar();
+    W.aviso(cheia ? 'Página ' + T + ' desmarcada.' : 'Página ' + T + ' completa.');
+  });
+  $('#folhas').addEventListener('input', function (e) {
+    var i = e.target; if (aberto === null || !(i.matches('[data-regua]') || i.matches('[data-num]'))) return;
+    poe(aberto, i.value); mudou(aberto, i);
+  });
+  $('#folhas').addEventListener('focusout', function (e) { if (e.target.matches('[data-num]') && aberto !== null) e.target.value = tem(aberto); });
+  $('#folhas').addEventListener('keydown', function (e) { if (aberto !== null && (e.key === 'Escape' || (e.key === 'Enter' && e.target.matches('[data-num]')))) { e.preventDefault(); e.stopPropagation(); fecha(true); } });
+
+  /* ---------- textos ---------- */
+  function textos() {
+    var teto = Math.ceil(B.teto / (D.codex[0].itens.length * B.por_tarefa + B.por_pagina)), q = D.codex[0].itens[0][1];
+    $('#como').innerHTML = '<ul><li>Abra a Central Z, aba Codex, e entregue ' + q + ' de cada item. Conta o que está na mochila e no Depot. <b>Os itens entregues são destruídos.</b></li>' +
+      '<li>A sua XP não mexeu depois de uma entrega? É normal. O jogo só usa o <a href="bonus-xp.html">bônus de XP</a> em número inteiro de por cento, então a diferença pode aparecer só no próximo item.</li>' +
+      '<li>As páginas não têm tranca. Você pode começar por qualquer uma e ir pulando entre elas.</li>' +
+      '<li>O bônus é para sempre: até ' + pct(B.xp_teto) + ' de XP e ' + pct(B.teto) + ' de poder. Cada item dá ' + pct(B.por_tarefa) + ' de poder, e a página inteira dá mais ' + W.dec(B.por_pagina, 1) + '%.</li>' +
+      '<li>O poder chega ao teto com ' + teto + ' páginas completas. Depois disso, as outras só somam XP. A conta inteira está em <a href="bonus-xp.html">Bônus de XP</a>.</li>' +
+      '<li>Comece pelas caçadas que dão 3 itens ou mais ao mesmo tempo: cada abate vale por três. Quando elas acabarem, vá para as de 1 item.</li>' +
+      '<li>Com a página completa abre a troca do que sobrar: itens repetidos dela mais ouro viram fragmentos do mesmo tier. O limite renova na segunda, às 6h.</li></ul>';
+    var rb = Object.keys(pede).filter(function (id) { return reborn(+id).length; }).length;
+    $('#gasta').innerHTML = '<ul><li><b><a href="imbuements.html">Imbuements</a>.</b> Todos pedem itens do Codex. Se você está perto dos ' + q + ', entregue primeiro.</li>' +
+      '<li><b><a href="oficina.html">Forja do +6 em diante</a>.</b> Até o +5 ela só pede ouro e a cópia da peça. Do +6 em diante gasta itens do Codex a cada tentativa, até quando falha.</li>' +
+      '<li><b>Subir uma peça para Lendário</b>, na Oficina. Você escolhe quais itens do Codex vai gastar, então confira antes de confirmar.</li>' +
+      '<li><b><a href="reborn.html">Reborn</a>.</b> ' + (rb ? rb + ' itens daqui também servem para ele. ' : '') + 'O Codex destrói os seus ' + q + ', e o Reborn pede mais. Nas folhas acima, eles têm o dragão verde no canto.</li>' +
+      '<li><b>Vender sem olhar.</b> A janela Despachar loot segura o que o Codex ainda pede. Depois da entrega ela deixa de segurar, mesmo que o Reborn ainda peça o item.</li></ul>';
+  }
+  W.$$('[data-selo]').forEach(function (s) { s.outerHTML = W.selo(s.dataset.selo); });
+
+  /* ---------- cópia de segurança ---------- */
+  var mexe = $('#mexe');
+  function caixa(h) { mexe.hidden = false; mexe.innerHTML = h; }
+  function solta(foco) { mexe.hidden = true; mexe.innerHTML = ''; if (foco) foco.focus(); }
+  $('#copiar').onclick = function () {
+    var t = W.exporta();
+    caixa('<p>Este é o seu progresso. Se ele não foi copiado sozinho, selecione tudo e copie.</p><textarea readonly aria-label="Meu progresso em texto"></textarea><button type="button" class="btn fino" data-x>Fechar</button>');
+    var a = $('textarea', mexe); a.value = t;
+    var falhou = function () { a.focus(); a.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } W.aviso(ok ? 'Progresso copiado.' : 'Selecione o texto da caixa e copie.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { W.aviso('Progresso copiado.'); }, falhou); else falhou();
+  };
+  $('#colar').onclick = function () {
+    caixa('<p>Cole aqui o texto que você copiou no outro aparelho. Ele troca o que está marcado neste navegador.</p><textarea aria-label="Texto do progresso" spellcheck="false"></textarea><div class="filtros"><button type="button" class="btn" data-carrega>Usar este progresso</button><button type="button" class="btn" data-x>Cancelar</button></div><p class="nota" role="alert"></p>');
+    var a = $('textarea', mexe); a.focus();
+    if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function (t) { if (!a.value && /^\s*\{/.test(t)) a.value = t; }, function () { /* sem permissão: a pessoa cola na caixa */ });
+  };
+  $('#zerar').onclick = function () {
+    var n = Object.keys(meu).length;
+    if (!n) { solta(); W.aviso('Nada marcado no Codex ainda.'); return; }
+    caixa('<p><b>Apagar o que você marcou no Codex?</b> ' + (n === 1 ? 'É 1 item, e não dá para desfazer.' : 'São ' + n + ' itens, e não dá para desfazer.') + ' O resto do seu progresso na Wiki fica como está.</p><div class="filtros"><button type="button" class="btn" data-apaga>Apagar</button><button type="button" class="btn" data-x>Cancelar</button></div>');
+    $('[data-x]', mexe).focus();
+  };
+  mexe.addEventListener('click', function (e) {
+    if (e.target.closest('[data-x]')) { solta($('#copiar')); return; }
+    if (e.target.closest('[data-apaga]')) { W.guardar(CHAVE, null); antes = {}; fecha(); tudo(); solta($('#zerar')); W.aviso('Codex zerado.'); return; }
+    if (e.target.closest('[data-carrega]')) {
+      if (W.importa($('textarea', mexe).value.trim())) { antes = {}; fecha(); tudo(); solta($('#colar')); W.aviso('Progresso carregado.'); }
+      else $('[role="alert"]', mexe).textContent = 'Este texto não é um progresso da Wiki. Copie de novo, inteiro, do primeiro { ao último }.';
+    }
+  });
+
+  /* ---------- começo ---------- */
+  function tudo() { le(); D.codex.forEach(function (p) { folha(p.T); }); placar(); desenhaCacar(); textos(); }
+  function vai() {
+    var m = /^#p(\d+)$/.exec(location.hash), el = m && $('#p' + m[1]);
+    W.$$('.folha.alvo').forEach(function (x) { x.classList.remove('alvo'); });
+    if (el) { el.classList.add('alvo'); el.scrollIntoView({ block: 'start' }); }
+  }
+  W.aoMudarJogador(function () { le(); desenhaCacar(); });
+  addEventListener('storage', function (e) { if (!e.key || /^wikiki:/.test(e.key)) { fecha(); tudo(); } });
+  addEventListener('hashchange', vai);
+  tudo(); vai();
+})();

@@ -1,0 +1,41 @@
+/* Bônus de XP: a conta escrita com os números do jogador */
+.sims { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.sims .chip { padding: 8px 6px; }
+.tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tres label { font: 600 13px/1.35 var(--corpo); color: var(--suave); }
+.tres .campo { margin-top: 5px; padding: 0 8px; gap: 4px; }
+.tres .campo input { width: 100%; font-size: 16px; }
+.escolhas .btn { width: 100%; margin-top: 8px; }
+.escolhas .nota { margin: 8px 0 0; }
+
+.conta-xp { margin: 0 0 6px; font-size: 19px; line-height: 1.75; color: #dbe0ec; font-variant-numeric: tabular-nums; }
+.conta-xp span { white-space: nowrap; }
+.conta-xp .g1 { color: #ffc46b; } .conta-xp .g2 { color: var(--ki); }
+.conta-xp i { font-style: normal; color: var(--suave); padding: 0 .3em; }
+.total { margin: 0; font: 400 30px/1.2 var(--titulo); letter-spacing: .03em; color: var(--ouro); }
+.total small { font: 400 15px/1.4 var(--corpo); letter-spacing: 0; color: #dbe0ec; }
+.chaves { margin: 0 0 14px; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--suave); }
+.chaves li::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 2px; background: #ffc46b; } .chaves li + li::before { background: var(--ki); }
+
+.barras { margin: 18px 0 0; padding: 16px 0 0; border-top: 1px solid var(--linha); }
+.barras h3 { margin: 0 0 10px; }
+.barra-xp { display: grid; grid-template-columns: 158px minmax(0, 1fr) 84px; align-items: center; gap: 12px; padding: 5px 0; }
+.barra-xp .trilho { grid-column: 2; grid-row: 1; height: 18px; border-radius: 5px; background: #0a0e18; overflow: hidden; }
+.barra-xp .trilho i { display: block; height: 100%; min-width: 3px; border-radius: 5px; background: #56617d; transition: width .25s; }
+.barra-xp.eu .trilho i { background: linear-gradient(90deg, #e8780e, #ffd35a); }
+.barra-xp b { text-align: right; font-variant-numeric: tabular-nums; }
+.barra-xp.eu b { color: var(--ouro); }
+
+.ganhos td.nome small { display: block; font-weight: 400; color: var(--suave); font-size: 13px; }
+.ganhos td.nome { font-weight: 600; }
+.ganhos .mais-xp { color: var(--verde); font-weight: 700; white-space: nowrap; }
+.fontes td.nome { min-width: 0; } .fontes .elo { align-items: center; }
+.fontes td.nome { width: 250px; } .fontes td:nth-child(2) { white-space: nowrap; }
+
+@media (max-width: 720px) {
+  .conta-xp { font-size: 16.5px; }
+  .barra-xp { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 7px 0; } .barra-xp .trilho { grid-column: 1 / span 2; grid-row: 2; height: 14px; }
+  .total small { display: block; }
+  #resultado .fatos div:last-child { grid-column: span 2; }
+  .fontes td.nome { width: auto; } .fontes td:nth-child(2) { white-space: normal; }
+}

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oficina · Wiki do Legends of Ki</title>
+<meta name="description" content="Quantos fragmentos cada peça do Legends of Ki pede, onde caçar, os conjuntos de cada tier, o que a forja gasta do +6 ao +10 e o risco de desmontar.">
+<meta name="theme-color" content="#06080f">
+<link rel="icon" href="img/arte/emblema.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wiki.css">
+<link rel="stylesheet" href="css/calculadora.css">
+<link rel="stylesheet" href="css/oficina.css">
+</head>
+<body data-pagina="oficina">
+<main>
+  <div class="conteudo">
+    <div class="cabeca"><img class="pix" src="img/icones/forja.png" alt=""><div><h1>Oficina</h1><p>Escolha a peça e veja quantos fragmentos juntar. Mais abaixo: o <a href="#passos">passo a passo</a>, os <a href="#conjuntos">conjuntos de cada tier</a>, o que gasta <a href="#forja">do +6 ao +10</a> e o <a href="#desmontar">risco de desmontar</a>.</p></div></div>
+
+    <section class="calc" aria-label="Calculadora de fragmentos">
+      <div class="escolhas">
+        <div class="op"><label class="nome" for="tier">Tier da peça</label><select class="escolha" id="tier" data-tier></select></div>
+        <div class="op"><label class="nome" for="linha">Linha</label><select class="escolha" id="linha" data-linha></select></div>
+        <fieldset class="op"><legend>Qual peça</legend><div class="quadros" id="partes"></div></fieldset>
+        <fieldset class="op"><legend>Até qual raridade</legend><div class="chips" id="raridades"></div></fieldset>
+      </div>
+      <div class="resultado" id="resultado" aria-live="polite"></div>
+    </section>
+
+    <h2 id="onde">Onde caçar os fragmentos</h2>
+    <div id="cacar"></div>
+
+    <h2 id="passos">O caminho de uma peça, passo a passo</h2>
+    <ol class="passos" id="lista-passos"></ol>
+    <div class="selos" data-selos="tela"></div>
+
+    <h2 id="conjuntos">Os conjuntos de cada tier</h2>
+    <div class="texto" id="conj-texto"></div>
+    <div class="chips" id="linhas" role="group" aria-label="Linha de equipamento" style="margin-bottom:10px"></div>
+    <div id="conj"></div>
+    <p class="nota">Os números são da peça Comum. <span id="conj-mult"></span></p>
+    <div class="selos" data-selos="jogo"></div>
+
+    <h2 id="forja">O que a forja gasta do +6 ao +10</h2>
+    <div class="texto"><p>Até o +5 a forja usa ouro e cópias da peça. Do +6 em diante ela passa a gastar itens do Codex a cada tentativa, mesmo quando falha. Escolha o tier e veja quais.</p></div>
+    <div class="linha-op"><label for="tier2">Tier da peça</label><select class="escolha" id="tier2" data-tier></select></div>
+    <div id="forja-tabela"></div>
+    <div class="selos" data-selos="jogo"></div>
+
+    <h2 id="desmontar">O risco de desmontar</h2>
+    <div class="texto" id="desm-texto"></div>
+    <div class="linha-op"><label for="tier3">Tier da peça</label><select class="escolha" id="tier3" data-tier></select></div>
+    <ul class="legenda"><li><i style="background:#7be08a"></i>Sai o Pergaminho</li><li><i style="background:#ffd35a"></i>Sobra metade dos fragmentos</li><li><i style="background:#ff7d72"></i>Perde tudo</li></ul>
+    <ul class="riscos" id="riscos"></ul>
+    <div id="desm-depois"></div>
+    <div class="selos" data-selos="tela"></div>
+
+    <h2 id="bonus">Bônus da peça: sortear e extrair</h2>
+    <div class="texto" id="bonus-texto"></div>
+    <ul class="elos pares" id="essencias"></ul>
+    <div class="selos" data-selos="tela"></div>
+
+    <h2 id="chefe">Peças de chefe</h2>
+    <div class="texto"><p>Cada <a href="chefes.html">chefe</a> solta fragmentos próprios, que só servem para as receitas dele, na Oficina, aba Receitas. A arma e o acessório são únicos e só aceitam Melhorar: não evoluem, não desmontam e não transferem a forja.</p></div>
+    <div id="chefe-tabela"></div>
+    <div class="selos" data-selos="tela"></div>
+  </div>
+</main>
+<noscript><p style="padding:20px">A Wiki precisa do JavaScript ligado para montar as tabelas.</p></noscript>
+<script src="dados/dados.js"></script>
+<script src="js/base.js"></script>
+<script src="js/paginas/oficina.js"></script>
+</body>
+</html>

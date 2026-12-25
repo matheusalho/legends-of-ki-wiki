@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chefes · Wiki do Legends of Ki</title>
+<meta name="description" content="Os chefes do Legends of Ki: em que nível cada um abre, como é a luta, quanto dano por segundo você precisa e o que ele paga. Com contador de vitórias e conta para lutar em grupo.">
+<meta name="theme-color" content="#06080f">
+<link rel="icon" href="img/arte/emblema.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wiki.css">
+<link rel="stylesheet" href="css/chefes.css">
+</head>
+<body data-pagina="chefes">
+<main>
+  <div class="conteudo">
+    <div id="lista">
+      <div class="cabeca"><img class="pix" src="img/icones/ranking.png" alt=""><div><h1>Chefes</h1><p id="resumo"></p></div></div>
+      <section class="painel conta-luta" aria-label="Conta da luta e bônus">
+        <div id="calc"></div>
+        <div id="meu"></div>
+      </section>
+      <ol class="fila" id="fila"></ol>
+      <h2>Compare os chefes</h2>
+      <div id="tabela"></div>
+      <p class="nota">Os golpes são o máximo de cada um. O dano por segundo é o mínimo para derrubar o chefe antes de o tempo acabar, lutando sozinho.</p>
+      <div class="selos" id="selos"></div>
+      <h2>Por que lutar</h2>
+      <div class="texto" id="porque"></div>
+    </div>
+    <article id="ficha" hidden></article>
+  </div>
+</main>
+<noscript><p style="padding:20px">A Wiki precisa do JavaScript ligado para montar as tabelas.</p></noscript>
+<script src="dados/dados.js"></script>
+<script src="js/base.js"></script>
+<script src="js/paginas/chefes.js"></script>
+</body>
+</html>
