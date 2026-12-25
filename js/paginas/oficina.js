@@ -149,6 +149,10 @@
         return '<td>' + (x ? '<a class="peca" href="itens.html#' + x.id + '" title="' + esc(x.n) + '" aria-label="' + esc(x.n) + ', ' + (x.at ? 'ataque ' + x.at : 'armadura ' + x.ar) + '">' + W.itemImg(x.id, 36) + (x.at || x.ar || '') + '</a>' : '–') + '</td>';
       }).join('') + '<td class="n largo">' + W.n(arm) + '</td><td class="n largo">' + (falta ? '<span class="suave">' + preco + '</span>' : preco) + '</td></tr>';
     }).join('') + '</tbody></table>';
+    /* o exemplo medido, do fixo.json: um conjunto melhorado contra o do tier seguinte, Comum e +0 */
+    var e = O.exemplo, da = function (T) { return CONJUNTO.reduce(function (s, sl) { var x = pecas(T, sl, S.ln)[0]; return s + ((x && x.ar) || 0); }, 0); };
+    $('#conj-troca').innerHTML = e && tier(e.T + 1) && da(e.T + 1) ? '<b>O tier novo nem sempre protege mais.</b> Um conjunto ' + esc(tier(e.T).fam) + ' todo no +' + e.mais + ', com ' + esc(e.como) + ', somou <b>' + e.soma + '</b> de armadura no jogo. O ' + esc(tier(e.T + 1).fam) + ' Comum, sem forja, soma ' + da(e.T + 1) + '. Compare a soma antes de trocar.' : '';
+    $('#conj-troca').hidden = !$('#conj-troca').innerHTML;
   }
 
   /* ---------- itens da forja: vêm do texto "uso" de cada item ---------- */

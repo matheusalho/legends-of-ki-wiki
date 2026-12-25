@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bônus de XP · Wiki do Legends of Ki</title>
-<meta name="description" content="Todas as fontes de XP extra do Legends of Ki e a conta de quanto elas rendem juntas: VIP, poção de XP, Codex, chefes e Bestiário.">
+<meta name="description" content="Todas as fontes de XP extra do Legends of Ki e a conta de quanto elas rendem juntas: VIP, poção de XP, Codex, chefes, Bestiário e guilda.">
 <meta name="theme-color" content="#06080f">
 <link rel="icon" href="img/arte/emblema.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/wiki.css">
@@ -19,11 +19,11 @@
     <section class="calc" aria-label="Calculadora de XP">
       <div class="escolhas">
         <fieldset class="op"><legend>Ligado agora</legend><div class="sims"><button type="button" class="chip" id="vip">Conta VIP<small></small></button><button type="button" class="chip" id="pocao">Poção de XP<small></small></button></div></fieldset>
-        <fieldset class="op"><legend>Bônus para sempre, em %</legend><div class="tres" id="tres"></div>
+        <fieldset class="op"><legend>Bônus que somam juntos, em %</legend><div class="tres" id="tres"></div>
           <button type="button" class="btn fino" id="meu">Usar o meu progresso</button>
           <p class="nota" id="meu-nota"></p></fieldset>
         <div class="op"><label class="nome" for="cac">Caçada</label><select class="escolha" id="cac"></select></div>
-        <div class="op"><label class="nome" for="abates">Abates por hora</label><div class="campo num"><input id="abates" type="number" inputmode="numeric" min="0" max="20000" step="10"></div><p class="nota">Conte os abates de 10 minutos e multiplique por 6.</p></div>
+        <div class="op"><label class="nome" for="abates">Abates por hora</label><div class="campo num"><input id="abates" type="number" inputmode="numeric" min="0" max="20000" step="10"></div><p class="nota">Conte os abates de 10 minutos e multiplique por 6. Num teste, um Goku de nível 200 no Agressivo fez de 75 a 88 por minuto em caçada fraca, uns 4.500 a 5.300 por hora. O campo começa em 3.000, que dá 50 por minuto. Troque pelo seu.</p></div>
       </div>
       <div class="resultado" id="resultado" aria-live="polite"></div>
     </section>
@@ -35,7 +35,7 @@
     <div id="fontes"></div>
     <div class="selos" data-selos="tela jogo"></div>
 
-    <h2>Como a conta funciona</h2>
+    <h2 id="conta">Como a conta funciona</h2>
     <div class="texto" id="como"></div>
     <div class="selos" data-selos="medido"></div>
 

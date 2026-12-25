@@ -98,7 +98,7 @@
     var um = maior(function (m) { return m.tipo === 'ataque' && m.alvo && m.rec <= 1; }, 'forca');
     var resto = um && maior(function (m) { return m.tipo === 'ataque' && m.alvo && m.rec <= 1 && m.ki < um.ki; }, 'forca');
     var area = maior(function (m) { return m.tipo === 'ataque' && !m.alvo && m.rec <= 1; }, 'forca');
-    var grande = maior(function (m) { return m.tipo === 'ataque' && !m.alvo && m.rec > 1 && !((D.areas[m.id] || {}).atraso > 3) && (!area || m.forca > area.forca); }, 'forca');
+    var grande = maior(function (m) { return m.tipo === 'ataque' && !m.alvo && m.rec > 1 && !m.nota && !((D.areas[m.id] || {}).atraso > 3) && (!area || m.forca > area.forca); }, 'forca');
     var real = um && area ? Math.floor(um.forca / area.forca) + 1 : 2, alvos = Math.max(2, real);
     if (pv) add(pv, 'itens.html#pocoes', W.img('itens/' + pv.cid + '.png', 46), 'Vida abaixo de 50%', 'Vem na frente de tudo, porque sem vida a caçada acaba. Ela tem recarga própria e não atrasa os ataques. Em mapa forte, suba a condição para 70%.');
     if (pk) add(pk, 'itens.html#pocoes', W.img('itens/' + pk.cid + '.png', 46), 'Ki abaixo de 30%', 'Sem ki, nenhuma magia sai. Também tem recarga própria, então pode ficar aqui na frente.');

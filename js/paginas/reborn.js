@@ -25,7 +25,7 @@
   var img = function (f) { return '<img class="pix" src="img/looks/' + f.look + '.png" alt="">'; };
 
   /* ---------- onde cai ---------- */
-  /* as caçadas de um item, da melhor para a pior. Chance acima de 100% nos arquivos não entra na conta */
+  /* as caçadas de um item, da melhor para a pior */
   function caem(id) {
     return onde[id] || (onde[id] = W.ondeCai(id).map(function (o) { return { h: o.h, media: o.quem.reduce(function (s, q) { return s + (q.ch > 100 ? 0 : q.ch / 100 * (1 + q.max) / 2); }, 0) / o.h.mon.length }; })
       .filter(function (o) { return o.media > 0; }).sort(function (a, b) { return Math.abs(b.media - a.media) > 1e-9 ? b.media - a.media : a.h.nv - b.h.nv; }));
@@ -150,7 +150,7 @@
     var barra = function (v, m) { return W.dec(v) + '<div class="barra"><i style="width:' + Math.max(1, v / m * 100) + '%"></i></div>'; };
     $('#muda').innerHTML = '<table class="tabela simples quadro"><thead><tr><th>Forma do ' + g + '</th><th class="n">Nível</th><th>Poder de ki</th>' + (golpe ? '<th>' + rotG.charAt(0).toUpperCase() + rotG.slice(1) + '</th>' : '') + '</tr></thead><tbody>' + tudo.map(function (f) {
       return '<tr' + (f === ult ? ' class="base"' : '') + '><td class="nome"><span class="elo">' + W.img('looks/' + f.look + '.png', 52) + '<span>' + rot(f) + '</span></span></td><td class="n">' + (f.nv || 1) + '</td><td>' + barra(f.ki, mk) + '</td>' + (golpe ? '<td>' + barra(f[golpe], mg) + '</td>' : '') + '</tr>';
-    }).join('') + '</tbody></table><p class="nota">Os números valem para comparar uma forma com a outra. Todas as formas do ' + g + ' estão na <a href="guerreiros.html#' + W.slug(g) + '">página dele</a>.</p>';
+    }).join('') + '</tbody></table><p class="nota">Os números valem para comparar uma forma com a outra. ' + (R.conferido && R.conferido.guerreiro === g ? 'O poder de ki do Reborn ' + R.conferido.de + ' ao ' + R.conferido.ate + ' foi conferido dentro do jogo. ' : '') + 'Todas as formas do ' + g + ' estão na <a href="guerreiros.html#' + W.slug(g) + '">página dele</a>.</p>';
   }
   function desenhaAntes() {
     var g = quem(), ult = formas(g, 'Fase 1').pop(), ms = D.missoes.filter(function (m) { return /reborn/i.test(m.d + m.n); }), menos = passosDe(g).length < P.length;
@@ -163,7 +163,7 @@
       (roupa.length ? '<li><b>Separe a roupa dos níveis baixos.</b> O conjunto ' + W.esc(t1.fam) + ', do nível ' + t1.nv + ', tem ' + roupa.length + ' peças para o ' + g + (preco ? ' e custa ' + W.n(preco) + ' de ouro na Loja, aba NPC' : '') + ': ' + roupa.map(function (x) { return '<a href="itens.html#' + x.id + '">' + W.esc(x.n) + '</a>'; }).join(', ') + '.' + (R.subida && R.subida.ki_do_conjunto ? ' Num teste com o Goku, vestir ele inteiro somou ' + R.subida.ki_do_conjunto + ' no Nível de Ki.' : '') + '</li>' : '') +
       '<li><b>Monte uma barra com ataques de nível baixo.</b> ' + (golpes.length ? 'Para o ' + g + ': ' + golpes.map(function (m) { return '<a href="magias.html#' + m.id + '">' + W.esc(m.n) + '</a> (nível ' + m.nv + ')'; }).join(', ') + '. ' : '') + 'Sem um ataque do nível 1, a barra não tem o que usar logo depois de renascer.</li>' +
       '<li><b>Subir mais antes de renascer não é perda.</b> A vida e o ki de cada nível continuam com você depois.</li>' +
-      '<li>Depois de renascer, os outros passos mantêm o nível e mudam o guerreiro na hora.</li>' +
+      '<li>Depois de renascer, os outros passos mantêm o nível e mudam o guerreiro na hora. O <a href="imbuements.html">Imbuement</a> também não perde tempo neles.</li>' +
       '<li>No ranking por nível, quem fez Reborn fica acima de quem não fez.</li>' +
       (ms.length ? '<li>Missões ligadas ao Reborn: ' + ms.map(function (m) { return '<a href="missoes.html#' + m.id + '">' + W.esc(m.n) + '</a>'; }).join(' e ') + '.</li>' : '') + '</ul>' +
       (menos ? '<p class="dica">O ' + g + ' tem ' + passosDe(g).length + ' formas no Reborn, uma a menos que outros guerreiros. A lista de itens que o jogo publica é a de ' + P.length + ' passos, então aqui cada forma foi casada com o pedido do mesmo nível. Do nível 400 em diante, confira na janela Reborn antes de gastar.</p>'.replace('Do nível 400 em diante', 'Do nível ' + depoisDoBuraco(g) + ' em diante') : '');

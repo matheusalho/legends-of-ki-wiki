@@ -37,8 +37,8 @@
   }
   var areaDe = function (m) { return D.areas[m.id] || (m.tipo === 'ataque' ? { alvo: !!m.alvo, alc: m.alcance || 0, gira: false, q: [[]] } : null); };
   var umAlvo = function (m) { return areaDe(m).alvo; };
-  /* atraso = segundos entre usar e o golpe cair. TARDE: acima disso o jogo chama de carga longa, e em caçada o bicho já não está ali */
-  var TARDE = 3, atraso = function (m) { var a = areaDe(m); return a && !a.alvo ? a.atraso || 0 : 0; }, tardia = function (m) { return atraso(m) > TARDE; };
+  /* atraso = segundos entre usar e o golpe cair. TARDE: acima disso, em caçada, o bicho já não está ali. AVISA: daqui em diante a janela da magia no jogo avisa */
+  var TARDE = 3, AVISA = 2.5, atraso = function (m) { var a = areaDe(m); return a && !a.alvo ? a.atraso || 0 : 0; }, tardia = function (m) { return atraso(m) > TARDE; };
   var cabem = function (m) { return umAlvo(m) ? 1 : quadros(areaDe(m)).length || 1; };       // o máximo de bichos que ela acerta
 
   /* ---------- magias ---------- */
@@ -89,9 +89,9 @@
     var meus = ataques(quem).filter(function (m) { return m.nv <= n; }), um = maior(meus.filter(umAlvo), forca), areas = meus.filter(function (m) { return !umAlvo(m) && !tardia(m); });
     var area = maior(areas, forca), rapida = maior(areas, function (m) { return m.forca * Math.min(5, cabem(m)) / m.rec; }), prox = D.magias[quem].filter(function (m) { return m.nv > n; }).sort(function (a, b) { return a.nv - b.nv; });
     var carta = function (t, m, sub) { return m ? '<li><a href="#' + m.id + '">' + figura(m.id, 48) + '<span><small>' + t + '</small><b>' + esc(m.n) + '</b><small>' + sub + '</small></span></a></li>' : ''; };
-    var dados = function (m) { return 'Força ' + W.dec(m.forca, 1) + (umAlvo(m) ? '' : ' em ' + cabem(m) + ' quadrados') + (m.rec > 1 ? ', recarga ' + seg(m.rec) : ''); };
+    var dados = function (m) { return 'Força ' + W.dec(m.forca, 1) + (umAlvo(m) ? '' : ' em ' + cabem(m) + ' quadrados') + (m.rec > 1 ? ', recarga ' + seg(m.rec) : '') + (atraso(m) >= AVISA ? ', cai ' + seg(atraso(m)) + ' depois' : ''); };
     var sobra = meus.filter(tardia);
-    $('#melhores-n').innerHTML = sobra.length ? sobra.map(function (m) { return 'A <a href="#' + m.id + '">' + esc(m.n) + '</a>'; }).join(' e ') + (sobra.length > 1 ? ' ficam' : ' fica') + ' fora desta escolha: o golpe só cai ' + seg(atraso(sobra[0])) + ' depois do uso, e em caçada quase sempre já não há bicho ali.' : '';
+    $('#melhores-n').innerHTML = sobra.length ? sobra.map(function (m) { return 'A <a href="#' + m.id + '">' + esc(m.n) + '</a>'; }).join(' e ') + (sobra.length > 1 ? ' ficam' : ' fica') + ' fora desta escolha: o golpe só cai ' + seg(atraso(sobra[0])) + ' depois do uso, e em caçada quase sempre já não há bicho ali.' : area && area.nota ? '<b>' + esc(area.n) + ':</b> ' + esc(area.nota) : '';
     $('#melhores-l').innerHTML = carta('Mais forte em um alvo', um, um && dados(um)) + carta('Mais forte em área', area, area && dados(area)) + (rapida && rapida !== area ? carta('Melhor área para repetir', rapida, dados(rapida)) : '') +
       (prox[0] ? carta('Próxima que abre', prox[0], 'Nível ' + prox[0].nv + (prox[0].forca ? ', força ' + W.dec(prox[0].forca, 1) : ', ' + TIPOS[prox[0].tipo][0].toLowerCase()) + (prox[1] && prox[1].nv === prox[0].nv ? ', junto com ' + prox.filter(function (m) { return m !== prox[0] && m.nv === prox[0].nv; }).map(function (m) { return esc(m.n); }).join(' e ') : '')) : '');
   }
@@ -185,9 +185,9 @@
   $('#pocoes').innerHTML = 'As poções não usam esses relógios. Cada uma tem a própria recarga, de ' + (r0 === r1 ? seg(r0) : W.dec(r0, 1) + ' a ' + seg(r1)) + '. Curar com <a href="itens.html#pocoes">poção</a> não gasta ki, e ele sobra para os ataques.';
   $('#ler-res').hidden = !D.bichos.some(function (b) { return W.resiste(b) > 0; });
   (function () {                                                   // a magia de área que mais demora para cair
-    var l = []; Object.keys(D.magias).forEach(function (g) { ataques(g).forEach(function (m) { if (tardia(m)) l.push(m); }); });
+    var l = []; Object.keys(D.magias).forEach(function (g) { ataques(g).forEach(function (m) { if (atraso(m) >= AVISA) l.push(m); }); });
     var m = l.sort(function (x, y) { return atraso(y) - atraso(x); })[0]; if (!m) { $('#demora').hidden = true; return; }
-    $('#demora').innerHTML = 'Nem todo golpe cai na hora. O da <a href="#' + m.id + '">' + esc(m.n) + '</a> só cai <b>' + seg(atraso(m)) + ' depois</b>. Em caçada, quase sempre já não há bicho ali, então não gaste ki com ela.';
+    $('#demora').innerHTML = 'Nem todo golpe cai na hora. O da <a href="#' + m.id + '">' + esc(m.n) + '</a> ' + (tardia(m) ? 'só ' : '') + 'cai <b>' + seg(atraso(m)) + ' depois</b>. ' + (tardia(m) ? 'Em caçada, quase sempre já não há bicho ali, então não gaste ki com ela.' : 'Ele acerta quem estiver no desenho nessa hora.');
   })();
   $('#selos-barra').innerHTML = W.selo('medido') + W.selo('tela');
 
@@ -235,7 +235,8 @@
     } else {
       var s = maior(l.filter(function (x) { return umAlvo(x) && x.nv <= n; }), forca), depoisA = l.filter(function (x) { return !umAlvo(x) && x !== m && x.nv >= m.nv && x.forca > m.forca; })[0];
       if (tardia(m)) h.push('<b>O golpe só cai ' + seg(atraso(m)) + ' depois do uso.</b> Ele acerta quem estiver nos quadrados nessa hora. Em caçada, quase sempre já não há ninguém ali.');
-      else if (atraso(m) >= 1) h.push('O golpe cai ' + seg(atraso(m)) + ' depois do uso.');
+      else if (atraso(m) >= 1) h.push('O golpe cai ' + seg(atraso(m)) + ' depois do uso' + (atraso(m) >= AVISA ? ', em quem estiver nos quadrados nessa hora.' : '.'));
+      if (m.nota) h.push(esc(m.nota));
       if (s) h.push((tardia(m) ? 'Se todos ficarem parados: no nível ' : 'No nível ') + n + ', a mais forte de um alvo é a ' + nome(s) + '. ' + frase(m, s));
       if (depoisA) h.push('A próxima de área que bate mais é a ' + nome(depoisA) + ', no nível ' + depoisA.nv + '.');
     }
@@ -255,7 +256,7 @@
       if (m.dura) fatos.push(['Dura', seg(m.dura)]);
     }
     var texto = !m ? 'Ainda não sabemos de qual guerreiro ela é, nem o nível, o ki e a força.' : m.tipo === 'cura' ? (m.efeito || 'Magia de cura') + '.' : m.tipo === 'suporte' ? 'Não causa dano. O jogo diz que o apoio serve para se fortalecer, mudar de forma ou criar um efeito. ' + (m.medido || 'O efeito exato desta ainda não está na Wiki.') + (m.dura > m.rec ? ' Dá para soltar de novo em ' + seg(m.rec) + ', mas o efeito já está ligado. A barra espera ele acabar.' : '') : '';
-    if (a) texto = (texto ? esc(texto) + '</p><p>' : '') + descreve(a) + '. ' + (a.alvo ? 'Precisa de um bicho marcado.' : a.gira ? 'Sai para o lado que você olha, sem precisar marcar alvo.' : quadros(a).length ? 'Não precisa marcar alvo.' : '') + (!m && !a.alvo && a.atraso >= 1 ? ' O golpe cai ' + seg(a.atraso) + ' depois do uso.' : '');
+    if (a) texto = (texto ? esc(texto) + '</p><p>' : '') + descreve(a) + '. ' + (a.alvo ? 'Precisa de um bicho marcado.' : a.gira ? 'Sai para o lado que você olha, sem precisar marcar alvo.' : quadros(a).length ? 'Não precisa marcar alvo.' : '') + (!m && !a.alvo && a.atraso >= 1 ? quadros(a).length ? ' O golpe cai ' + seg(a.atraso) + ' depois do uso.' : ' É uma rajada: bate várias vezes, por cerca de ' + W.dec(a.atraso, 0) + ' s.' : '');
     else texto = esc(texto);
     h = W.volta('Todas as magias') + '<div class="ficha-m' + (desenhada(a) ? '' : ' so-texto') + '"><div class="fm-cab">' + figura(id, 72) + '<div><h1>' + esc(nome) + '</h1><p>' + (m ? '<b class="ouro">Nível ' + m.nv + '</b> · ' + tipoN + ' do ' + g : 'Magia do jogo') + '</p></div></div>' +
       (desenhada(a) ? '<div class="fm-fig">' + radar(a) + '</div>' : '') +

@@ -4,22 +4,22 @@
   var W = window.W, D = W.d, $ = W.$, esc = W.esc, CB = D.codex_bonus;
   /* preços e bônus da loja de Dragon Coins e do grupo: não estão nos arquivos do jogo, foram lidos na tela */
   var VIP = D.regras.vip, POCAO = D.regras.pocao_xp, SUPREMA = D.regras.pocao_xp_suprema, GRUPO = D.regras.grupo;
-  var TETO = { codex: CB.xp_teto, chefes: 2 * D.chefes.length, bestiario: D.regras.bestiario.teto_xp }, ABATES_XP = W.MARCOS_BICHO[1];
-  var NOMES = { codex: 'Codex', chefes: 'Chefes', bestiario: 'Bestiário' };
+  var TETO = { codex: CB.xp_teto, chefes: 2 * D.chefes.length, bestiario: D.regras.bestiario.teto_xp, guilda: D.guilda.bonus_max }, ABATES_XP = W.MARCOS_BICHO[1];
+  var NOMES = { codex: 'Codex', chefes: 'Chefes', bestiario: 'Bestiário', guilda: 'Doações da guilda' }, MARCADOS = ['codex', 'chefes', 'bestiario'];      // a doação da guilda não vem do progresso: a pessoa digita
   var guilda = D.guilda.pocoes.filter(function (p) { return p.id === 'xp'; })[0];
 
   function doProgresso() { var b = W.bonus(); return { codex: b.codex.xp, chefes: b.chefes.xp, bestiario: b.bestiario.xp }; }
   function temProgresso() { var p = doProgresso(); return p.codex + p.chefes + p.bestiario > 0; }
   /* enquanto o jogador não digita os três bônus à mão, eles seguem o progresso marcado nas outras páginas */
-  var S = Object.assign({ vip: false, pocao: false, cac: null, abates: 500, mao: false }, W.ler('xp', {}));
+  var S = Object.assign({ vip: false, pocao: false, cac: null, abates: 3000, guilda: 0, mao: false }, W.ler('xp', {}));
   if (!S.mao) Object.assign(S, doProgresso());
-  function guarda() { var o = { vip: S.vip, pocao: S.pocao, cac: S.cac, abates: S.abates, mao: S.mao }; if (S.mao) Object.keys(TETO).forEach(function (k) { o[k] = S[k]; }); W.guardar('xp', o); }
+  function guarda() { var o = { vip: S.vip, pocao: S.pocao, cac: S.cac, abates: S.abates, guilda: S.guilda, mao: S.mao }; if (S.mao) MARCADOS.forEach(function (k) { o[k] = S[k]; }); W.guardar('xp', o); }
   function limita(k, v) { return Math.max(0, Math.min(TETO[k], Math.round((+v || 0) * 10) / 10)); }
   Object.keys(TETO).forEach(function (k) { S[k] = limita(k, S[k]); });
   S.abates = Math.max(0, Math.min(20000, +S.abates || 0));
 
-  function soma(x) { return Math.round((x.codex + x.chefes + x.bestiario) * 10) / 10; }
-  function sempre(x) { return Math.round(soma(x)); }                       // o jogo arredonda Codex + chefes + Bestiário para um número inteiro, e só depois multiplica
+  function soma(x) { return Math.round((x.codex + x.chefes + x.bestiario + x.guilda) * 10) / 10; }
+  function sempre(x) { return Math.round(soma(x)); }                       // o jogo arredonda Codex + chefes + Bestiário + doações da guilda para um número inteiro, e só depois multiplica
   function mult(x) { return (1 + (x.vip ? VIP.pct : 0) / 100 + (x.pocao ? POCAO.pct : 0) / 100) * (1 + sempre(x) / 100); }
   function com(muda) { return mult(Object.assign({}, S, muda)); }
   function doNivel() {                                                  // a mais forte que o jogo indica para o nível; sem nível, a mais perto do 100
@@ -30,7 +30,7 @@
 
   /* ---------- escolhas ---------- */
   $('#vip small').textContent = '+' + VIP.pct + '%'; $('#pocao small').textContent = '+' + POCAO.pct + '%';
-  $('#tres').innerHTML = Object.keys(TETO).map(function (k) { return '<label>' + NOMES[k] + '<span class="campo num"><input type="number" inputmode="decimal" min="0" max="' + TETO[k] + '" step="' + (k === 'codex' ? '0.1' : '1') + '" data-k="' + k + '" aria-label="Bônus de XP de ' + NOMES[k] + ', de 0 a ' + TETO[k] + '%"></span></label>'; }).join('');
+  $('#tres').innerHTML = Object.keys(TETO).map(function (k) { return '<label>' + NOMES[k] + '<span class="campo num"><input type="number" inputmode="decimal" min="0" max="' + TETO[k] + '" step="' + (k === 'codex' ? '0.1' : '1') + '" data-k="' + k + '" aria-label="' + NOMES[k] + ': bônus de XP, de 0 a ' + TETO[k] + '%"></span></label>'; }).join('');
   function opcoes() {
     var h = doNivel(), n = W.nivel();
     $('#cac').innerHTML = '<option value="">' + (n ? 'A do meu nível: ' : '') + esc(h.n) + ' (nível ' + h.nv + ')</option>' + D.cacadas.map(function (c) { return '<option value="' + c.id + '">' + c.nv + ', ' + esc(c.n) + '</option>'; }).join('');
@@ -38,7 +38,7 @@
   }
   function campos(menos) { W.$$('#tres input').forEach(function (i) { if (i !== menos) i.value = S[i.dataset.k]; }); if ($('#abates') !== menos) $('#abates').value = S.abates; }
   ['vip', 'pocao'].forEach(function (k) { $('#' + k).onclick = function () { S[k] = !S[k]; muda(); }; });
-  $('#tres').oninput = function (e) { var k = e.target.dataset.k; S[k] = limita(k, e.target.value); S.mao = true; muda(e.target); };
+  $('#tres').oninput = function (e) { var k = e.target.dataset.k; S[k] = limita(k, e.target.value); if (k !== 'guilda') S.mao = true; muda(e.target); };
   $('#tres').addEventListener('change', function () { campos(); });
   $('#abates').oninput = function () { S.abates = Math.max(0, Math.min(20000, Math.round(+this.value || 0))); muda(this); };
   $('#cac').onchange = function () { S.cac = this.value ? +this.value : null; muda(); };
@@ -48,12 +48,12 @@
   function parte(v) { return W.dec(v / 100, 3); }
   function resultado() {
     var a = 1 + (S.vip ? VIP.pct : 0) / 100 + (S.pocao ? POCAO.pct : 0) / 100, fixo = soma(S), junto = sempre(S), b = 1 + junto / 100, m = mult(S), h = cacada();
-    var max = mult({ vip: true, pocao: true, codex: TETO.codex, chefes: TETO.chefes, bestiario: TETO.bestiario });
+    var max = mult({ vip: true, pocao: true, codex: TETO.codex, chefes: TETO.chefes, bestiario: TETO.bestiario, guilda: TETO.guilda });
     var barra = function (nome, x, eu) { return '<div class="barra-xp' + (eu ? ' eu' : '') + '"><span>' + nome + '</span><b>' + W.curto(h.xp * x * S.abates) + '</b><div class="trilho"><i style="width:' + (x / max * 100) + '%"></i></div></div>'; };
     $('#resultado').innerHTML = '<p class="total">XP × ' + W.dec(m, 3) + ' <small>' + (m > 1 ? 'Você ganha ' + W.dec((m - 1) * 100, 1) + '% a mais que sem bônus.' : 'Você ainda está sem nenhum bônus.') + '</small></p>' +
-      '<p class="conta-xp"><span class="g1">(1 + ' + (S.vip ? parte(VIP.pct) : 0) + ' + ' + (S.pocao ? parte(POCAO.pct) : 0) + ')</span><i>×</i><span class="g2">(1 + ' + parte(S.codex) + ' + ' + parte(S.chefes) + ' + ' + parte(S.bestiario) + ')</span><i>' + (fixo === junto ? '=' : '≈') + '</i><span>' + W.dec(a) + ' × ' + W.dec(b) + '</span><i>=</i><span><b>' + W.dec(m, 3) + '</b></span></p>' +
-      (fixo === junto ? '' : '<p class="nota">Codex, chefes e Bestiário somam ' + W.dec(fixo, 1) + '%. O jogo arredonda essa soma para ' + junto + '% e só depois multiplica.</p>') +
-      '<ul class="chaves"><li>1 + VIP + poção de XP</li><li>1 + Codex + chefes + Bestiário</li></ul>' +
+      '<p class="conta-xp"><span class="g1">(1 + ' + (S.vip ? parte(VIP.pct) : 0) + ' + ' + (S.pocao ? parte(POCAO.pct) : 0) + ')</span><i>×</i><span class="g2">(1 + ' + parte(S.codex) + ' + ' + parte(S.chefes) + ' + ' + parte(S.bestiario) + ' + ' + parte(S.guilda) + ')</span><i>' + (fixo === junto ? '=' : '≈') + '</i><span>' + W.dec(a) + ' × ' + W.dec(b) + '</span><i>=</i><span><b>' + W.dec(m, 3) + '</b></span></p>' +
+      (fixo === junto ? '' : '<p class="nota">Codex, chefes, Bestiário e guilda somam ' + W.dec(fixo, 1) + '%. O jogo arredonda essa soma para ' + junto + '% e só depois multiplica.</p>') +
+      '<ul class="chaves"><li>1 + VIP + poção de XP</li><li>1 + Codex + chefes + Bestiário + guilda</li></ul>' +
       '<div class="alvo">' + W.liga.cacada(h.id, 'Nível ' + h.nv + ', ' + W.n(h.xp) + ' de XP por abate') + '</div>' +
       '<dl class="fatos"><div><dt>XP por abate</dt><dd>' + W.n(Math.floor(h.xp * m + 1e-6)) + '</dd></div><div><dt>XP por hora</dt><dd>' + W.curto(h.xp * m * S.abates) + '</dd></div><div><dt>Em 1 hora, a mais</dt><dd>' + W.curto(h.xp * (m - 1) * S.abates) + '</dd></div></dl>' +
       '<div class="barras"><h3>XP por hora com ' + W.n(S.abates) + ' abates</h3>' + barra('Sem bônus', 1) + barra('Com o seu bônus', m, true) + barra('Com tudo no máximo', max) + '</div>' +
@@ -73,10 +73,11 @@
     if (alvo && S.chefes < TETO.chefes) poe('Mais ' + W.plural(alvo.f, 'vitória', 'vitórias') + ' no <a href="chefes.html#' + alvo.b.id + '">' + esc(alvo.b.n) + '</a>', 'Soma +1% de XP. Ele libera no nível ' + alvo.b.entra, { chefes: S.chefes + 1 }, 'Para sempre');
     var k = W.ler('bestiario', {}), perto = D.bichos.filter(function (b) { return k[b.id] > 0 && k[b.id] < ABATES_XP; }).sort(function (a, b) { return k[b.id] - k[a.id]; })[0], faltaB = ABATES_XP - (perto ? k[perto.id] : 0);
     if (S.bestiario < TETO.bestiario) poe(perto ? 'Mais ' + W.n(faltaB) + ' abates de <a href="bestiario.html#' + perto.id + '">' + esc(perto.n) + '</a>' : W.n(ABATES_XP) + ' abates do mesmo bicho', 'Soma +1% de XP no <a href="bestiario.html">Bestiário</a>' + (S.abates ? '. No seu ritmo, ' + (faltaB / S.abates < 1 ? 'menos de 1 hora' : 'umas ' + W.plural(Math.round(faltaB / S.abates), 'hora', 'horas')) : ''), { bestiario: S.bestiario + 1 }, 'Para sempre');
+    if (S.guilda < TETO.guilda) poe('<a href="cidade.html#guilda">Doações da guilda</a> no máximo', 'Soma até +' + TETO.guilda + '% para todos os membros. A meta é de ' + W.n(D.guilda.meta_por_membro) + ' de ouro por membro ativo', { guilda: TETO.guilda }, 'Até virar a semana');
     l.sort(function (a, b) { return b.g - a.g; });
     var frase = '';
     if (S.vip !== S.pocao) { var outro = S.vip ? 'pocao' : 'vip', g = {}; g[outro] = true; frase = 'Com ' + (S.vip ? 'o VIP ligado, a poção' : 'a poção ligada, o VIP') + ' rende <b>' + W.dec((com(g) / agora - 1) * 100, 0) + '% a mais</b>, e não ' + (S.vip ? POCAO.pct : VIP.pct) + '%. Os dois somam entre si, não multiplicam.'; }
-    else if (S.vip) frase = 'Você já está com VIP e poção. Daqui para a frente, o que aumenta a sua XP é Codex, chefes e Bestiário, e isso fica para sempre.';
+    else if (S.vip) frase = 'Você já está com VIP e poção. Daqui para a frente, o que mais aumenta a sua XP é Codex, chefes e Bestiário, e isso fica para sempre.';
     else frase = 'Sem VIP e sem poção, o primeiro dos dois que você ligar rende <b>' + W.dec((com({ vip: true }) / agora - 1) * 100, 0) + '% a mais</b>. O segundo rende ' + W.dec((com({ vip: true, pocao: true }) / com({ vip: true }) - 1) * 100, 0) + '%, porque os dois somam entre si.';
     $('#ganhos').innerHTML = '<div class="texto"><p>' + frase + '</p></div>' + (l.length ? '<table class="tabela simples ganhos"><thead><tr><th>O que buscar</th><th class="n">Você ganha</th><th class="n largo">Por hora de caçada</th><th class="largo">Dura</th></tr></thead><tbody>' + l.map(function (x) {
       return '<tr><td class="nome">' + x.n + '<small>' + x.s + '</small></td><td class="n mais-xp">+' + W.dec(x.g, 1) + '%</td><td class="n largo">+' + W.curto(x.x) + ' de XP</td><td class="largo">' + x.f + '</td></tr>';
@@ -98,10 +99,10 @@
     ['guilda', 'Doações da guilda', 'Vale por semana', 'cidade.html#guilda', 'até +' + D.guilda.bonus_max + '%', 'Os membros doam ouro ao banco da guilda. O bônus vale para todos dela']
   ].filter(Boolean).map(function (f) { return '<tr><td class="nome">' + fonte(f[0], f[1], f[2], f[3]) + '<span class="mini">' + f[5] + '</span></td><td><b class="ouro">' + f[4] + '</b></td><td class="largo">' + f[5] + '</td></tr>'; }).join('') + '</tbody></table>';
 
-  $('#como').innerHTML = '<p>São dois grupos. VIP e poção de XP somam entre si. Codex, chefes e Bestiário somam entre si. Depois um grupo multiplica o outro.</p>' +
+  $('#como').innerHTML = '<p>São dois grupos. VIP e poção de XP somam entre si. Codex, chefes, Bestiário e as doações da guilda somam entre si. Depois um grupo multiplica o outro.</p>' +
     '<p>Por isso os bônus para sempre valem mais com VIP e poção ligados: +10% do Codex viram +20% sobre a XP base quando os dois estão ativos.</p>' +
-    '<p><b>O jogo arredonda o segundo grupo.</b> Codex, chefes e Bestiário viram um número inteiro antes de multiplicar: 14,8% valem 15%, e 12,4% valem 12%. Por isso, um item do Codex, que soma ' + W.dec(Math.min.apply(null, CB.xp_tarefa)) + '% ou ' + W.dec(Math.max.apply(null, CB.xp_tarefa)) + '%, às vezes só aparece na sua XP depois do próximo.</p>' +
-    '<div class="dica">Esta conta foi <b>medida por jogador</b>, comparando a XP recebida com a XP base do bicho. O bônus de grupo e os da guilda ainda não foram medidos, por isso ficaram fora dela. O jogo avisa que Bestiário, Codex e guilda juntos vão até +150%. No jogo, o painel Bônus mostra o total com tudo o que está ativo em você.</div>';
+    '<p><b>O jogo arredonda o segundo grupo.</b> A soma de Codex, chefes, Bestiário e guilda vira um número inteiro antes de multiplicar: 14,8% valem 15%, e 12,4% valem 12%. Por isso, um item do Codex, que soma ' + W.dec(Math.min.apply(null, CB.xp_tarefa)) + '% ou ' + W.dec(Math.max.apply(null, CB.xp_tarefa)) + '%, às vezes só aparece na sua XP depois do próximo.</p>' +
+    '<div class="dica">Esta conta foi <b>medida por jogador</b>, comparando a XP recebida com a XP base do bicho. As doações da guilda foram conferidas no painel Bônus do jogo: com VIP e 35% no segundo grupo, ele mostrou +102,5%. O bônus de grupo e a poção da guilda ainda não foram medidos, por isso ficaram fora. O jogo avisa que Bestiário, Codex e guilda juntos vão até +150%. No jogo, o painel Bônus mostra o total com tudo o que está ativo em você.</div>';
   var hv = VIP.coins / (SUPREMA.coins / SUPREMA.h);
   $('#dicas').innerHTML = '<ul><li>Use em <b>caçada longa</b>, no melhor mapa que você aguenta. O tempo começa a contar quando você usa.</li>' +
     '<li>Não gaste poção em caçada fraca só para juntar item do Codex. O bônus é sobre a XP do bicho, e bicho fraco dá pouca.</li>' +
@@ -114,9 +115,13 @@
     campos(menos); resultado(); ganhos();
     var p = doProgresso(), igual = p.codex === S.codex && p.chefes === S.chefes && p.bestiario === S.bestiario;
     $('#meu').disabled = !temProgresso() || igual;
-    $('#meu-nota').innerHTML = !temProgresso() ? 'Marque o que já fez nas páginas <a href="codex.html">Codex</a>, <a href="chefes.html">Chefes</a> e <a href="bestiario.html">Bestiário</a>, e a Wiki preenche aqui.' : igual ? 'Estes são os números do progresso que você marcou na Wiki.' : 'O que você marcou na Wiki dá Codex ' + W.dec(p.codex) + '%, chefes ' + p.chefes + '% e Bestiário ' + p.bestiario + '%.';
+    $('#meu-nota').innerHTML = !temProgresso() ? 'Marque o que já fez nas páginas <a href="codex.html">Codex</a>, <a href="chefes.html">Chefes</a> e <a href="bestiario.html">Bestiário</a>, e a Wiki preenche aqui.' : igual ? 'Codex, chefes e Bestiário estão com o progresso que você marcou na Wiki.' : 'O que você marcou na Wiki dá Codex ' + W.dec(p.codex) + '%, chefes ' + p.chefes + '% e Bestiário ' + p.bestiario + '%.';
+    $('#meu-nota').innerHTML += ' As doações da guilda você digita: o número está na Central Z, aba Guild.';
   }
   function muda(menos) { guarda(); desenha(menos); }
   W.aoMudarJogador(function () { if (!S.mao) Object.assign(S, doProgresso()); opcoes(); desenha(); });
   opcoes(); desenha();
+  /* o conteúdo entra depois do navegador ler o endereço: rola de novo até a parte pedida */
+  function vai() { var id = W.hash(), e = id && document.getElementById(id); if (e) e.scrollIntoView(); }
+  if (location.hash) { vai(); if (document.readyState !== 'complete') addEventListener('load', function () { setTimeout(vai, 60); }); }
 })();

@@ -67,6 +67,7 @@
   function deQuem(cond) { return lista(Object.keys(D.guerreiros).filter(cond)); }
   $('#regras').innerHTML = '<ul><li><b>Cada peça tem o seu, e os três valem juntos.</b> A arma aceita Força ou Poder de ki. A armadura aceita Vitalidade, e o capacete, Ki ampliado.</li>' +
     '<li><b>Ele fica preso à peça.</b> Se ela for para a mochila, para o Depot ou para o leilão, o Imbuement vai junto, com o tempo que falta.</li>' +
+    '<li><b>No leilão</b>, a oferta mostra o efeito e o tempo que resta. Para vender uma peça com Imbuement, o jogo pede uma confirmação. Se você tem duas peças iguais, ele vende antes a que está sem.</li>' +
     '<li>O tempo <b>só corre durante a caçada, com a peça vestida</b>. Na cidade ou com a peça guardada, ele não gasta.</li>' +
     '<li>Cabe um por peça. Aplicar outro ou remover <b>apaga o que estava nela</b>, com o tempo que sobrava. O ouro e os materiais não voltam.</li>' +
     '<li>Peça com Imbuement fica protegida: não é vendida no Despachar loot nem gasta na <a href="oficina.html">forja</a>, na evolução ou no <a href="codex.html">Codex</a>.</li>' +

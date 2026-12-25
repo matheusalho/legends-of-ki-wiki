@@ -12,7 +12,7 @@
   var tem = function (id) { return Math.max(0, Math.min(pede[id], Math.floor(+meu[id]) || 0)); };
   var falta = function (id) { return pede[id] - tem(id); };
   var estado = function (id) { return tem(id) >= pede[id] ? 2 : tem(id) ? 1 : 0; };
-  /* a melhor caçada de um item: média de itens por abate na caçada inteira. Chance acima de 100% nos arquivos não entra na conta */
+  /* a melhor caçada de um item: média de itens por abate na caçada inteira */
   function melhor(id) {
     if (id in onde) return onde[id];
     var l = W.ondeCai(id).map(function (o) { return { h: o.h, media: o.quem.reduce(function (s, q) { return s + (q.ch > 100 ? 0 : q.ch / 100 * (1 + q.max) / 2); }, 0) / o.h.mon.length }; }).filter(function (o) { return o.media > 0; });
@@ -159,19 +159,22 @@
 
   /* ---------- textos ---------- */
   /* o ritmo medido: um Goku de nível 200 com a Explosive, nas caçadas das duas primeiras páginas */
+  /* PROVA = item que foi contado do começo ao fim: [id, abates]. INDICIO = medida curta: [caçada, nível, bichos por minuto] */
   function ritmo(q) {
-    var RAPIDO = 88, LENTO = 75, faz = function (t) { var o = W.ondeCai(t[0])[0]; return o ? Math.ceil(t[1] / o.media) : 0; };
+    var RAPIDO = 88, LENTO = 75, PROVA = [11203, 4300], INDICIO = [52, 222, 78], faz = function (t) { var o = W.ondeCai(t[0])[0]; return o ? Math.ceil(t[1] / o.media) : 0; };
     var l = D.codex[0].itens.concat(D.codex[1].itens).map(function (t) { return { id: t[0], ab: faz(t) }; }).filter(function (x) { return x.ab; }); if (!l.length) return '';
     var meio = l.map(function (x) { return x.ab; }).sort(function (a, b) { return a - b; })[l.length >> 1], raros = l.filter(function (x) { return x.ab > meio * 2; }), min = function (ab, r) { return Math.round(ab / r / 5) * 5; };
     var comuns = l.filter(function (x) { return x.ab <= meio * 2; }).map(function (x) { return x.ab; });
     return '<li><b>Quanto demora:</b> num teste com um Goku de nível 200, usando a <a href="magias.html#explosive">Explosive</a>, morreram de ' + LENTO + ' a ' + RAPIDO + ' bichos por minuto nas caçadas mais fracas. Nesse ritmo, juntar os ' + q + ' de cada item das páginas 1 e 2 leva de ' + min(Math.min.apply(null, comuns), RAPIDO) + ' a ' + min(Math.max.apply(null, comuns), LENTO) + ' minutos.' +
-      (raros.length ? ' ' + (raros.length === 1 ? 'A exceção é ' : 'As exceções são ') + raros.map(function (x) { return '<a href="itens.html#' + x.id + '">' + W.esc(W.itens[x.id].n) + '</a>'; }).join(' e ') + ', que são bem mais raros: conte de ' + min(raros[0].ab, RAPIDO) + ' a ' + min(raros[raros.length - 1].ab, LENTO) + ' minutos.' : '') + '</li>';
+      (raros.length ? ' ' + (raros.length === 1 ? 'A exceção é ' : 'As exceções são ') + raros.map(function (x) { return '<a href="itens.html#' + x.id + '">' + W.esc(W.itens[x.id].n) + '</a>'; }).join(' e ') + ', que são bem mais raros: conte de ' + min(raros[0].ab, RAPIDO) + ' a ' + min(raros[raros.length - 1].ab, LENTO) + ' minutos.' : '') +
+      (function (h) { return h ? ' Numa caçada mais forte, a <a href="cacadas.html#' + h.id + '">' + W.esc(h.n) + '</a> (nível ' + h.nv + '), um Goku de nível ' + INDICIO[1] + ' derrubou ' + INDICIO[2] + ' bichos por minuto. A medida foi curta, então vale só como indício.' : ''; })(W.cacadas[INDICIO[0]]) + '</li>' +
+      (function (t) { return t && W.itens[t[0]] ? '<li><b>A média da Wiki bate com o jogo:</b> para juntar os ' + t[1] + ' ' + W.esc(W.itens[t[0]].n) + ', a conta prevê ' + W.n(faz(t)) + ' abates. Num teste, foram cerca de ' + W.n(PROVA[1]) + '.</li>' : ''; })(D.codex[1].itens.filter(function (t) { return t[0] === PROVA[0]; })[0]);
   }
   function textos() {
     var teto = Math.ceil(B.teto / (D.codex[0].itens.length * B.por_tarefa + B.por_pagina)), q = D.codex[0].itens[0][1];
     $('#como').innerHTML = '<ul><li>Abra a Central Z, aba Codex, e entregue ' + q + ' de cada item. <b>Os itens entregues são destruídos.</b></li>' +
       '<li><b>Na janela da caçada, deixe o destino do item em Guardar.</b> O Codex conta a mochila e o que está em <b>Materiais</b>, no Depot. O item que a caçada manda para o Depot fica fora dos Materiais, junto com as peças, e ali não conta. Já foi para lá? Pare a caçada, abra o Depot, clique no item e use “Levar para a mochila”.</li>' +
-      '<li>A sua XP não mexeu depois de uma entrega? É normal. O jogo soma Codex, chefes e Bestiário e arredonda para um número inteiro antes de dar o <a href="bonus-xp.html">bônus de XP</a>. A diferença pode aparecer só no próximo item.</li>' +
+      '<li>A sua XP não mexeu depois de uma entrega? É normal. O jogo soma Codex, chefes, Bestiário e doações da guilda. Depois arredonda a soma para um número inteiro, antes de dar o <a href="bonus-xp.html">bônus de XP</a>. A diferença pode aparecer só no próximo item.</li>' +
       '<li>As páginas não têm tranca. Você pode começar por qualquer uma e ir pulando entre elas.</li>' +
       '<li>O bônus é para sempre: até ' + pct(B.xp_teto) + ' de XP e ' + pct(B.teto) + ' de poder. Cada item dá ' + pct(B.por_tarefa) + ' de poder, e a página inteira dá mais ' + W.dec(B.por_pagina, 1) + '%.</li>' +
       '<li>O poder chega ao teto com ' + teto + ' páginas completas. Depois disso, as outras só somam XP. A conta inteira está em <a href="bonus-xp.html">Bônus de XP</a>.</li>' +

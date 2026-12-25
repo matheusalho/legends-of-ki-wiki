@@ -82,7 +82,7 @@
     ['guildas', 'Guildas', 'guilda', 'terra', [['Yamcha', 'guilda', 'Funda uma <a href="#guilda">guilda</a> ou deixa você entrar numa.', 'botão Guilda']]],
     ['banco', 'Banco e depósito', 'depot', 'terra', [
       ['Mr. Satan', 'moeda', 'Guarda o seu ouro no banco. O aluguel da casa sai daqui primeiro.'],
-      ['Lunch', 'depot', 'Abre o seu depósito de itens. Com mais de 255 itens, ele vem em páginas, e a busca procura só na página aberta.', 'botão Depot']]],
+      ['Lunch', 'depot', 'Abre o seu depósito de itens. Com mais de 255 itens, ele vem em páginas, e a busca procura só na página aberta. Clique numa peça guardada para ver a raridade, a forja e o Imbuement dela.', 'botão Depot']]],
     ['treino', 'Treino e arena', 'ranking', 'terra', [
       ['Mr. Popo', 'personagem', 'Leva você ao <a href="#treino">treino</a>.', 'Aventuras, aba Treino', 1],
       ['Locutor', 'ranking', 'Faz a inscrição nos <a href="#torneio">torneios</a>.', 'Aventuras, aba Torneio', 1]]],
@@ -135,7 +135,7 @@
     var m = /^(.*?) \((.*)\)$/.exec(p.nome) || [0, p.nome, ''], dias = Math.ceil(p.pts / G.pts_dia);
     return '<tr><td><b>' + esc(m[1]) + '</b></td><td>' + esc(m[2]).replace(/ h$/, '&nbsp;h') + '</td><td class="n"><b class="ouro">' + W.n(p.pts) + '</b><span class="mini">' + W.plural(dias, 'dia', 'dias') + '</span></td><td class="n largo">' + W.n(dias) + '</td></tr>';
   }).join('') + '</tbody></table>';
-  $('#guilda-b').innerHTML = 'A guilda também tem um banco. A meta da semana é de ' + W.n(G.meta_por_membro) + ' de ouro por membro ativo, e as doações dão um bônus de XP para todos, de até +' + G.bonus_max + '%. O ouro doado não volta.';
+  $('#guilda-b').innerHTML = 'A guilda também tem um banco. A meta da semana é de ' + W.n(G.meta_por_membro) + ' de ouro por membro ativo, e as doações dão um bônus de XP para todos, de até +' + G.bonus_max + '%. Ele soma com o do Codex, o dos chefes e o do Bestiário: veja a conta em <a href="bonus-xp.html#conta">Bônus de XP</a>. O ouro doado não volta.';
 
   /* ---------- mochilas e bonecos ---------- */
   var porNivel = D.mochilas.filter(function (m) { return m.nv; }), abertas = false, VER = 18;
