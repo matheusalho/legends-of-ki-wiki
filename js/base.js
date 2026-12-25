@@ -261,7 +261,7 @@
     var m = D.medidas || {};
     return (m.cacadas || []).filter(function (x) { return W.cacadas[x.id]; }).map(function (x) {
       var h = W.cacadas[x.id], a = x.por_minuto[0], b = x.por_minuto[1];
-      return { h: h, de: a, ate: b, vida: x.vida, curta: !!x.curta, golpe: !!x.um_golpe, xph: h.xp * (a + b) / 2 * 60, ritmo: a === b ? String(a) : a + ' a ' + b };
+      return { h: h, de: a, ate: b, vida: x.vida, curta: !!x.curta, golpe: !!x.um_golpe, reborn: x.reborn || m.reborn, xph: h.xp * (a + b) / 2 * 60, ritmo: a === b ? String(a) : a + ' a ' + b };
     }).sort(function (p, q) { return q.xph - p.xph; });
   };
   W.volta = function (texto) { return '<a class="volta" href="#">' + esc(texto) + '</a>'; };

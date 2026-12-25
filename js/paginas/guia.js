@@ -28,7 +28,7 @@
   })();
 
   (function (l) {                                                       // num teste, a mais forte não foi a que mais rendeu
-    var a = l[0], z = l.filter(function (x) { return a && x.h.nv > a.h.nv; }).sort(function (p, q) { return q.h.nv - p.h.nv; })[0]; if (!z) return;
+    var a = l[0], z = l.filter(function (x) { return a && x.reborn === a.reborn && x.h.nv > a.h.nv; }).sort(function (p, q) { return q.h.nv - p.h.nv; })[0]; if (!z) return;
     v('ritmo-exemplo', 'O mais forte nem sempre ganha: num teste, um ' + D.medidas.guerreiro + ' acima do nível 200 ganhou mais XP por hora em <a href="cacadas.html#' + a.h.id + '">' + esc(a.h.n) + '</a>, de nível ' + a.h.nv + ', que em <a href="cacadas.html#' + z.h.id + '">' + esc(z.h.n) + '</a>, de nível ' + z.h.nv + '. <a href="cacadas.html#ritmo">Ver a comparação</a>');
   })(W.medidas());
 

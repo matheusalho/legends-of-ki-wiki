@@ -9,6 +9,7 @@
 .resultado .fatos { margin: 0 0 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .tabela .onde { width: 232px; }
 .cx { color: #ffc46b; } .resultado small.cx { display: block; margin: 1px 0 0 42px; font-size: 12.5px; line-height: 1.4; } .resultado .cx a { color: inherit; }
+ .resultado small.outro { display: block; margin: 1px 0 0 42px; font-size: 12.5px; line-height: 1.4; color: var(--suave); }
  .cx.falta { color: #ff9b8f; } .cx.ok { color: var(--verde); }
 .extra h3 { margin: 0 0 8px; }
 .juntas { list-style: none; margin: 0; padding: 0; }

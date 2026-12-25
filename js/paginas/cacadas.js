@@ -50,19 +50,19 @@
   var MED = W.medidas(), M = D.medidas || {};
   (function () {
     if (MED.length < 2) return;
-    var a = MED[0], outras = MED.filter(function (x) { return x.h.hp > a.h.hp * 2; }), vez = function (k) { return outras.map(function (x) { return x.h[k] / a.h[k]; }); };
+    var a = MED[0], outras = MED.filter(function (x) { return x.reborn === a.reborn && x.h.hp > a.h.hp * 2; }), vez = function (k) { return outras.map(function (x) { return x.h[k] / a.h[k]; }); };
     $('#ritmo').hidden = false;
-    $('#ritmo-t').innerHTML = '<p>A conta é simples: XP por abate vezes abates por hora. Este é o resultado de um ' + M.guerreiro + ' no Reborn ' + M.reborn + ', do nível ' + M.de + ' ao ' + M.ate + ', no ' + M.modo + '.</p>';
+    $('#ritmo-t').innerHTML = '<p>A conta é simples: XP por abate vezes abates por hora. Este é o resultado de um ' + M.guerreiro + ', do nível ' + M.de + ' ao ' + M.ate + ', no ' + M.modo + '. Ao lado de cada caçada está o Reborn que ele tinha.</p>';
     $('#ritmo-l').innerHTML = '<table class="tabela simples"><thead><tr><th>Caçada</th><th class="n largo">Vida dos bichos</th><th class="n largo">XP por abate</th><th class="n largo">Abates por minuto</th><th class="n">XP por hora,<br>sem bônus</th><th class="n largo">Menor vida no teste</th></tr></thead><tbody>' + MED.map(function (x) {
-      return '<tr><td class="nome">' + W.liga.cacada(x.h.id, 'Nível ' + x.h.nv + (x.curta ? ', medida curta' : '')) + '<span class="mini">' + x.ritmo + ' por minuto, ' + W.n(x.h.hp) + ' de vida</span></td><td class="n largo">' + W.n(x.h.hp) + '</td><td class="n largo">' + W.n(x.h.xp) + '</td><td class="n largo">' + x.ritmo + '</td><td class="n"><b class="ouro">' + W.curto(x.xph) + '</b></td><td class="n largo">' + x.vida + '%</td></tr>';
+      return '<tr><td class="nome">' + W.liga.cacada(x.h.id, 'Nível ' + x.h.nv + ', com o Reborn ' + x.reborn + (x.curta ? ', medida curta' : '')) + '<span class="mini">' + x.ritmo + ' por minuto, ' + W.n(x.h.hp) + ' de vida</span></td><td class="n largo">' + W.n(x.h.hp) + '</td><td class="n largo">' + W.n(x.h.xp) + '</td><td class="n largo">' + x.ritmo + '</td><td class="n"><b class="ouro">' + W.curto(x.xph) + '</b></td><td class="n largo">' + x.vida + '%</td></tr>';
     }).join('') + '</tbody></table>';
-    $('#ritmo-n').innerHTML = (outras.length && a.golpe ? '<p><b>A caçada de nível mais alto nem sempre ganha.</b> Em ' + W.esc(a.h.n) + ' os bichos caíam num golpe só. Nas de nível ' + outras.map(function (x) { return x.h.nv; }).filter(function (n, i, l) { return l.indexOf(n) === i; }).sort().join(' e ') + ', cada um tem mais de ' + Math.floor(Math.min.apply(null, vez('hp'))) + ' vezes a vida e dá no máximo ' + Math.round((Math.max.apply(null, vez('xp')) - 1) * 100) + '% de XP a mais, então morreu menos da metade por minuto.</p>' : '') +
+    $('#ritmo-n').innerHTML = (outras.length && a.golpe ? '<p><b>A caçada de nível mais alto nem sempre ganha.</b> Em ' + W.esc(a.h.n) + ' os bichos caíam num golpe só. Nas de nível ' + outras.map(function (x) { return x.h.nv; }).filter(function (n, i, l) { return l.indexOf(n) === i; }).sort().join(' e ') + ', com o mesmo Reborn ' + a.reborn + ', cada um tem mais de ' + Math.floor(Math.min.apply(null, vez('hp'))) + ' vezes a vida e dá no máximo ' + Math.round((Math.max.apply(null, vez('xp')) - 1) * 100) + '% de XP a mais, então morreu menos da metade por minuto.</p>' : '') +
       '<p>O seu número vai ser outro, porque depende do nível, das magias e do equipamento. Na dúvida entre dois mapas, conte os abates de 5 minutos em cada um e multiplique pela XP por abate. Conta VIP e poção de XP juntas dobram o resultado. Os outros bônus estão em <a href="bonus-xp.html">Bônus de XP</a>.</p>';
     $('#ritmo-s').innerHTML = W.selo('medido') + W.selo('jogo');
   })();
   function medida(id) {
     var x = MED.filter(function (m) { return m.h.id === +id; })[0];
-    return x ? '<p class="nota">Num teste, um ' + M.guerreiro + ' no Reborn ' + M.reborn + ' derrubou ' + x.ritmo + ' por minuto aqui, no ' + M.modo + '.' + (x.curta ? ' A medida foi curta, então vale só como indício.' : '') + ' <a href="#ritmo">Comparar com outras caçadas</a></p>' : '';
+    return x ? '<p class="nota">Num teste, um ' + M.guerreiro + ' no Reborn ' + x.reborn + ' derrubou ' + x.ritmo + ' por minuto aqui, no ' + M.modo + '.' + (x.curta ? ' A medida foi curta, então vale só como indício.' : '') + ' <a href="#ritmo">Comparar com outras caçadas</a></p>' : '';
   }
 
   /* ---------- ficha ---------- */
