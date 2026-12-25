@@ -91,7 +91,7 @@
     var carta = function (t, m, sub) { return m ? '<li><a href="#' + m.id + '">' + figura(m.id, 48) + '<span><small>' + t + '</small><b>' + esc(m.n) + '</b><small>' + sub + '</small></span></a></li>' : ''; };
     var dados = function (m) { return 'Força ' + W.dec(m.forca, 1) + (umAlvo(m) ? '' : ' em ' + cabem(m) + ' quadrados') + (m.rec > 1 ? ', recarga ' + seg(m.rec) : '') + (atraso(m) >= AVISA ? ', cai ' + seg(atraso(m)) + ' depois' : ''); };
     var sobra = meus.filter(tardia);
-    $('#melhores-n').innerHTML = sobra.length ? sobra.map(function (m) { return 'A <a href="#' + m.id + '">' + esc(m.n) + '</a>'; }).join(' e ') + (sobra.length > 1 ? ' ficam' : ' fica') + ' fora desta escolha: o golpe só cai ' + seg(atraso(sobra[0])) + ' depois do uso, e em caçada quase sempre já não há bicho ali.' : area && area.nota ? '<b>' + esc(area.n) + ':</b> ' + esc(area.nota) : '';
+    $('#melhores-n').innerHTML = sobra.length ? sobra.map(function (m) { return 'A <a href="#' + m.id + '">' + esc(m.n) + '</a>'; }).join(' e ') + (sobra.length > 1 ? ' ficam' : ' fica') + ' fora desta escolha: o golpe só cai ' + seg(atraso(sobra[0])) + ' depois do uso, e em caçada quase sempre já não há bicho ali.' : area && area.nota ? '<b>' + esc(area.n) + ':</b> ' + esc((area.medido ? area.medido + ' ' : '') + area.nota) : '';
     $('#melhores-l').innerHTML = carta('Mais forte em um alvo', um, um && dados(um)) + carta('Mais forte em área', area, area && dados(area)) + (rapida && rapida !== area ? carta('Melhor área para repetir', rapida, dados(rapida)) : '') +
       (prox[0] ? carta('Próxima que abre', prox[0], 'Nível ' + prox[0].nv + (prox[0].forca ? ', força ' + W.dec(prox[0].forca, 1) : ', ' + TIPOS[prox[0].tipo][0].toLowerCase()) + (prox[1] && prox[1].nv === prox[0].nv ? ', junto com ' + prox.filter(function (m) { return m !== prox[0] && m.nv === prox[0].nv; }).map(function (m) { return esc(m.n); }).join(' e ') : '')) : '');
   }
@@ -236,7 +236,7 @@
       var s = maior(l.filter(function (x) { return umAlvo(x) && x.nv <= n; }), forca), depoisA = l.filter(function (x) { return !umAlvo(x) && x !== m && x.nv >= m.nv && x.forca > m.forca; })[0];
       if (tardia(m)) h.push('<b>O golpe só cai ' + seg(atraso(m)) + ' depois do uso.</b> Ele acerta quem estiver nos quadrados nessa hora. Em caçada, quase sempre já não há ninguém ali.');
       else if (atraso(m) >= 1) h.push('O golpe cai ' + seg(atraso(m)) + ' depois do uso' + (atraso(m) >= AVISA ? ', em quem estiver nos quadrados nessa hora.' : '.'));
-      if (m.nota) h.push(esc(m.nota));
+      if (m.medido || m.nota) h.push(esc([m.medido, m.nota].filter(Boolean).join(' ')));
       if (s) h.push((tardia(m) ? 'Se todos ficarem parados: no nível ' : 'No nível ') + n + ', a mais forte de um alvo é a ' + nome(s) + '. ' + frase(m, s));
       if (depoisA) h.push('A próxima de área que bate mais é a ' + nome(depoisA) + ', no nível ' + depoisA.nv + '.');
     }

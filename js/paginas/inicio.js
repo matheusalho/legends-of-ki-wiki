@@ -27,7 +27,7 @@
     var forte = l.filter(function (h) { return h.nv <= nivel; }).pop();
     var primeira = W.cacadas[1] || D.cacadas[0];                                  // Man-Wolf, a que o tutorial do jogo indica
     $('#perto-n').innerHTML = nivel < 5 ? 'Comece por <a href="cacadas.html#' + primeira.id + '">' + W.esc(primeira.n) + '</a>, a primeira da lista do jogo.' :
-      forte ? 'A mais forte em que você já entra no nível ' + nivel + ' é <a href="cacadas.html#' + forte.id + '">' + W.esc(forte.n) + '</a>. Se ela ainda estiver pesada, desça um ou dois mapas.' : '';
+      forte ? 'A mais forte em que você já entra no nível ' + nivel + ' é <a href="cacadas.html#' + forte.id + '">' + W.esc(forte.n) + '</a>. Se ela estiver pesada, ou se os bichos demorarem a cair, desça de mapa.' : '';
   }
   function marcos() {
     var g = W.guerreiro(), l = [], poe = function (nv, fig, nome, sub, url) { if (nv > nivel) l.push([nv, fig, nome, sub, url]); };

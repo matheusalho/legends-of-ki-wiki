@@ -115,8 +115,16 @@
     $('#rota').innerHTML = !rota.length ? '<p class="suave" style="margin:0">' + (fez ? 'Você já fez este passo.' + (seg ? ' O próximo é o <a href="#' + seg.n + '">' + nome(seg) + '</a>.' : '') : 'Você já tem todos os itens deste passo. Leve tudo na mochila.') + '</p>' :
       '<p class="suave" style="margin:0 0 8px;font-size:13.5px">Cerca de ' + W.n(soma) + ' abates em ' + W.plural(rota.length, 'caçada', 'caçadas') + '. É uma média: pode vir antes ou demorar mais.</p><ol class="roteiro">' + rota.map(function (r) {
         return '<li>' + W.liga.cacada(r.h.id, 'Nível ' + r.h.nv + ', ' + W.plural(Math.max(1, Math.round(r.ab)), 'abate', 'abates'), 38) + '<p>' + r.itens.map(function (x) { return x.q + ' ' + W.esc(W.itens[x.id].n); }).join(', ') + '</p></li>';
-      }).join('') + '</ol>';
+      }).join('') + '</ol>' + prova(p);
     W.$$('#total tr[data-t]').forEach(function (tr) { linhaTotal(tr); });
+  }
+
+  /* um teste feito no jogo: quantos abates levou para vir tudo o que o passo pede daquela caçada */
+  function prova(p) {
+    return (R.provas || []).filter(function (x) { return x.passo === p.n && W.cacadas[x.cacada]; }).map(function (x) {
+      var h = W.cacadas[x.cacada], l = p.itens.filter(function (t) { return ate(t[0], limite(p)).some(function (o) { return o.h === h; }); });
+      return l.length ? '<p class="nota">Num teste, ' + l.map(function (t) { return t[1] + ' ' + W.esc(W.itens[t[0]].n); }).join(' e ') + ' caíram em cerca de ' + W.n(x.abates) + ' abates na caçada <a href="cacadas.html#' + h.id + '">' + W.esc(h.n) + '</a>.</p>' : '';
+    }).join('');
   }
 
   /* ---------- total geral ---------- */
@@ -181,7 +189,7 @@
     var x = R.subida, l = x && x.cacadas ? x.cacadas.filter(function (id) { return W.cacadas[id]; }) : []; if (!l.length) { $('#volta').hidden = true; return; }
     $('#volta-t').innerHTML = '<p>Num teste com VIP, uns 12% de bônus do Codex, dos chefes e do Bestiário e sem poção de XP, a subida do nível 1 ao ' + x.ate + ' levou <b>cerca de ' + x.minutos + ' minutos</b>. O caminho foi este, e a vida não passou abaixo de ' + x.vida_minima + '%:</p>';
     $('#caminho').innerHTML = l.map(function (id) { return '<li>' + W.liga.cacada(id) + '</li>'; }).join('');
-    $('#volta-n').innerHTML = ((x.longe || []).length ? '<p>No mesmo teste, contando desde o nível 1, ' + x.longe.map(function (l, i) { return (i ? 'ao ' + l.nv + ', ' : 'chegar ao ' + l.nv + ' levou ') + '<b>cerca de ' + W.plural(l.horas, 'hora', 'horas') + '</b>'; }).join(', e ') + '. A maior parte foi sem poção de XP, com paradas nas caçadas que davam item do Codex.</p>' : '') + '<p>Do nível ' + x.ate + ' em diante, vá para a <a href="cacadas.html#meu-nivel">mais forte em que você já entra</a>. Os mapas baixos também dão os itens das <a href="codex.html#p1">primeiras páginas do Codex</a>. É uma boa hora para juntar os que faltam.</p>';
+    $('#volta-n').innerHTML = ((x.longe || []).length ? '<p>No mesmo teste, contando desde o nível 1, ' + x.longe.map(function (l, i) { return (i ? 'ao ' + l.nv + ', ' : 'chegar ao ' + l.nv + ' levou ') + '<b>cerca de ' + W.plural(l.horas, 'hora', 'horas') + '</b>'; }).join(', e ') + '. A maior parte foi sem poção de XP, com paradas nas caçadas que davam item do Codex.' + (x.depois ? ' Já no Reborn ' + x.depois.reborn + ', com VIP e poção de XP, ir do ' + x.depois.de + ' ao ' + x.depois.ate + ' levou mais de ' + W.plural(x.depois.horas, 'hora', 'horas') + ', também com paradas.' : '') + '</p>' : '') + '<p>Do nível ' + x.ate + ' em diante, vá para a <a href="cacadas.html#meu-nivel">mais forte em que você ainda mata rápido</a>. Os mapas baixos também dão os itens das <a href="codex.html#p1">primeiras páginas do Codex</a>. É uma boa hora para juntar os que faltam.</p>';
   })();
   W.$$('[data-selo]').forEach(function (s) { s.outerHTML = W.selo(s.dataset.selo); });
 

@@ -159,15 +159,18 @@
 
   /* ---------- textos ---------- */
   /* o ritmo medido: um Goku de nível 200 com a Explosive, nas caçadas das duas primeiras páginas */
-  /* PROVA = item que foi contado do começo ao fim: [id, abates]. INDICIO = medida curta: [caçada, nível, bichos por minuto] */
+  /* PROVA = item que foi contado do começo ao fim: [id, abates]. O ritmo das caçadas fortes vem de W.medidas() */
   function ritmo(q) {
-    var RAPIDO = 88, LENTO = 75, PROVA = [11203, 4300], INDICIO = [52, 222, 78], faz = function (t) { var o = W.ondeCai(t[0])[0]; return o ? Math.ceil(t[1] / o.media) : 0; };
+    var RAPIDO = 88, LENTO = 75, PROVA = [11203, 4300], faz = function (t) { var o = W.ondeCai(t[0])[0]; return o ? Math.ceil(t[1] / o.media) : 0; };
     var l = D.codex[0].itens.concat(D.codex[1].itens).map(function (t) { return { id: t[0], ab: faz(t) }; }).filter(function (x) { return x.ab; }); if (!l.length) return '';
     var meio = l.map(function (x) { return x.ab; }).sort(function (a, b) { return a - b; })[l.length >> 1], raros = l.filter(function (x) { return x.ab > meio * 2; }), min = function (ab, r) { return Math.round(ab / r / 5) * 5; };
     var comuns = l.filter(function (x) { return x.ab <= meio * 2; }).map(function (x) { return x.ab; });
     return '<li><b>Quanto demora:</b> num teste com um Goku de nível 200, usando a <a href="magias.html#explosive">Explosive</a>, morreram de ' + LENTO + ' a ' + RAPIDO + ' bichos por minuto nas caçadas mais fracas. Nesse ritmo, juntar os ' + q + ' de cada item das páginas 1 e 2 leva de ' + min(Math.min.apply(null, comuns), RAPIDO) + ' a ' + min(Math.max.apply(null, comuns), LENTO) + ' minutos.' +
       (raros.length ? ' ' + (raros.length === 1 ? 'A exceção é ' : 'As exceções são ') + raros.map(function (x) { return '<a href="itens.html#' + x.id + '">' + W.esc(W.itens[x.id].n) + '</a>'; }).join(' e ') + ', que são bem mais raros: conte de ' + min(raros[0].ab, RAPIDO) + ' a ' + min(raros[raros.length - 1].ab, LENTO) + ' minutos.' : '') +
-      (function (h) { return h ? ' Numa caçada mais forte, a <a href="cacadas.html#' + h.id + '">' + W.esc(h.n) + '</a> (nível ' + h.nv + '), um Goku de nível ' + INDICIO[1] + ' derrubou ' + INDICIO[2] + ' bichos por minuto. A medida foi curta, então vale só como indício.' : ''; })(W.cacadas[INDICIO[0]]) + '</li>' +
+      (function (l) {
+        var a = l[0], z = l.filter(function (x) { return a && x.ate < a.de / 2; }), m = D.medidas || {}; if (!z.length) return '';
+        return ' Nas caçadas mais fortes depende do seu dano: um ' + m.guerreiro + ' no Reborn ' + m.reborn + ' derrubou ' + a.ritmo + ' por minuto em <a href="cacadas.html#' + a.h.id + '">' + W.esc(a.h.n) + '</a>, de nível ' + a.h.nv + ', e só de ' + Math.min.apply(null, z.map(function (x) { return x.de; })) + ' a ' + Math.max.apply(null, z.map(function (x) { return x.ate; })) + ' nas de nível ' + Math.min.apply(null, z.map(function (x) { return x.h.nv; })) + ' a ' + Math.max.apply(null, z.map(function (x) { return x.h.nv; })) + '. <a href="cacadas.html#ritmo">Ver a comparação</a>';
+      })(W.medidas()) + '</li>' +
       (function (t) { return t && W.itens[t[0]] ? '<li><b>A média da Wiki bate com o jogo:</b> para juntar os ' + t[1] + ' ' + W.esc(W.itens[t[0]].n) + ', a conta prevê ' + W.n(faz(t)) + ' abates. Num teste, foram cerca de ' + W.n(PROVA[1]) + '.</li>' : ''; })(D.codex[1].itens.filter(function (t) { return t[0] === PROVA[0]; })[0]);
   }
   function textos() {

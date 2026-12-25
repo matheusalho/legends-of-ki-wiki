@@ -256,6 +256,14 @@
     addEventListener('hashchange', function () { vai(false); });
     vai(true);
   };
+  /* caçadas medidas por jogador (fixo.json, medidas), da que rende mais XP para a que rende menos. xph = XP por hora sem nenhum bônus */
+  W.medidas = function () {
+    var m = D.medidas || {};
+    return (m.cacadas || []).filter(function (x) { return W.cacadas[x.id]; }).map(function (x) {
+      var h = W.cacadas[x.id], a = x.por_minuto[0], b = x.por_minuto[1];
+      return { h: h, de: a, ate: b, vida: x.vida, curta: !!x.curta, golpe: !!x.um_golpe, xph: h.xp * (a + b) / 2 * 60, ritmo: a === b ? String(a) : a + ' a ' + b };
+    }).sort(function (p, q) { return q.xph - p.xph; });
+  };
   W.volta = function (texto) { return '<a class="volta" href="#">' + esc(texto) + '</a>'; };
 
   W.aviso = function (t) {
@@ -334,6 +342,7 @@
     W.paginas.forEach(function (g) { g[1].forEach(function (p) { poe('Páginas', p[1], p[0] + '.html', '<span class="fig"><img class="pix" src="' + W.icone(p[2]) + '" alt=""></span>', '', p[3]); }); });
     [['Bênçãos e morte', 'guia.html#morte', 'bless', 'morrer blessing kibito perda xp'], ['Stamina', 'guia.html#stamina', 'cacadas', 'energia 24 horas recuperar'], ['Barra de ações', 'guia.html#barra', 'personagem', 'condição cura'],
       ['Caçar em grupo', 'guia.html#grupo', 'party', 'time profissão'], ['Poções da barra', 'itens.html#pocoes', '*itens/' + D.pocoes[0].cid, 'poção vida ki senzu'], ['O que vender', 'itens.html#vender', 'moeda', 'ouro npc loot leilão depot'],
+      ['Qual caçada rende mais XP', 'cacadas.html#ritmo', 'cacadas', 'melhor mapa por hora abates por minuto upar subir nível'],
       ['Conta VIP e poção de XP', 'bonus-xp.html', 'vip', 'poção dragon coins'], ['Conquistas', 'missoes.html#conquistas', 'diaria', 'título pontos missão'], ['Quem é quem na cidade', 'cidade.html#moradores', 'guilda', 'npc mapa'],
       ['Torneios', 'cidade.html#torneio', 'ranking', 'locutor arena'], ['Treino', 'cidade.html#treino', 'personagem', 'popo habilidade'], ['Casas', 'cidade.html#casas', 'centralz', 'aluguel leilão'], ['Guilda', 'cidade.html#guilda', 'guilda', 'yamcha pontos'],
       ['Mochilas e bonecos', 'cidade.html#mochilas', 'inventario', 'cosméticos visual'], ['Forja do +6 ao +10', 'oficina.html#forja', 'forja', 'melhorar arma'], ['Desmontar peça', 'oficina.html#desmontar', 'forja', 'pergaminho risco'], ['Subir de novo depois do Reborn', 'reborn.html#volta', 'reborn', 'renascer nível 1 rápido caminho'], ['O que fica depois do Reborn', 'reborn.html#fica', 'reborn', 'perde apaga renascer codex bestiário habilidade equipamento']

@@ -27,6 +27,11 @@
     v('xp-exemplo', 'Um <a href="bestiario.html#' + a.id + '">' + esc(a.n) + '</a> dá ' + W.n(a.xp) + ' de XP. Um <a href="bestiario.html#' + b.id + '">' + esc(b.n) + '</a>, da caçada de nível ' + forte.nv + ', dá ' + W.n(b.xp) + '.');
   })();
 
+  (function (l) {                                                       // num teste, a mais forte não foi a que mais rendeu
+    var a = l[0], z = l.filter(function (x) { return a && x.h.nv > a.h.nv; }).sort(function (p, q) { return q.h.nv - p.h.nv; })[0]; if (!z) return;
+    v('ritmo-exemplo', 'O mais forte nem sempre ganha: num teste, um ' + D.medidas.guerreiro + ' acima do nível 200 ganhou mais XP por hora em <a href="cacadas.html#' + a.h.id + '">' + esc(a.h.n) + '</a>, de nível ' + a.h.nv + ', que em <a href="cacadas.html#' + z.h.id + '">' + esc(z.h.n) + '</a>, de nível ' + z.h.nv + '. <a href="cacadas.html#ritmo">Ver a comparação</a>');
+  })(W.medidas());
+
   /* ---------- guerreiros ---------- */
   function turma() {
     var meu = W.guerreiro();
@@ -57,7 +62,7 @@
     $('#destinos').innerHTML = [
       ['Guardar', 'inventario', 'Fica com você. Use para o item do <a href="codex.html">Codex</a>, que assim já conta na entrega, e para fragmento, material, comida e peça da sua classe.', l.guardar],
       ['Vender', 'moeda', 'Vira ouro na hora. Peça de outra classe só serve para isso.', l.vender],
-      ['Depot', 'depot', 'O seu armazém, que abre de qualquer lugar. Use para a peça que você quer guardar para depois. Não mande item do Codex para cá: ele só conta quando volta para a mochila.', l.depot]
+      ['Depot', 'depot', 'O seu armazém. Ele abre pelo botão Depot, na cidade, com a caçada parada. Use para a peça que você quer guardar para depois. Não mande item do Codex para cá: ele só conta quando volta para a mochila.', l.depot]
     ].map(function (c) {
       return '<div><h4>' + icone(c[1]) + c[0] + '</h4><p>' + c[2] + '</p>' + (c[3].length ? '<ul>' + c[3].map(function (x) { return '<li>' + W.liga.item(x.id, x.cx ? 'Item do Codex' : x.c === 'Fragmentos' ? 'E as outras raridades' : '', 26) + '</li>'; }).join('') + '</ul>' : '<p class="nota">Nada desta caçada.</p>') + '</div>';
     }).join('');
@@ -129,9 +134,10 @@
   function sugere() {
     var n = W.nivel(), l, xp = function (h) { return 'Nível ' + h.nv + ', ' + W.n(h.xp) + ' de XP' + (h.codex.length ? ', ' + h.codex.length + ' do Codex' : ''); };
     if (n) {
-      l = D.cacadas.filter(function (h) { return h.nv <= n; }).slice(-6).reverse();
+      var porNv = {}; D.cacadas.forEach(function (h) { if (h.nv <= n && (!porNv[h.nv] || h.codex.length > porNv[h.nv].codex.length)) porNv[h.nv] = h; });      // uma por nível, a que tem mais itens do Codex: assim a lista desce de verdade
+      l = Object.keys(porNv).map(function (k) { return porNv[k]; }).sort(function (a, b) { return b.nv - a.nv; }).slice(0, 5);
       $('#sugere-t').textContent = 'Boas opções para o nível ' + n;
-      $('#sugere-n').innerHTML = 'Comece pela primeira. Se ela estiver pesada, desça para a seguinte.';
+      $('#sugere-n').innerHTML = 'Comece pela primeira. Se ela estiver pesada, ou se os bichos demorarem a cair, desça para a seguinte.';
     } else {
       var nv = {}; l = D.cacadas.filter(function (h) { if (h.nv > 30 || nv[h.nv]) return false; nv[h.nv] = 1; return true; });
       $('#sugere-t').textContent = 'Os primeiros mapas, do mais fraco ao mais forte';
@@ -228,7 +234,7 @@
       ['depot', 'Deixar o que o Reborn pede no Depot', 'Na hora de renascer só vale o que está na mochila. Passe tudo para ela antes de abrir a janela do <a href="reborn.html">Reborn</a>.'],
       cx.length ? ['reborn', 'Entregar tudo no Codex e esquecer do Reborn', 'O Codex destrói o que você entrega. O primeiro Reborn ainda pede ' + junta(cx.map(function (t) { return t[1] + ' de <a href="itens.html#' + t[0] + '">' + esc(W.itens[t[0]].n) + '</a>'; })) + '. Continue juntando depois dos ' + D.codex[0].itens[0][1] + '.'] : null,
       ['*itens/' + D.pocoes[0].cid, 'Curar só com magia', 'Cada cura gasta o ki que iria para os ataques. Deixe a poção na frente e a magia de cura só para o aperto.'],
-      ['cacadas', 'Ficar no mapa fácil', 'Matar com um golpe parece bom, mas quem manda ali é a quantidade de bichos que nasce. Suba enquanto a vida aguentar.'],
+      ['cacadas', 'Ficar no mapa fácil', 'Matar com um golpe é bom, mas no mapa fraco cada bicho dá pouca XP, e bater mais forte não faz nascer mais. Suba enquanto eles ainda caírem rápido e a vida aguentar.'],
       ['personagem', 'Esquecer de evoluir', 'A transformação não vem sozinha. Quando chegar ao nível, abra o Perfil e clique em Evoluir agora.'],
       pior ? ['forja', 'Desmontar peça boa', 'Peça Comum devolve metade dos fragmentos, sem risco. De Incomum para cima é uma aposta, e a peça some sempre. Nos tiers mais altos, a Incomum já tem ' + pior[2] + '% de chance de não devolver nada.'] : null
     ].filter(Boolean).map(function (e) { return '<li>' + icone(e[0]) + '<div><h3>' + e[1] + '</h3><p>' + e[2] + '</p></div></li>'; }).join('');

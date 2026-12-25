@@ -82,7 +82,7 @@
     ['guildas', 'Guildas', 'guilda', 'terra', [['Yamcha', 'guilda', 'Funda uma <a href="#guilda">guilda</a> ou deixa você entrar numa.', 'botão Guilda']]],
     ['banco', 'Banco e depósito', 'depot', 'terra', [
       ['Mr. Satan', 'moeda', 'Guarda o seu ouro no banco. O aluguel da casa sai daqui primeiro.'],
-      ['Lunch', 'depot', 'Abre o seu depósito de itens. Com mais de 255 itens, ele vem em páginas, e a busca procura só na página aberta. Clique numa peça guardada para ver a raridade, a forja e o Imbuement dela.', 'botão Depot']]],
+      ['Lunch', 'depot', 'Abre o seu depósito de itens. Só funciona na cidade, com a caçada parada. Com mais de 255 itens, ele vem em páginas, e a busca procura só na página aberta. Clique numa peça guardada para ver a raridade, a forja e o Imbuement dela.', 'botão Depot']]],
     ['treino', 'Treino e arena', 'ranking', 'terra', [
       ['Mr. Popo', 'personagem', 'Leva você ao <a href="#treino">treino</a>.', 'Aventuras, aba Treino', 1],
       ['Locutor', 'ranking', 'Faz a inscrição nos <a href="#torneio">torneios</a>.', 'Aventuras, aba Torneio', 1]]],
