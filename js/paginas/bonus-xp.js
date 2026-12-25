@@ -18,8 +18,9 @@
   Object.keys(TETO).forEach(function (k) { S[k] = limita(k, S[k]); });
   S.abates = Math.max(0, Math.min(20000, +S.abates || 0));
 
-  function corta(m) { return Math.floor(m * 100 + 1e-6) / 100; }             // o jogo usa só o número inteiro de por cento e descarta a sobra
-  function mult(x) { return corta((1 + (x.vip ? VIP.pct : 0) / 100 + (x.pocao ? POCAO.pct : 0) / 100) * (1 + (x.codex + x.chefes + x.bestiario) / 100)); }
+  function soma(x) { return Math.round((x.codex + x.chefes + x.bestiario) * 10) / 10; }
+  function sempre(x) { return Math.round(soma(x)); }                       // o jogo arredonda Codex + chefes + Bestiário para um número inteiro, e só depois multiplica
+  function mult(x) { return (1 + (x.vip ? VIP.pct : 0) / 100 + (x.pocao ? POCAO.pct : 0) / 100) * (1 + sempre(x) / 100); }
   function com(muda) { return mult(Object.assign({}, S, muda)); }
   function doNivel() {                                                  // a mais forte que o jogo indica para o nível; sem nível, a mais perto do 100
     var n = W.nivel(), l = D.cacadas.filter(function (h) { return h.nv <= (n || 100); }), t = l[l.length - 1] || D.cacadas[0];
@@ -46,12 +47,12 @@
   /* ---------- resultado ---------- */
   function parte(v) { return W.dec(v / 100, 3); }
   function resultado() {
-    var a = 1 + (S.vip ? VIP.pct : 0) / 100 + (S.pocao ? POCAO.pct : 0) / 100, fixo = S.codex + S.chefes + S.bestiario, b = 1 + fixo / 100, exato = a * b, m = corta(exato), h = cacada();
-    var max = corta((1 + (VIP.pct + POCAO.pct) / 100) * (1 + (TETO.codex + TETO.chefes + TETO.bestiario) / 100));
+    var a = 1 + (S.vip ? VIP.pct : 0) / 100 + (S.pocao ? POCAO.pct : 0) / 100, fixo = soma(S), junto = sempre(S), b = 1 + junto / 100, m = mult(S), h = cacada();
+    var max = mult({ vip: true, pocao: true, codex: TETO.codex, chefes: TETO.chefes, bestiario: TETO.bestiario });
     var barra = function (nome, x, eu) { return '<div class="barra-xp' + (eu ? ' eu' : '') + '"><span>' + nome + '</span><b>' + W.curto(h.xp * x * S.abates) + '</b><div class="trilho"><i style="width:' + (x / max * 100) + '%"></i></div></div>'; };
-    $('#resultado').innerHTML = '<p class="total">XP × ' + W.dec(m) + ' <small>' + (m > 1 ? 'Você ganha ' + W.dec((m - 1) * 100, 0) + '% a mais que sem bônus.' : 'Você ainda está sem nenhum bônus.') + '</small></p>' +
-      '<p class="conta-xp"><span class="g1">(1 + ' + (S.vip ? parte(VIP.pct) : 0) + ' + ' + (S.pocao ? parte(POCAO.pct) : 0) + ')</span><i>×</i><span class="g2">(1 + ' + parte(S.codex) + ' + ' + parte(S.chefes) + ' + ' + parte(S.bestiario) + ')</span><i>=</i><span>' + W.dec(a) + ' × ' + W.dec(b, 3) + '</span><i>=</i><span><b>' + W.dec(exato, 3) + '</b></span></p>' +
-      (exato - m > 1e-6 ? '<p class="nota">O jogo corta a sobra e usa × ' + W.dec(m) + '.</p>' : '') +
+    $('#resultado').innerHTML = '<p class="total">XP × ' + W.dec(m, 3) + ' <small>' + (m > 1 ? 'Você ganha ' + W.dec((m - 1) * 100, 1) + '% a mais que sem bônus.' : 'Você ainda está sem nenhum bônus.') + '</small></p>' +
+      '<p class="conta-xp"><span class="g1">(1 + ' + (S.vip ? parte(VIP.pct) : 0) + ' + ' + (S.pocao ? parte(POCAO.pct) : 0) + ')</span><i>×</i><span class="g2">(1 + ' + parte(S.codex) + ' + ' + parte(S.chefes) + ' + ' + parte(S.bestiario) + ')</span><i>' + (fixo === junto ? '=' : '≈') + '</i><span>' + W.dec(a) + ' × ' + W.dec(b) + '</span><i>=</i><span><b>' + W.dec(m, 3) + '</b></span></p>' +
+      (fixo === junto ? '' : '<p class="nota">Codex, chefes e Bestiário somam ' + W.dec(fixo, 1) + '%. O jogo arredonda essa soma para ' + junto + '% e só depois multiplica.</p>') +
       '<ul class="chaves"><li>1 + VIP + poção de XP</li><li>1 + Codex + chefes + Bestiário</li></ul>' +
       '<div class="alvo">' + W.liga.cacada(h.id, 'Nível ' + h.nv + ', ' + W.n(h.xp) + ' de XP por abate') + '</div>' +
       '<dl class="fatos"><div><dt>XP por abate</dt><dd>' + W.n(Math.floor(h.xp * m + 1e-6)) + '</dd></div><div><dt>XP por hora</dt><dd>' + W.curto(h.xp * m * S.abates) + '</dd></div><div><dt>Em 1 hora, a mais</dt><dd>' + W.curto(h.xp * (m - 1) * S.abates) + '</dd></div></dl>' +
@@ -99,7 +100,7 @@
 
   $('#como').innerHTML = '<p>São dois grupos. VIP e poção de XP somam entre si. Codex, chefes e Bestiário somam entre si. Depois um grupo multiplica o outro.</p>' +
     '<p>Por isso os bônus para sempre valem mais com VIP e poção ligados: +10% do Codex viram +20% sobre a XP base quando os dois estão ativos.</p>' +
-    '<p><b>O jogo corta a sobra.</b> O bônus total vale só em número inteiro de por cento: 68,6% viram 68%. Por isso, um item do Codex, que soma ' + W.dec(Math.min.apply(null, CB.xp_tarefa)) + '% ou ' + W.dec(Math.max.apply(null, CB.xp_tarefa)) + '%, às vezes só aparece na sua XP depois do próximo.</p>' +
+    '<p><b>O jogo arredonda o segundo grupo.</b> Codex, chefes e Bestiário viram um número inteiro antes de multiplicar: 14,8% valem 15%, e 12,4% valem 12%. Por isso, um item do Codex, que soma ' + W.dec(Math.min.apply(null, CB.xp_tarefa)) + '% ou ' + W.dec(Math.max.apply(null, CB.xp_tarefa)) + '%, às vezes só aparece na sua XP depois do próximo.</p>' +
     '<div class="dica">Esta conta foi <b>medida por jogador</b>, comparando a XP recebida com a XP base do bicho. O bônus de grupo e os da guilda ainda não foram medidos, por isso ficaram fora dela. O jogo avisa que Bestiário, Codex e guilda juntos vão até +150%. No jogo, o painel Bônus mostra o total com tudo o que está ativo em você.</div>';
   var hv = VIP.coins / (SUPREMA.coins / SUPREMA.h);
   $('#dicas').innerHTML = '<ul><li>Use em <b>caçada longa</b>, no melhor mapa que você aguenta. O tempo começa a contar quando você usa.</li>' +

@@ -8,6 +8,7 @@
 
   $('#faixas').innerHTML = '<button type="button" class="chip" data-f="" aria-pressed="true">Todas</button>' + FAIXAS.map(function (f, i) { return '<button type="button" class="chip" data-f="' + i + '" aria-pressed="false">' + (f[1] === 1000 ? f[0] + ' ou mais' : f[0] + ' a ' + f[1]) + '</button>'; }).join('');
   $('#selos').innerHTML = W.selo('jogo');
+  function resiste(h) { var r = W.resCacada(h); return !r ? '' : r[0] === r[1] ? W.resTexto(r[0]) : 'resiste de ' + W.dec(r[0], 1) + '% a ' + W.dec(r[1], 1) + '%'; }
 
   var tab = W.tabela($('#tabela'), {
     linhas: D.cacadas, ordem: 1, por: 100,
@@ -22,9 +23,9 @@
     colunas: [
       { t: 'Caçada', o: function (h) { return h.n; }, f: function (h) { return W.liga.cacada(h.id, W.esc(h.reg)) + '<span class="mini">' + W.n(h.xp) + ' de XP, ' + W.n(h.moeda + h.venda) + ' de ouro' + (h.codex.length ? ', ' + h.codex.length + ' do Codex' : '') + '</span>'; } },
       { t: 'Nível', n: 1, o: function (h) { return h.nv; }, f: function (h) { return '<b class="ouro">' + h.nv + '</b>'; } },
-      { t: 'Vida', n: 1, largo: 1, o: function (h) { return h.hp; }, f: function (h) { return W.n(h.hp); } },
+      { t: 'Vida', n: 1, largo: 1, o: function (h) { return h.hp; }, f: function (h) { var r = W.resCacada(h); return W.n(h.hp) + (r && r[1] ? '<span class="sob">' + resiste(h) + '</span>' : ''); } },
       { t: 'XP por abate', n: 1, largo: 1, desc: 1, o: function (h) { return h.xp; }, f: function (h) { return W.n(h.xp); } },
-      { t: 'XP por mil de vida', n: 1, largo: 1, desc: 1, o: function (h) { return h.eficiencia; }, f: function (h) { return W.n(h.eficiencia); } },
+      { t: 'XP por mil de dano', n: 1, largo: 1, desc: 1, dica: 'Já com a resistência dos bichos', o: function (h) { return h.eficiencia; }, f: function (h) { return W.n(h.eficiencia); } },
       { t: 'Maior golpe', n: 1, largo: 1, o: function (h) { return h.soco; }, f: function (h) { return W.n(h.soco); } },
       { t: 'Ouro por abate', n: 1, largo: 1, desc: 1, o: function (h) { return h.moeda + h.venda; }, f: function (h) { return W.n(h.moeda + h.venda); } },
       { t: 'Codex', c: 'c', largo: 1, desc: 1, o: function (h) { return h.codex.length; }, f: function (h) { return h.codex.length ? '<span class="bola" title="' + W.plural(h.codex.length, 'item', 'itens') + ' do Codex">' + h.codex.length + '</span>' : ''; } }
@@ -57,9 +58,9 @@
     return W.volta('Todas as caçadas') +
       '<div class="palco"><div class="quem"><h1>' + W.esc(h.n) + '</h1><p><b class="ouro">Nível ' + h.nv + '</b> · ' + W.esc(h.reg) + '</p>' + (estado ? '<p>' + estado + '</p>' : '') + '</div><div class="bonecos">' +
       h.mon.map(function (b) { var x = W.bichos[b]; return '<a href="bestiario.html#' + b + '"><img class="pix" src="img/looks/' + x.look + '.png" alt="">' + W.esc(x.n) + '</a>'; }).join('') + '</div></div>' +
-      '<dl class="fatos"><div><dt>Vida média</dt><dd>' + W.n(h.hp) + '</dd></div><div><dt>XP por abate</dt><dd>' + W.n(h.xp) + '</dd></div><div><dt>Maior golpe</dt><dd>' + W.n(h.soco) + '</dd></div><div><dt>Ouro por abate</dt><dd>' + W.n(h.moeda + h.venda) + ' <small>' + (h.venda ? W.n(h.venda) + ' em itens' : '') + '</small></dd></div></dl>' +
+      '<dl class="fatos"><div><dt>Vida média</dt><dd>' + W.n(h.hp) + '</dd></div>' + (W.resCacada(h) ? '<div><dt>Resistência</dt><dd>' + (W.resCacada(h)[1] ? (W.resCacada(h)[0] === W.resCacada(h)[1] ? '' : W.dec(W.resCacada(h)[0], 1) + '% a ') + W.dec(W.resCacada(h)[1], 1) + '% <small>do dano</small>' : 'não tem') + '</dd></div>' : '') + '<div><dt>XP por abate</dt><dd>' + W.n(h.xp) + '</dd></div><div><dt>Maior golpe</dt><dd>' + W.n(h.soco) + '</dd></div><div><dt>Ouro por abate</dt><dd>' + W.n(h.moeda + h.venda) + ' <small>' + (h.venda ? W.n(h.venda) + ' em itens' : '') + '</small></dd></div></dl>' +
       (h.mon.length > 1 ? '<h2>Os bichos</h2><div class="rola"><table class="tabela simples"><thead><tr><th>Bicho</th><th class="n">Vida</th><th class="n">XP</th><th class="n largo">Soco</th><th class="n largo">Golpe especial</th></tr></thead><tbody>' + h.mon.map(function (b) { var x = W.bichos[b], a = x.at.slice().sort(function (p, q) { return q.max - p.max; })[0]; return '<tr><td class="nome">' + W.liga.bicho(b) + '</td><td class="n">' + W.n(x.hp) + '</td><td class="n">' + W.n(x.xp) + '</td><td class="n largo">' + (x.soco ? W.n(x.soco) : '–') + '</td><td class="n largo">' + (a ? W.n(a.max) + ' <small class="suave">' + W.esc(a.n) + '</small>' : '–') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') +
-      (W.temRes ? '<h2>Resistências</h2>' + h.mon.map(function (b) { return h.mon.length > 1 ? '<div class="res-bicho">' + W.liga.bicho(b) + W.res(W.bichos[b]) + '</div>' : W.res(W.bichos[b]); }).join('') : '') +
+      (W.temElemento ? '<h2>Resistências</h2>' + h.mon.map(function (b) { return h.mon.length > 1 ? '<div class="res-bicho">' + W.liga.bicho(b) + W.res(W.bichos[b]) + '</div>' : W.res(W.bichos[b]); }).join('') : '') +
       (h.codex.length ? '<h2>Itens do Codex</h2><ul class="elos">' + h.codex.map(function (x) { return '<li>' + W.liga.item(x, 'Página ' + W.itens[x].cx + ', ' + W.n(W.codexPede[x] / media[x]) + ' abates para juntar ' + W.codexPede[x]) + '</li>'; }).join('') + '</ul>' + (falta.length < h.codex.length ? '<p class="nota">Você já marcou ' + W.plural(h.codex.length - falta.length, 'item', 'itens') + ' daqui como pronto na página do <a href="codex.html">Codex</a>.</p>' : '') : '') +
       '<h2>Tudo o que cai</h2>' + (ids.length ? '<div class="rola"><table class="tabela simples"><thead><tr><th>Item</th><th class="n">Chance por abate</th><th class="n largo">Um a cada</th>' + (h.mon.length > 1 ? '<th class="largo">Quem derruba</th>' : '') + '<th class="n largo">NPC paga</th></tr></thead><tbody>' +
       ids.map(function (x) {

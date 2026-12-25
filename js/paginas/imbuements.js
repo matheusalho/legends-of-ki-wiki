@@ -64,7 +64,7 @@
   function deQuem(cond) { return lista(Object.keys(D.guerreiros).filter(cond)); }
   $('#regras').innerHTML = '<ul><li>Vale para a <b>arma equipada</b>, e cada arma aguenta um por vez. Aplicar outro substitui o que estava nela.</li>' +
     '<li>O tempo <b>só corre durante a caçada</b>. Parado na cidade, ele não gasta.</li>' +
-    '<li>Se o seu nível ficar abaixo do que ele pede, como depois do <a href="reborn.html#fica">Reborn</a>, ele <b>pausa</b>: para de valer, e o tempo não corre.</li>' +
+    '<li>Se o seu nível ficar abaixo do que ele pede, como depois do <a href="reborn.html#fica">Reborn</a>, ele <b>pausa</b>: para de valer, e o tempo não corre. Quem aplicou antes de essa regra existir usa até o tempo acabar.</li>' +
     '<li>Contam os materiais que estão na mochila e na bolsa de materiais.</li>' +
     '<li><b>Força</b> aumenta o golpe da arma, de perto ou de longe. <b>Poder de ki</b> aumenta o poder dos golpes de ki, as magias. Ainda não sabemos quanto isso muda o dano de cada uma.</li>' +
     '<li>' + deQuem(function (g) { return D.guerreiros[g].linha === 'Curandeiro'; }) + ' batem com magia, e a arma deles é fraca de propósito. Para eles, Força rende pouco.</li>' +

@@ -31,6 +31,7 @@
           <ul>
             <li><b>Força</b> é um número para comparar ataques. Uma magia de força 200 bate o dobro de uma de força 100, no mesmo nível e na mesma forma.</li>
             <li>O dano sobe com o seu nível e com o poder de ki da sua forma. Por isso a ordem entre as magias não muda, mas todas ficam mais fortes quando você evolui. <a href="guerreiros.html">Ver as transformações</a></li>
+            <li id="ler-res" hidden>A maioria dos bichos desconta uma parte do dano, e a janela da magia no jogo mostra o número <b>sem esse desconto</b>. Ele vale igual para todas as magias, então a ordem entre elas não muda. <a href="bestiario.html">Ver quanto cada bicho resiste</a></li>
             <li>Magia de vários acertos já vem com todos eles somados. Nas de área, a força vale para <b>cada bicho</b> atingido.</li>
             <li><b>Força por mil de ki</b> mostra qual rende mais antes de o ki acabar. <b>Força por segundo</b> divide a força pela recarga.</li>
           </ul>
@@ -49,13 +50,13 @@
       <div class="texto">
         <ul>
           <li>A barra lê os quadrados da esquerda para a direita e usa <b>o primeiro que puder</b>. A ordem é a prioridade.</li>
-          <li>Ataque, cura e apoio dividem um relógio só: sai cerca de <b>uma magia por segundo</b>, somando tudo.</li>
+          <li>São dois relógios. O ataque tem um só dele, e a cura divide o outro com o apoio. Sai cerca de <b>um ataque por segundo</b> e, junto com ele, <b>uma cura ou um apoio por segundo</b>.</li>
           <li id="pocoes"></li>
           <li>Cada quadrado aceita condições, como “vida menor que 50%”. Todas precisam ser verdadeiras. Sem condição, a ação sai sempre que puder.</li>
           <li>Magia acima do seu nível fica com um cadeado, e a barra pula ela.</li>
           <li>Nas magias de área, a condição “Área” conta os bichos que estão dentro do desenho da magia.</li>
           <li>Magia de área não precisa de alvo: sai em volta de você ou para o lado que você olha. As de alvo único precisam de um bicho marcado, dentro do alcance.</li>
-          <li>Deixe o apoio para quando não houver bicho por perto. No meio do grupo, ele toma a vez de um ataque.</li>
+          <li>Ponha a cura antes do apoio, porque os dois dividem a vez. O apoio também gasta ki, que pode fazer falta para o ataque.</li>
           <li>A magia de alvo único rende mais em bicho com a vida cheia, longe do grupo. Com vários em volta, use a de área.</li>
           <li id="demora"></li>
           <li>Shift + clique num quadrado usa a ação na hora.</li>

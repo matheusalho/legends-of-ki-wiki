@@ -161,7 +161,7 @@
   function textos() {
     var teto = Math.ceil(B.teto / (D.codex[0].itens.length * B.por_tarefa + B.por_pagina)), q = D.codex[0].itens[0][1];
     $('#como').innerHTML = '<ul><li>Abra a Central Z, aba Codex, e entregue ' + q + ' de cada item. Conta o que está na mochila e no Depot. <b>Os itens entregues são destruídos.</b></li>' +
-      '<li>A sua XP não mexeu depois de uma entrega? É normal. O jogo só usa o <a href="bonus-xp.html">bônus de XP</a> em número inteiro de por cento, então a diferença pode aparecer só no próximo item.</li>' +
+      '<li>A sua XP não mexeu depois de uma entrega? É normal. O jogo soma Codex, chefes e Bestiário e arredonda para um número inteiro antes de dar o <a href="bonus-xp.html">bônus de XP</a>. A diferença pode aparecer só no próximo item.</li>' +
       '<li>As páginas não têm tranca. Você pode começar por qualquer uma e ir pulando entre elas.</li>' +
       '<li>O bônus é para sempre: até ' + pct(B.xp_teto) + ' de XP e ' + pct(B.teto) + ' de poder. Cada item dá ' + pct(B.por_tarefa) + ' de poder, e a página inteira dá mais ' + W.dec(B.por_pagina, 1) + '%.</li>' +
       '<li>O poder chega ao teto com ' + teto + ' páginas completas. Depois disso, as outras só somam XP. A conta inteira está em <a href="bonus-xp.html">Bônus de XP</a>.</li>' +

@@ -74,11 +74,17 @@
   function mapa(l) { var m = Object.create(null); l.forEach(function (x) { m[x.id] = x; }); return m; }
   W.itens = mapa(D.itens); W.bichos = mapa(D.bichos); W.cacadas = mapa(D.cacadas); W.chefes = mapa(D.chefes);
   D.cacadas.sort(function (a, b) { return a.nv - b.nv || a.n.localeCompare(b.n); });
+  /* resistência a todo dano, em %: 20 = de cada 1.000 de dano, entram 800. null = o jogo não publicou */
+  W.resiste = function (x) { return x.res ? x.res.tudo || 0 : null; };
+  W.danoPara = function (x) { return x.hp / (1 - Math.min(99, W.resiste(x) || 0) / 100); };
+  W.resTexto = function (v) { return v === null ? 'não sabemos' : v > 0 ? 'resiste a ' + W.dec(v, 1) + '%' : v < 0 ? 'leva ' + W.dec(-v, 1) + '% a mais' : 'não resiste'; };
+  W.resCacada = function (h) { var l = h.mon.map(function (b) { return W.resiste(W.bichos[b]); }).filter(function (v) { return v !== null; }); return l.length ? [Math.min.apply(null, l), Math.max.apply(null, l)] : null; };
   D.cacadas.forEach(function (h) {
     h.mon.forEach(function (b) { var x = W.bichos[b]; (x.cacs = x.cacs || []).push(h.id); if (x.cac === undefined) x.cac = h.id; });      // cac = a mais fraca em que ele aparece
     var vistos = {}; h.codex = [];
     h.mon.forEach(function (b) { h.lm[b].forEach(function (l) { var x = W.itens[l[0]]; if (x && x.cx && !vistos[l[0]]) { vistos[l[0]] = 1; h.codex.push(l[0]); } }); });
-    h.eficiencia = h.xp / h.hp * 1000;
+    h.dano = h.mon.reduce(function (s, b) { return s + W.danoPara(W.bichos[b]); }, 0) / h.mon.length;      // quanto dano pede cada abate, com a resistência
+    h.eficiencia = h.xp / h.dano * 1000;
   });
   var cai = null;
   /* onde cai um item: [{h: caçada, media: itens por abate na caçada inteira, quem: [{b: bicho, ch: chance %, max}]}], a melhor primeiro */
@@ -153,10 +159,23 @@
   };
   /* ---------- resistências ----------
      só aparecem quando o jogo publica o campo "res" dos bichos. { elemento: % }: positivo = recebe menos dano, negativo = recebe mais, 100 = imune */
-  var ELEM = { fisico: ['Físico', '#e3cfae'], fogo: ['Fogo', '#ff8a4a'], gelo: ['Gelo', '#7fd4ff'], terra: ['Terra', '#8fd06a'], energia: ['Energia', '#c9a2ff'], sagrado: ['Sagrado', '#ffe27a'], morte: ['Morte', '#a996b8'], veneno: ['Veneno', '#6fcf6f'],
+  var ELEM = { tudo: ['Todo dano', '#e3cfae'], fisico: ['Físico', '#e3cfae'], fogo: ['Fogo', '#ff8a4a'], gelo: ['Gelo', '#7fd4ff'], terra: ['Terra', '#8fd06a'], energia: ['Energia', '#c9a2ff'], sagrado: ['Sagrado', '#ffe27a'], morte: ['Morte', '#a996b8'], veneno: ['Veneno', '#6fcf6f'],
     afogamento: ['Afogamento', '#5aa0e6'], 'dreno-de-vida': ['Dreno de vida', '#ff6f7d'], 'dreno-de-ki': ['Dreno de ki', '#6db8ff'] };
   W.elemento = function (k) { return Object.prototype.hasOwnProperty.call(ELEM, k) ? ELEM[k][0] : (k.charAt(0).toUpperCase() + k.slice(1)).replace(/-/g, ' '); };
   W.temRes = D.bichos.concat(D.chefes).some(function (x) { return x.res; });
+  W.temElemento = D.bichos.concat(D.chefes).some(function (x) { return Object.keys(x.res || {}).some(function (k) { return k !== 'tudo'; }); });      // hoje o jogo publica um número só, para todo dano
+  /* a resistência acompanha o nível: [{ pct, de, ate }], ou null se um dia isso deixar de ser verdade */
+  W.faixasRes = (function () {
+    var m = {}; if (!W.temRes || W.temElemento) return null;
+    D.cacadas.forEach(function (h) { h.mon.forEach(function (b) { var v = W.resiste(W.bichos[b]); if (v === null) return; var f = m[v] = m[v] || { pct: v, de: h.nv, ate: h.nv }; f.de = Math.min(f.de, h.nv); f.ate = Math.max(f.ate, h.nv); }); });
+    var l = Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return a.de - b.de; });
+    return l.length > 1 && l.every(function (f, i) { return !i || (f.de > l[i - 1].ate && f.pct > l[i - 1].pct); }) ? l : null;
+  })();
+  W.faixasResHTML = function () {
+    return !W.faixasRes ? '' : '<table class="tabela simples faixas-res"><thead><tr><th>Nível da caçada</th><th class="n">Resistência</th><th class="n">Um golpe de 1.000 tira</th></tr></thead><tbody>' + W.faixasRes.map(function (f, i, l) {
+      return '<tr><td>' + (!i ? 'Até ' + f.ate : i === l.length - 1 ? f.de + ' ou mais' : f.de + ' a ' + f.ate) + '</td><td class="n"><b>' + W.dec(f.pct, 1) + '%</b></td><td class="n">' + W.n(1000 - f.pct * 10) + '</td></tr>';
+    }).join('') + '</tbody></table>';
+  };
   W.res = function (x) {                                          // a lista de um bicho, a fraqueza primeiro
     var r = x.res; if (!r) return '<p class="suave">Ainda não sabemos as resistências dele.</p>';
     var ks = Object.keys(r).sort(function (a, b) { return r[a] - r[b]; }); if (!ks.length) return '<p class="suave">Recebe o dano normal de tudo.</p>';

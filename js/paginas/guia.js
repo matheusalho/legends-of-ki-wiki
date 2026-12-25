@@ -91,7 +91,7 @@
     var addM = function (m, cond, porque) { if (m) add(m, 'magias.html#' + m.id, W.img('magias/' + m.id + '.png', 46), cond, porque); };
     var pv = pocao('vida'), pk = pocao('ki');
     var cura = maior(function (m) { return m.tipo === 'cura' && m.rec <= 5 && /^Recupera \d+% da vida/.test(m.efeito || ''); }, 'nv') || maior(function (m) { return m.tipo === 'cura' && m.rec <= 5; }, 'nv');
-    var apoio = maior(function (m) { return m.tipo === 'suporte' && m.dura; }, 'nv');
+    var apoio = maior(function (m) { return m.tipo === 'suporte' && m.dura && m.rec >= m.dura; }, 'nv');       // os Power Up
     var um = maior(function (m) { return m.tipo === 'ataque' && m.alvo && m.rec <= 1; }, 'forca');
     var resto = um && maior(function (m) { return m.tipo === 'ataque' && m.alvo && m.rec <= 1 && m.ki < um.ki; }, 'forca');
     var area = maior(function (m) { return m.tipo === 'ataque' && !m.alvo && m.rec <= 1; }, 'forca');
@@ -99,8 +99,8 @@
     var real = um && area ? Math.floor(um.forca / area.forca) + 1 : 2, alvos = Math.max(2, real);
     if (pv) add(pv, 'itens.html#pocoes', W.img('itens/' + pv.cid + '.png', 46), 'Vida abaixo de 50%', 'Vem na frente de tudo, porque sem vida a caçada acaba. Ela tem recarga própria e não atrasa os ataques. Em mapa forte, suba a condição para 70%.');
     if (pk) add(pk, 'itens.html#pocoes', W.img('itens/' + pk.cid + '.png', 46), 'Ki abaixo de 30%', 'Sem ki, nenhuma magia sai. Também tem recarga própria, então pode ficar aqui na frente.');
-    addM(cura, 'Vida abaixo de 35%', 'É a reserva para o aperto. Curar com magia gasta a vez de um ataque, por isso a condição é mais baixa que a da poção.');
-    if (apoio) addM(apoio, 'Sem bicho por perto', 'Dura ' + apoio.dura + ' s e a recarga é de ' + apoio.rec + ' s. Com essa condição, sai entre um grupo e outro e não toma a vez de um ataque.');
+    addM(cura, 'Vida abaixo de 35%', 'É a reserva para o aperto. A magia gasta ki, que faz falta para atacar, por isso a condição é mais baixa que a da poção.');
+    if (apoio) addM(apoio, 'Sem bicho por perto', 'Dura ' + apoio.dura + ' s e a recarga é de ' + apoio.rec + ' s. Com essa condição, sai entre um grupo e outro e deixa a vez da cura livre durante a luta.');
     if (grande) addM(grande, '3 alvos ou mais', 'Acerta muitos bichos de uma vez, mas leva ' + W.dec(grande.rec) + ' s para voltar. Com a condição, ela não sai à toa num bicho só.');
     addM(area, alvos + ' alvos ou mais', 'Acerta vários bichos por perto. ' + (real < 2 ? 'Bate mais que o seu ataque de um alvo só até num bicho sozinho, mas gasta mais ki.' : 'A partir de ' + real + ', rende mais que o seu ataque de um alvo só.'));
     addM(um, 'Sempre', 'O seu ataque mais forte em um bicho só. Fica sem condição, para sair quando nada da frente servir.');
@@ -224,7 +224,7 @@
       ['bless', 'Testar mapa novo sem bênção depois do 50', 'Uma morte leva XP e itens. Compre as 5 antes, e comece no Cauteloso.'],
       ['depot', 'Deixar o que o Reborn pede no Depot', 'Na hora de renascer só vale o que está na mochila. Passe tudo para ela antes de abrir a janela do <a href="reborn.html">Reborn</a>.'],
       cx.length ? ['reborn', 'Entregar tudo no Codex e esquecer do Reborn', 'O Codex destrói o que você entrega. O primeiro Reborn ainda pede ' + junta(cx.map(function (t) { return t[1] + ' de <a href="itens.html#' + t[0] + '">' + esc(W.itens[t[0]].n) + '</a>'; })) + '. Continue juntando depois dos ' + D.codex[0].itens[0][1] + '.'] : null,
-      ['*itens/' + D.pocoes[0].cid, 'Curar só com magia', 'Cada cura tira a vez de um ataque. Deixe a poção na frente e a magia de cura só para o aperto.'],
+      ['*itens/' + D.pocoes[0].cid, 'Curar só com magia', 'Cada cura gasta o ki que iria para os ataques. Deixe a poção na frente e a magia de cura só para o aperto.'],
       ['cacadas', 'Ficar no mapa fácil', 'Matar com um golpe parece bom, mas quem manda ali é a quantidade de bichos que nasce. Suba enquanto a vida aguentar.'],
       ['personagem', 'Esquecer de evoluir', 'A transformação não vem sozinha. Quando chegar ao nível, abra o Perfil e clique em Evoluir agora.'],
       pior ? ['forja', 'Desmontar peça boa', 'Peça Comum devolve metade dos fragmentos, sem risco. De Incomum para cima é uma aposta, e a peça some sempre. Nos tiers mais altos, a Incomum já tem ' + pior[2] + '% de chance de não devolver nada.'] : null

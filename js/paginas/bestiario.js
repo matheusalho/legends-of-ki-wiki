@@ -49,7 +49,8 @@
     }).join('');
   }
   function passa(b) {
-    if (resiste) { var v = (b.res || {})[resiste.slice(1)] || 0; if (resiste.charAt(0) === '-' ? v >= 0 : v <= 0) return false; }
+    if (resiste.charAt(0) === '=') { if (W.resiste(b) !== +resiste.slice(1)) return false; }
+    else if (resiste) { var v = (b.res || {})[resiste.slice(1)] || 0; if (resiste.charAt(0) === '-' ? v >= 0 : v <= 0) return false; }
     var f = faixa === null ? null : faixa === 'eu' ? [W.nivel() - 40, W.nivel() + 25] : FAIXAS[faixa];
     if (f && (b.nv < f[0] || b.nv > f[1])) return false;
     if (soPerto && !perto(b)) return false;
@@ -70,9 +71,9 @@
     return (desc ? nv <= n && (ant === null || ant > n) : nv > n && (ant === null || ant <= n)) ? 'Você está aqui, no nível ' + n : '';
   }
   var COLUNAS = [
-    { t: 'Bicho', o: function (b) { return b.n; }, f: function (b) { var n = abates(b.id); return W.liga.bicho(b.id) + '<span class="mini">' + W.n(b.hp) + ' de vida, golpe de até ' + W.n(b.golpe) + (ritmo(b) ? ', ' + ritmo(b) : '') + (n ? '<br>' + W.plural(n, 'abate', 'abates') + ', ' + falta(n) : '') + '</span>'; } },
+    { t: 'Bicho', o: function (b) { return b.n; }, f: function (b) { var n = abates(b.id); return W.liga.bicho(b.id) + '<span class="mini">' + W.n(b.hp) + ' de vida' + (W.resiste(b) ? ', ' + W.resTexto(W.resiste(b)) : '') + ', golpe de até ' + W.n(b.golpe) + (ritmo(b) ? ', ' + ritmo(b) : '') + (n ? '<br>' + W.plural(n, 'abate', 'abates') + ', ' + falta(n) : '') + '</span>'; } },
     { t: 'Nível', n: 1, o: function (b) { return b.nv; }, f: function (b) { return '<b class="ouro">' + b.nv + '</b>'; } },
-    { t: 'Vida', n: 1, largo: 1, desc: 1, o: function (b) { return b.hp; }, f: function (b) { return W.n(b.hp); } },
+    { t: 'Vida', n: 1, largo: 1, desc: 1, o: function (b) { return b.hp; }, f: function (b) { return W.n(b.hp) + (W.resiste(b) ? '<span class="sob">' + W.resTexto(W.resiste(b)) + '</span>' : ''); } },
     { t: 'XP', n: 1, largo: 1, desc: 1, o: function (b) { return b.xp; }, f: function (b) { return W.n(b.xp); } },
     { t: 'Soco', n: 1, largo: 1, desc: 1, o: function (b) { return b.soco || null; }, f: function (b) { return b.soco ? W.n(b.soco) : '–'; } },
     { t: 'Golpe especial', n: 1, largo: 1, desc: 1, dica: 'O mais forte dos ataques especiais', o: function (b) { return b.esp ? b.esp.max : null; }, f: function (b) { return b.esp ? W.n(b.esp.max) + '<span class="sob">' + esc(b.esp.n) + '</span>' : '–'; } },
@@ -94,7 +95,13 @@
     filtra();
   }
   /* filtro de resistência: só existe quando o jogo publica esse dado */
-  if (W.temRes) (function () {
+  if (W.temRes && !W.temElemento) (function () {                            // um número só, para todo dano
+    var vs = {}; D.bichos.forEach(function (b) { var v = W.resiste(b); if (v !== null) vs[v] = 1; });
+    $('#res').innerHTML = '<option value="">Resistência: todas</option>' + Object.keys(vs).map(Number).sort(function (a, b) { return a - b; }).map(function (v) { var t = W.resTexto(v); return '<option value="=' + v + '">' + t.charAt(0).toUpperCase() + t.slice(1) + '</option>'; }).join('');
+    $('#res-cx').hidden = $('#ler-res').hidden = false; $('#faixas-res').innerHTML = W.faixasResHTML();
+    $('#res').onchange = function () { resiste = this.value; filtra(); };
+  })();
+  if (W.temElemento) (function () {
     var menos = {}, mais = {}; D.bichos.forEach(function (b) { Object.keys(b.res || {}).forEach(function (k) { (b.res[k] < 0 ? mais : menos)[k] = 1; }); });
     var op = function (nome, l, s) { var ks = Object.keys(l).sort(); return ks.length ? '<optgroup label="' + nome + '">' + ks.map(function (k) { return '<option value="' + s + esc(k) + '">' + (s === '-' ? 'Fraco contra ' : 'Resiste a ') + esc(W.elemento(k).toLowerCase()) + '</option>'; }).join('') + '</optgroup>' : ''; };
     $('#res').innerHTML = '<option value="">Resistência: todas</option>' + op('Recebe mais dano', mais, '-') + op('Recebe menos dano', menos, '+');
@@ -109,7 +116,7 @@
     var l = emOrdem().filter(passa), n = W.nivel(); conta(l.length);
     $('#tabela').innerHTML = !l.length ? '<div class="vazio">' + vazio() + '</div>' : '<ul class="cartas">' + l.slice(0, cabe).map(function (b) {
       var a = abates(b.id);
-      return '<li><a class="carta' + (n && b.nv > n + 60 ? ' longe' : '') + '" href="bestiario.html#' + b.id + '">' + W.bichoImg(b.id, 166) + '<b>' + esc(b.n) + '</b><span class="t"><span class="nv">Nível ' + b.nv + '</span><br>' + W.n(b.hp) + ' de vida<br>Golpe de até ' + W.n(b.golpe) + '</span>' + (a ? '<span class="prog">' + trilha(a) + '<span class="falta">' + falta(a) + '</span></span>' : '') + '</a></li>';
+      return '<li><a class="carta' + (n && b.nv > n + 60 ? ' longe' : '') + '" href="bestiario.html#' + b.id + '">' + W.bichoImg(b.id, 166) + '<b>' + esc(b.n) + '</b><span class="t"><span class="nv">Nível ' + b.nv + '</span><br>' + W.n(b.hp) + ' de vida' + (W.resiste(b) ? ', ' + W.resTexto(W.resiste(b)) : '') + '<br>Golpe de até ' + W.n(b.golpe) + '</span>' + (a ? '<span class="prog">' + trilha(a) + '<span class="falta">' + falta(a) + '</span></span>' : '') + '</a></li>';
     }).join('') + '</ul>' + (l.length > cabe ? '<div class="mais"><button type="button" class="btn" data-cabe>Mostrar mais ' + Math.min(POR, l.length - cabe) + ' de ' + W.n(l.length - cabe) + '</button></div>' : '');
   }
   function atualiza() { resumo(); if (ver === 'galeria') galeria(); else if (tab) tab.redesenha(); }
@@ -166,11 +173,12 @@
     var rit = !b.vel ? '' : b.vel >= RAPIDO ? 'Rápido: costuma chegar em você antes de você atacar.' : b.vel <= LENTO ? 'Lento: dá tempo de bater antes de ele chegar.' : 'Velocidade média.';
     return W.volta('Todos os bichos') +
       '<div class="palco"><div class="quem"><h1>' + esc(b.n) + '</h1><p><b class="ouro">Nível ' + b.nv + '</b> · ' + esc(h.n) + (h.reg !== h.n ? ', ' + esc(h.reg) : '') + '</p>' + (rit ? '<p>' + rit + '</p>' : '') + (fraseNivel(b) ? '<p>' + fraseNivel(b) + '</p>' : '') + '</div><div class="um">' + W.img('looks/' + b.look + '.png', 200, b.n) + '</div></div>' +
-      '<dl class="fatos"><div><dt>Vida</dt><dd>' + W.n(b.hp) + '</dd></div><div><dt>XP por abate</dt><dd>' + W.n(b.xp) + '</dd></div><div><dt>Soco</dt><dd>' + (b.soco ? W.n(b.soco) : 'não usa') + '</dd></div><div><dt>Golpe especial</dt><dd>' + (b.esp ? W.n(b.esp.max) : 'não tem') + '</dd></div><div><dt>Velocidade</dt><dd>' + (b.vel ? W.n(b.vel) + ' <small>' + ritmo(b) + '</small>' : '–') + '</dd></div><div><dt>Ouro por abate</dt><dd>' + W.n(dr.ouro) + ' <small>em moedas</small></dd></div></dl>' +
+      '<dl class="fatos"><div><dt>Vida</dt><dd>' + W.n(b.hp) + '</dd></div>' + (W.resiste(b) === null ? '' : '<div><dt>Resistência</dt><dd>' + (W.resiste(b) ? W.dec(W.resiste(b), 1) + '% <small>do dano</small>' : 'não tem') + '</dd></div>') + '<div><dt>XP por abate</dt><dd>' + W.n(b.xp) + '</dd></div><div><dt>Soco</dt><dd>' + (b.soco ? W.n(b.soco) : 'não usa') + '</dd></div><div><dt>Golpe especial</dt><dd>' + (b.esp ? W.n(b.esp.max) : 'não tem') + '</dd></div><div><dt>Velocidade</dt><dd>' + (b.vel ? W.n(b.vel) + ' <small>' + ritmo(b) + '</small>' : '–') + '</dd></div><div><dt>Ouro por abate</dt><dd>' + W.n(dr.ouro) + ' <small>em moedas</small></dd></div></dl>' +
+      (W.resiste(b) > 0 ? '<p class="nota">Para tirar os ' + W.n(b.hp) + ' de vida dele, os seus golpes precisam somar <b>' + W.n(W.danoPara(b)) + '</b> de dano. O número da janela da magia não desconta a resistência.</p>' : '') +
       '<div class="colunas"><section><h2>Golpes</h2><table class="tabela simples"><thead><tr><th>Golpe</th><th class="n">Mínimo</th><th class="n">Máximo</th></tr></thead><tbody>' + golpes.map(function (g) { return '<tr><td>' + esc(g.n) + '</td><td class="n suave">' + (g.min === undefined ? '–' : W.n(g.min)) + '</td><td class="n"><b>' + W.n(g.max) + '</b></td></tr>'; }).join('') + '</tbody></table></section>' +
       '<section><h2>Onde ele aparece</h2><ul class="elos">' + b.cacs.map(function (c) { var k = W.cacadas[c]; return '<li>' + W.liga.cacada(c, 'Nível ' + k.nv + ', ' + esc(k.reg)) + '</li>'; }).join('') + '</ul>' +
       (outros.length ? '<h3>Quem mais está nessa caçada</h3><ul class="elos">' + outros.map(function (o) { return '<li>' + W.liga.bicho(o, 'Golpe de até ' + W.n(W.bichos[o].golpe)) + '</li>'; }).join('') + '</ul>' : '<p class="nota">Ele é o único bicho dessa caçada, então todo abate conta para a fase dele.</p>') + '</section></div>' +
-      (W.temRes ? '<h2>Resistências</h2>' + W.res(b) : '') +
+      (W.temElemento ? '<h2>Resistências</h2>' + W.res(b) : '') +
       '<section class="painel seus"><div><h2>Seus abates</h2><p class="nota">A conta do jogo fica na Cyclopedia, aba Bestiary. O que você escrever aqui fica só neste navegador.</p><div class="anota"><button type="button" class="btn" data-mais="-100" aria-label="Tirar 100 abates">−100</button>' + campo(b) + '<button type="button" class="btn" data-mais="100" aria-label="Somar 100 abates">+100</button><button type="button" class="btn" data-mais="1000" aria-label="Somar 1.000 abates">+1.000</button></div></div><div id="progresso">' + progresso(b) + '</div></section>' +
       '<h2>Tudo o que ele derruba</h2>' + (dr.itens.length ? '<table class="tabela simples"><thead><tr><th>Item</th><th class="n">Chance por abate</th><th class="n largo">Um a cada</th><th class="n largo">NPC paga</th></tr></thead><tbody>' + dr.itens.map(function (t) {
         var x = t.x, sub = x.cx ? 'Codex, página ' + x.cx + ', ' + W.n(W.codexPede[x.id] / t.media) + ' abates para juntar ' + W.codexPede[x.id] : esc(x.c) + (t.max > 1 ? ', vem de 1 a ' + t.max : '');

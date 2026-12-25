@@ -182,7 +182,8 @@
 
   /* ---------- a barra ---------- */
   var recs = D.pocoes.map(function (p) { return p.rec; }), r0 = Math.min.apply(null, recs), r1 = Math.max.apply(null, recs);
-  $('#pocoes').innerHTML = 'As poções não usam esse relógio. Cada uma tem a própria recarga, de ' + (r0 === r1 ? seg(r0) : W.dec(r0, 1) + ' a ' + seg(r1)) + '. Por isso compensa curar com <a href="itens.html#pocoes">poção</a> e deixar as magias para atacar.';
+  $('#pocoes').innerHTML = 'As poções não usam esses relógios. Cada uma tem a própria recarga, de ' + (r0 === r1 ? seg(r0) : W.dec(r0, 1) + ' a ' + seg(r1)) + '. Curar com <a href="itens.html#pocoes">poção</a> não gasta ki, e ele sobra para os ataques.';
+  $('#ler-res').hidden = !D.bichos.some(function (b) { return W.resiste(b) > 0; });
   (function () {                                                   // a magia de área que mais demora para cair
     var l = []; Object.keys(D.magias).forEach(function (g) { ataques(g).forEach(function (m) { if (tardia(m)) l.push(m); }); });
     var m = l.sort(function (x, y) { return atraso(y) - atraso(x); })[0]; if (!m) { $('#demora').hidden = true; return; }
@@ -253,7 +254,7 @@
       if (atraso(m) >= 1) fatos.push(['O golpe cai', seg(atraso(m)) + ' <small>depois do uso</small>']);
       if (m.dura) fatos.push(['Dura', seg(m.dura)]);
     }
-    var texto = !m ? 'Ainda não sabemos de qual guerreiro ela é, nem o nível, o ki e a força.' : m.tipo === 'cura' ? (m.efeito || 'Magia de cura') + '.' : m.tipo === 'suporte' ? 'Não causa dano. O jogo diz que o apoio serve para se fortalecer, mudar de forma ou criar um efeito. O efeito exato desta ainda não está na Wiki.' : '';
+    var texto = !m ? 'Ainda não sabemos de qual guerreiro ela é, nem o nível, o ki e a força.' : m.tipo === 'cura' ? (m.efeito || 'Magia de cura') + '.' : m.tipo === 'suporte' ? 'Não causa dano. O jogo diz que o apoio serve para se fortalecer, mudar de forma ou criar um efeito. O efeito exato desta ainda não está na Wiki.' + (m.dura > m.rec ? ' Dá para soltar de novo em ' + seg(m.rec) + ', mas o efeito já está ligado. A barra espera ele acabar.' : '') : '';
     if (a) texto = (texto ? esc(texto) + '</p><p>' : '') + descreve(a) + '. ' + (a.alvo ? 'Precisa de um bicho marcado.' : a.gira ? 'Sai para o lado que você olha, sem precisar marcar alvo.' : quadros(a).length ? 'Não precisa marcar alvo.' : '') + (!m && !a.alvo && a.atraso >= 1 ? ' O golpe cai ' + seg(a.atraso) + ' depois do uso.' : '');
     else texto = esc(texto);
     h = W.volta('Todas as magias') + '<div class="ficha-m' + (desenhada(a) ? '' : ' so-texto') + '"><div class="fm-cab">' + figura(id, 72) + '<div><h1>' + esc(nome) + '</h1><p>' + (m ? '<b class="ouro">Nível ' + m.nv + '</b> · ' + tipoN + ' do ' + g : 'Magia do jogo') + '</p></div></div>' +

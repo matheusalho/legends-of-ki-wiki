@@ -158,6 +158,7 @@
     var golpes = (D.magias[g] || []).filter(function (m) { return m.tipo === 'ataque' && m.nv <= 50; }).sort(function (a, b) { return a.nv - b.nv; });
     $('#antes').innerHTML = '<ul><li><b>Evolua até a última forma da Fase 1.</b> A do ' + g + ' é a ' + ult.forma + ', no nível ' + ult.nv + '. Use o botão Perfil, "Evoluir agora". Sem ela o Reborn não abre.</li>' +
       '<li><b>Ponha tudo na mochila.</b> O que está no Depot não vale. Confira na janela Reborn se cada item aparece com o visto.</li>' +
+      '<li><b>Pare a caçada.</b> Se você esquecer, o jogo encerra ela antes de renascer.</li>' +
       '<li><b>Não precisa correr.</b> O primeiro Reborn vale do nível ' + P[0].nv + ' ao ' + R.nivel_max + ', uma vez só. Dá para passar do ' + P[0].nv + ', caçar o que falta e renascer depois.</li>' +
       (roupa.length ? '<li><b>Separe a roupa dos níveis baixos.</b> O conjunto ' + W.esc(t1.fam) + ', do nível ' + t1.nv + ', tem ' + roupa.length + ' peças para o ' + g + (preco ? ' e custa ' + W.n(preco) + ' de ouro na Loja, aba NPC' : '') + ': ' + roupa.map(function (x) { return '<a href="itens.html#' + x.id + '">' + W.esc(x.n) + '</a>'; }).join(', ') + '.' + (R.subida && R.subida.ki_do_conjunto ? ' Num teste com o Goku, vestir ele inteiro somou ' + R.subida.ki_do_conjunto + ' no Nível de Ki.' : '') + '</li>' : '') +
       '<li><b>Monte uma barra com ataques de nível baixo.</b> ' + (golpes.length ? 'Para o ' + g + ': ' + golpes.map(function (m) { return '<a href="magias.html#' + m.id + '">' + W.esc(m.n) + '</a> (nível ' + m.nv + ')'; }).join(', ') + '. ' : '') + 'Sem um ataque do nível 1, a barra não tem o que usar logo depois de renascer.</li>' +
@@ -180,7 +181,7 @@
     var x = R.subida, l = x && x.cacadas ? x.cacadas.filter(function (id) { return W.cacadas[id]; }) : []; if (!l.length) { $('#volta').hidden = true; return; }
     $('#volta-t').innerHTML = '<p>Num teste com VIP, uns 12% de bônus do Codex, dos chefes e do Bestiário e sem poção de XP, a subida do nível 1 ao ' + x.ate + ' levou <b>cerca de ' + x.minutos + ' minutos</b>. O caminho foi este, e a vida não passou abaixo de ' + x.vida_minima + '%:</p>';
     $('#caminho').innerHTML = l.map(function (id) { return '<li>' + W.liga.cacada(id) + '</li>'; }).join('');
-    $('#volta-n').innerHTML = '<p>Do nível ' + x.ate + ' em diante, vá para a <a href="cacadas.html#meu-nivel">mais forte em que você já entra</a>. Os mapas baixos também dão os itens das <a href="codex.html#p1">primeiras páginas do Codex</a>. É uma boa hora para juntar os que faltam.</p>';
+    $('#volta-n').innerHTML = (x.longe ? '<p>No mesmo teste, o nível ' + x.longe.nv + ' chegou com <b>cerca de ' + W.plural(x.longe.horas, 'hora', 'horas') + '</b> no total, ainda sem poção de XP e parando nas caçadas que davam item do Codex.</p>' : '') + '<p>Do nível ' + x.ate + ' em diante, vá para a <a href="cacadas.html#meu-nivel">mais forte em que você já entra</a>. Os mapas baixos também dão os itens das <a href="codex.html#p1">primeiras páginas do Codex</a>. É uma boa hora para juntar os que faltam.</p>';
   })();
   W.$$('[data-selo]').forEach(function (s) { s.outerHTML = W.selo(s.dataset.selo); });
 
