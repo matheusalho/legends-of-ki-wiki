@@ -42,7 +42,7 @@
   }
 
   /* ---------- ritmo, destino dos itens e missões ---------- */
-  $('#ritmos').innerHTML = D.regras.ritmos.map(function (r, i) { return r.concat(['Para começar e para testar mapa novo.', 'Quando a vida quase não desce no Cauteloso.', 'O que mais rende, se você mata rápido e tem poção.'][i] || ''); }).map(function (r) {
+  $('#ritmos').innerHTML = D.regras.ritmos.map(function (r, i) { return r.concat(['Para começar e para testar mapa novo.', 'Quando a vida quase não desce no Cauteloso.', 'Quando você mata rápido e tem poção. Rende mais que os dois de cima.', 'Dá 10% a mais de ouro que o Agressivo. O próprio jogo avisa que é bem perigoso.'][i] || ''); }).map(function (r) {
     var f = ''; for (var i = 0; i < r[1]; i++) f += W.bichoImg(primeira.mon[i % primeira.mon.length], 30);
     return '<div><b>' + r[0] + '</b><span class="bando">' + f + '</span><span class="q">' + r[1] + ' bichos por canto</span><small>' + r[2] + '</small></div>';
   }).join('');

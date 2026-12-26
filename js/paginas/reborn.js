@@ -162,13 +162,14 @@
   }
   function desenhaAntes() {
     var g = quem(), ult = formas(g, 'Fase 1').pop(), ms = D.missoes.filter(function (m) { return /reborn/i.test(m.d + m.n); }), menos = passosDe(g).length < P.length;
-    var t1 = D.tiers[0], linha = D.guerreiros[g].linha, roupa = D.itens.filter(function (x) { return x.t === t1.T && x.ln === linha && !x.ch; }), preco = roupa.every(function (x) { return x.p; }) ? roupa.reduce(function (s, x) { return s + x.p; }, 0) : 0;
+    var t1 = D.tiers[0], t5 = D.tiers.filter(function (x) { return x.nv <= P[0].nv; }).pop(), linha = D.guerreiros[g].linha;
+    var soma = function (T) { return D.itens.filter(function (x) { return x.t === T && x.ln === linha && !x.ch; }).reduce(function (s, x) { return s + (x.ar || 0); }, 0); }, velha = soma(t5.T) * .4, nova = soma(t1.T);
     var golpes = (D.magias[g] || []).filter(function (m) { return m.tipo === 'ataque' && m.nv <= 50; }).sort(function (a, b) { return a.nv - b.nv; });
     $('#antes').innerHTML = '<ul><li><b>Evolua até a última forma da Fase 1.</b> A do ' + g + ' é a ' + ult.forma + ', no nível ' + ult.nv + '. Use o botão Perfil, "Evoluir agora". Sem ela o Reborn não abre.</li>' +
       '<li><b>Ponha tudo na mochila.</b> O que está no Depot não vale. Confira na janela Reborn se cada item aparece com o visto.</li>' +
       '<li><b>Pare a caçada.</b> Se você esquecer, a janela avisa, e o jogo encerra a caçada antes de renascer.</li>' +
       '<li><b>Não precisa correr.</b> O primeiro Reborn vale do nível ' + P[0].nv + ' ao ' + R.nivel_max + ', uma vez só. Dá para passar do ' + P[0].nv + ', caçar o que falta e renascer depois.</li>' +
-      (roupa.length ? '<li><b>Separe a roupa dos níveis baixos.</b> O conjunto ' + W.esc(t1.fam) + ', do nível ' + t1.nv + ', tem ' + roupa.length + ' peças para o ' + g + (preco ? ' e custa ' + W.n(preco) + ' de ouro na Loja, aba NPC' : '') + ': ' + roupa.map(function (x) { return '<a href="itens.html#' + x.id + '">' + W.esc(x.n) + '</a>'; }).join(', ') + '.' + (R.subida && R.subida.ki_do_conjunto ? ' Num teste com o Goku, vestir ele inteiro somou ' + R.subida.ki_do_conjunto + ' no Nível de Ki.' : '') + '</li>' : '') +
+      '<li><b>Não venda a sua roupa.</b> Mesmo no nível 1, ela ainda vale pelo menos 40%, e melhora enquanto você sobe.' + (velha > nova ? ' Pela conta, 40% da armadura do conjunto ' + W.esc(t5.fam) + ', do nível ' + t5.nv + ', já passa a do conjunto ' + W.esc(t1.fam) + ' inteiro, do nível ' + t1.nv + '. Não precisa comprar roupa de nível baixo.' : '') + '</li>' +
       '<li><b>Monte uma barra com ataques de nível baixo.</b> ' + (golpes.length ? 'Para o ' + g + ': ' + golpes.map(function (m) { return '<a href="magias.html#' + m.id + '">' + W.esc(m.n) + '</a> (nível ' + m.nv + ')'; }).join(', ') + '. ' : '') + 'Sem um ataque do nível 1, a barra não tem o que usar logo depois de renascer.</li>' +
       '<li><b>Subir mais antes de renascer não é perda.</b> A vida e o ki de cada nível continuam com você depois.</li>' +
       '<li>Depois de renascer, os outros passos mantêm o nível e mudam o guerreiro na hora. O <a href="imbuements.html">Imbuement</a> também não perde tempo neles.</li>' +
@@ -187,7 +188,7 @@
   /* a subida de volta: o caminho medido, do fixo.json */
   (function () {
     var x = R.subida, l = x && x.cacadas ? x.cacadas.filter(function (id) { return W.cacadas[id]; }) : []; if (!l.length) { $('#volta').hidden = true; return; }
-    $('#volta-t').innerHTML = '<p>Num teste com VIP, uns 12% de bônus do Codex, dos chefes e do Bestiário e sem poção de XP, a subida do nível 1 ao ' + x.ate + ' levou <b>cerca de ' + x.minutos + ' minutos</b>. O caminho foi este, e a vida não passou abaixo de ' + x.vida_minima + '%:</p>';
+    $('#volta-t').innerHTML = '<p>Num teste com VIP, uns 12% de bônus do Codex, dos chefes e do Bestiário e sem poção de XP, a subida do nível 1 ao ' + x.ate + ' levou <b>cerca de ' + x.minutos + ' minutos</b>. O caminho foi este, e a vida não passou abaixo de ' + x.vida_minima + '%. Foi antes de 26/12, só com a roupa dos níveis baixos:</p>';
     $('#caminho').innerHTML = l.map(function (id) { return '<li>' + W.liga.cacada(id) + '</li>'; }).join('');
     $('#volta-n').innerHTML = ((x.longe || []).length ? '<p>No mesmo teste, contando desde o nível 1, ' + x.longe.map(function (l, i) { return (i ? 'ao ' + l.nv + ', ' : 'chegar ao ' + l.nv + ' levou ') + '<b>cerca de ' + W.plural(l.horas, 'hora', 'horas') + '</b>'; }).join(', e ') + '. A maior parte foi sem poção de XP, com paradas nas caçadas que davam item do Codex.' + (x.depois ? ' Já no Reborn ' + x.depois.reborn + ', com VIP e poção de XP, ir do ' + x.depois.de + ' ao ' + x.depois.ate + ' levou mais de ' + W.plural(x.depois.horas, 'hora', 'horas') + ', também com paradas.' : '') + '</p>' : '') + '<p>Do nível ' + x.ate + ' em diante, vá para a <a href="cacadas.html#meu-nivel">mais forte em que você ainda mata rápido</a>. Os mapas baixos também dão os itens das <a href="codex.html#p1">primeiras páginas do Codex</a>. É uma boa hora para juntar os que faltam.</p>';
   })();

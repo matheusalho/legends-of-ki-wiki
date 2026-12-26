@@ -119,7 +119,7 @@
   .indice ol { grid-template-columns: 1fr 1fr; gap: 0 14px; } .indice a { min-height: 36px; line-height: 1.25; }
   .turma { grid-template-columns: minmax(0, 1fr); }
   .passos li { grid-template-columns: 44px minmax(0, 1fr); gap: 12px; } .passos .fig { width: 44px; height: 44px; } .passos li:not(:last-child)::before { left: 21px; top: 44px; }
-  .ritmos div { grid-template-columns: minmax(0, 1fr) auto; } .ritmos .bando { grid-column: 1 / -1; grid-row: 2; } .ritmos small { grid-column: 1 / -1; }
+  .ritmos div { grid-template-columns: minmax(0, 1fr) auto; } .ritmos .bando { grid-column: 1 / -1; grid-row: 2; flex-wrap: wrap; } .ritmos .bando .fig + .fig { margin-left: -11px; } .ritmos small { grid-column: 1 / -1; }
   .destinos, .sinais { grid-template-columns: minmax(0, 1fr); } .destinos > div + div { border-left: 0; border-top: 1px solid rgba(255,255,255,.08); }
   .sinais { gap: 14px; }
   .quadros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .quadros button { width: auto; }
