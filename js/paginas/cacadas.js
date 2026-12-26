@@ -62,7 +62,7 @@
   })();
   function medida(id) {
     var x = MED.filter(function (m) { return m.h.id === +id; })[0];
-    return x ? '<p class="nota">Num teste, um ' + M.guerreiro + ' no Reborn ' + x.reborn + ' derrubou ' + x.ritmo + ' por minuto aqui, no ' + M.modo + '.' + (x.curta ? ' A medida foi curta, então vale só como indício.' : '') + ' <a href="#ritmo">Comparar com outras caçadas</a></p>' : '';
+    return x ? '<p class="nota">Num teste, um ' + M.guerreiro + ' no Reborn ' + x.reborn + ' derrubou ' + x.ritmo + ' por minuto aqui, no ' + M.modo + '.' + (x.curta ? ' A medida foi curta, então vale só como indício.' : '') + (D.barra_teste && D.barra_teste.cacada === x.h.id ? ' Foi com a barra para bicho de muita vida. Com a de bicho fraco, foram só ' + W.dec(D.barra_teste.antes, 1) + '. <a href="magias.html#qual-barra">Ver as duas barras</a>.' : '') + ' <a href="#ritmo">Comparar com outras caçadas</a></p>' : '';
   }
 
   /* ---------- ficha ---------- */

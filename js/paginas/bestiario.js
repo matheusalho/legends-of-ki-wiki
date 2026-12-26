@@ -3,7 +3,7 @@
   'use strict';
   var W = window.W, D = W.d, $ = W.$, esc = W.esc;
   var FAIXAS = [[1, 50], [51, 100], [101, 200], [201, 300], [301, 450], [451, 600], [601, 1000]];
-  var M = W.MARCOS_BICHO, CURTO = ['ouro', '+1% de XP', '+1% de poder'], TETO = { xp: D.regras.bestiario.teto_xp, poder: D.regras.bestiario.teto_poder }, OURO_POR_NIVEL = D.regras.bestiario.ouro_por_nivel;
+  var M = W.MARCOS_BICHO, CURTO = ['ouro', '+1% de XP', '+1% de poder'], TETO = { xp: D.regras.bestiario.teto_xp, poder: D.regras.bestiario.teto_poder };
   var LENTO = 400, RAPIDO = 700, PERTO = .75, POR = 48;                        // "perto de fechar" = passou de 75% do próximo marco
   var resiste = '', faixa = null, busca = '', ordem = 'nivel', soPerto = false, soMeus = false, ver = 'tabela', cabe = POR, tab = null, aberto = null;
 
@@ -20,7 +20,8 @@
   function prox(n) { for (var i = 0; i < M.length; i++) if (n < M[i]) return { i: i, m: M[i], falta: M[i] - n }; return null; }
   function falta(n) { var p = prox(n); return !n ? '' : p ? (p.falta === 1 ? 'falta ' : 'faltam ') + W.n(p.falta) + ' para a fase ' + (p.i + 1) : 'as 3 fases prontas'; }
   function perto(b) { var n = abates(b.id), p = prox(n); return !!(n && p && n >= p.m * PERTO); }
-  function ouroFase1(b) { return Math.max(1, b.nv) * OURO_POR_NIVEL; }
+  function ouroFase1(b) { return b.f1 || 0; }                                     // vem de uma tabela do jogo e não segue o nível
+  function premio1(b) { return b.f1 ? W.n(b.f1) + ' de ouro' : 'ouro'; }
   function ritmo(b) { return !b.vel ? '' : b.vel <= LENTO ? 'lento' : b.vel >= RAPIDO ? 'rápido' : 'médio'; }
   function trilha(n, legendas) {
     return '<ol class="trilha' + (legendas ? '' : ' so') + '"' + (legendas ? '' : ' aria-hidden="true"') + '>' + M.map(function (m, i) {
@@ -31,7 +32,7 @@
 
   /* ---------- painel das fases ---------- */
   function resumo() {
-    var LEG = ['ouro, pelo nível do bicho', CURTO[1], CURTO[2]], t = W.ler('bestiario', {}), meus = D.bichos.filter(function (b) { return t[b.id] > 0; }), r = W.bonus().bestiario;
+    var LEG = ['ouro, um valor por bicho', CURTO[1], CURTO[2]], t = W.ler('bestiario', {}), meus = D.bichos.filter(function (b) { return t[b.id] > 0; }), r = W.bonus().bestiario;
     $('#so-meus').hidden = !meus.length; if (!meus.length && soMeus) { soMeus = false; $('#meus').checked = false; }
     var q = M.map(function (m) { return meus.filter(function (b) { return t[b.id] >= m; }).length; });
     $('#legenda').innerHTML = '<p>Matar muito o <b>mesmo bicho</b> dá prêmio em 3 fases. O bônus vale para sempre.</p>' + trilha(q[2] ? M[2] : q[1] ? M[1] : q[0] ? M[0] : 0, LEG.map(function (l, i) { return l + (q[i] ? '<br><span class="ouro">' + W.plural(q[i], 'bicho seu', 'bichos seus') + '</span>' : ''); }));
@@ -58,6 +59,7 @@
     return busca.split(/\s+/).every(function (p) { return b.k.indexOf(p) >= 0; });
   }
   function emOrdem() {
+    if (ordem === 'ouro') return D.bichos.slice().sort(function (a, b) { return ouroFase1(b) - ouroFase1(a) || a.nv - b.nv; });
     var s = ordem === 'fraco' ? 1 : ordem === 'perigo' ? -1 : 0;
     return s ? D.bichos.slice().sort(function (a, b) { return s * (a.golpe - b.golpe) || a.nv - b.nv; }) : D.bichos;
   }
@@ -65,19 +67,20 @@
     if (soPerto && !Object.keys(W.ler('bestiario', {})).length) return 'Você ainda não anotou nenhum abate. Abra um bicho e escreva quantos já matou.';
     return soPerto ? 'Nenhum bicho anotado passou de ' + W.n(PERTO * 100) + '% da próxima fase com esses filtros.' : 'Nenhum bicho com esses filtros. Tire um deles e tente de novo.';
   }
-  function conta(n) { $('#conta').textContent = W.plural(n, 'bicho', 'bichos') + (ordem === 'fraco' ? ', do golpe mais fraco para o mais forte' : ordem === 'perigo' ? ', do golpe mais forte para o mais fraco' : ''); }
+  function conta(n) { $('#conta').textContent = W.plural(n, 'bicho', 'bichos') + (ordem === 'fraco' ? ', do golpe mais fraco para o mais forte' : ordem === 'perigo' ? ', do golpe mais forte para o mais fraco' : ordem === 'ouro' ? ', do maior prêmio de ouro para o menor' : ''); }
   function divisa(nv, ant, desc) {
     var n = W.nivel(); if (!n) return '';
     return (desc ? nv <= n && (ant === null || ant > n) : nv > n && (ant === null || ant <= n)) ? 'Você está aqui, no nível ' + n : '';
   }
   var COLUNAS = [
-    { t: 'Bicho', o: function (b) { return b.n; }, f: function (b) { var n = abates(b.id); return W.liga.bicho(b.id) + '<span class="mini">' + W.n(b.hp) + ' de vida' + (W.resiste(b) ? ', ' + W.resTexto(W.resiste(b)) : '') + ', golpe de até ' + W.n(b.golpe) + (ritmo(b) ? ', ' + ritmo(b) : '') + (n ? '<br>' + W.plural(n, 'abate', 'abates') + ', ' + falta(n) : '') + '</span>'; } },
+    { t: 'Bicho', o: function (b) { return b.n; }, f: function (b) { var n = abates(b.id); return W.liga.bicho(b.id) + '<span class="mini">' + W.n(b.hp) + ' de vida' + (W.resiste(b) ? ', ' + W.resTexto(W.resiste(b)) : '') + ', golpe de até ' + W.n(b.golpe) + (ritmo(b) ? ', ' + ritmo(b) : '') + (b.f1 ? '<br>Fase 1: ' + premio1(b) : '') + (n ? '<br>' + W.plural(n, 'abate', 'abates') + ', ' + falta(n) : '') + '</span>'; } },
     { t: 'Nível', n: 1, o: function (b) { return b.nv; }, f: function (b) { return '<b class="ouro">' + b.nv + '</b>'; } },
     { t: 'Vida', n: 1, largo: 1, desc: 1, o: function (b) { return b.hp; }, f: function (b) { return W.n(b.hp) + (W.resiste(b) ? '<span class="sob">' + W.resTexto(W.resiste(b)) + '</span>' : ''); } },
     { t: 'XP', n: 1, largo: 1, desc: 1, o: function (b) { return b.xp; }, f: function (b) { return W.n(b.xp); } },
     { t: 'Soco', n: 1, largo: 1, desc: 1, o: function (b) { return b.soco || null; }, f: function (b) { return b.soco ? W.n(b.soco) : '–'; } },
     { t: 'Golpe especial', n: 1, largo: 1, desc: 1, dica: 'O mais forte dos ataques especiais', o: function (b) { return b.esp ? b.esp.max : null; }, f: function (b) { return b.esp ? W.n(b.esp.max) + '<span class="sob">' + esc(b.esp.n) + '</span>' : '–'; } },
     { t: 'Velocidade', n: 1, largo: 1, desc: 1, o: function (b) { return b.vel || null; }, f: function (b) { return b.vel ? W.n(b.vel) + '<span class="sob' + (b.vel >= RAPIDO ? ' rapido' : '') + '">' + ritmo(b) + '</span>' : '–'; } },
+    { t: 'Ouro da<br>fase 1', n: 1, largo: 1, desc: 1, dica: 'Pago uma vez só, com ' + W.n(M[0]) + ' abates do bicho', o: function (b) { return b.f1 || null; }, f: function (b) { return b.f1 ? W.curto(b.f1) : '–'; } },
     { t: 'Caçada', c: 'lugar', largo: 1, o: function (b) { return W.cacadas[b.cac].n; }, f: function (b) { var h = W.cacadas[b.cac]; return '<a href="cacadas.html#' + h.id + '">' + esc(h.n) + '</a><span class="sob">' + esc(h.reg) + '</span>'; } },
     { t: 'Meus abates', n: 1, largo: 1, desc: 1, o: function (b) { return abates(b.id) || null; }, f: function (b) { return campo(b) + '<span class="falta">' + falta(abates(b.id)) + '</span>'; } }
   ];
@@ -116,7 +119,7 @@
     var l = emOrdem().filter(passa), n = W.nivel(); conta(l.length);
     $('#tabela').innerHTML = !l.length ? '<div class="vazio">' + vazio() + '</div>' : '<ul class="cartas">' + l.slice(0, cabe).map(function (b) {
       var a = abates(b.id);
-      return '<li><a class="carta' + (n && b.nv > n + 60 ? ' longe' : '') + '" href="bestiario.html#' + b.id + '">' + W.bichoImg(b.id, 166) + '<b>' + esc(b.n) + '</b><span class="t"><span class="nv">Nível ' + b.nv + '</span><br>' + W.n(b.hp) + ' de vida' + (W.resiste(b) ? ', ' + W.resTexto(W.resiste(b)) : '') + '<br>Golpe de até ' + W.n(b.golpe) + '</span>' + (a ? '<span class="prog">' + trilha(a) + '<span class="falta">' + falta(a) + '</span></span>' : '') + '</a></li>';
+      return '<li><a class="carta' + (n && b.nv > n + 60 ? ' longe' : '') + '" href="bestiario.html#' + b.id + '">' + W.bichoImg(b.id, 166) + '<b>' + esc(b.n) + '</b><span class="t"><span class="nv">Nível ' + b.nv + '</span><br>' + W.n(b.hp) + ' de vida' + (W.resiste(b) ? ', ' + W.resTexto(W.resiste(b)) : '') + '<br>Golpe de até ' + W.n(b.golpe) + (ordem === 'ouro' && b.f1 ? '<br><span class="ouro">Fase 1: ' + premio1(b) + '</span>' : '') + '</span>' + (a ? '<span class="prog">' + trilha(a) + '<span class="falta">' + falta(a) + '</span></span>' : '') + '</a></li>';
     }).join('') + '</ul>' + (l.length > cabe ? '<div class="mais"><button type="button" class="btn" data-cabe>Mostrar mais ' + Math.min(POR, l.length - cabe) + ' de ' + W.n(l.length - cabe) + '</button></div>' : '');
   }
   function atualiza() { resumo(); if (ver === 'galeria') galeria(); else if (tab) tab.redesenha(); }
@@ -141,9 +144,14 @@
   var menor = D.bichos[0], maior = D.bichos[D.bichos.length - 1], link = function (b) { return '<a href="bestiario.html#' + b.id + '">' + esc(b.n) + '</a>'; };
   $('#dicas').innerHTML = '<ul>' +
     '<li>O +1% de XP e o +1% de poder são iguais em qualquer bicho. Um ' + link(menor) + ' vale tanto quanto um ' + link(maior) + '. Se o que você quer é bônus, escolha um bicho que cai com um golpe.</li>' +
-    '<li>O ouro da fase 1 é o nível do bicho vezes ' + W.n(OURO_POR_NIVEL) + '. Vai de ' + W.n(ouroFase1(menor)) + ' a ' + W.n(ouroFase1(maior)) + ', então nessa parte o bicho forte paga mais.</li>' +
+    (function () {
+      var l = D.bichos.filter(function (b) { return b.f1; }); if (!l.length) return '';
+      var v = l.map(ouroFase1), bom = l.filter(function (b) { return b.nv > 50; }).sort(function (a, b) { return b.f1 / b.nv - a.f1 / a.nv; })[0];      // o que mais paga para o nível dele
+      var perto = bom && l.filter(function (b) { return b !== bom && Math.abs(b.nv - bom.nv) <= 15; }).sort(function (a, b) { return a.f1 - b.f1; })[0];
+      return '<li>O ouro da fase 1 não segue o nível: cada bicho paga um valor, de ' + W.n(Math.min.apply(null, v)) + ' a ' + W.n(Math.max.apply(null, v)) + '.' + (perto ? ' O ' + link(bom) + ', de nível ' + bom.nv + ', paga ' + W.n(bom.f1) + '. O ' + link(perto) + ', de nível ' + perto.nv + ', paga ' + W.n(perto.f1) + '.' : '') + ' Para ver quem paga mais, use a ordem “Mais ouro na fase 1”.</li>';
+    })() +
     '<li>Para o máximo de XP você precisa de ' + TETO.xp + ' bichos na fase 2. Para o máximo de poder, de ' + TETO.poder + ' bichos na fase 3.</li>' +
-    '<li>Numa caçada com vários bichos os abates se dividem entre eles. Uma caçada de um bicho só fecha a fase mais rápido.</li></ul><div class="selos">' + W.selo('tela') + '</div>';
+    '<li>Numa caçada com vários bichos os abates se dividem entre eles. Uma caçada de um bicho só fecha a fase mais rápido.</li></ul><div class="selos">' + W.selo('jogo') + W.selo('tela') + '</div>';
   $('#selos-lista').innerHTML = W.selo('jogo') + W.selo('medido');
 
   /* ---------- ficha ---------- */
@@ -162,10 +170,10 @@
     return b.nv > n ? 'A caçada dele é para ' + W.plural(b.nv - n, 'nível', 'níveis') + ' acima do seu.' : b.nv === n ? 'A caçada dele é exatamente do seu nível.' : 'A caçada dele está ' + W.plural(n - b.nv, 'nível', 'níveis') + ' abaixo do seu.';
   }
   function textoFalta(b, n) {
-    var p = prox(n), pr = [W.n(ouroFase1(b)) + ' de ouro', CURTO[1] + ' para sempre', CURTO[2] + ' para sempre'];
+    var p = prox(n), pr = [premio1(b), CURTO[1] + ' para sempre', CURTO[2] + ' para sempre'];
     return p ? (p.falta === 1 ? 'Falta <b>' : 'Faltam <b>') + W.plural(p.falta, 'abate', 'abates') + '</b> para a fase ' + (p.i + 1) + ': ' + pr[p.i] + '.' : 'As 3 fases deste bicho estão prontas. Pode partir para outro.';
   }
-  function progresso(b) { var n = abates(b.id); return '<p class="falta-txt" role="status">' + textoFalta(b, n) + '</p>' + trilha(n, [W.n(ouroFase1(b)) + ' de ouro', CURTO[1], CURTO[2]]); }
+  function progresso(b) { var n = abates(b.id); return '<p class="falta-txt" role="status">' + textoFalta(b, n) + '</p>' + trilha(n, [premio1(b), CURTO[1], CURTO[2]]); }
   function ficha(id) {
     var b = W.bichos[id]; if (!b) return null;
     var h = W.cacadas[b.cac], i = D.bichos.indexOf(b), ant = D.bichos[i - 1], pro = D.bichos[i + 1], dr = listaDrops(b), outros = h.mon.filter(function (x) { return x !== id; });

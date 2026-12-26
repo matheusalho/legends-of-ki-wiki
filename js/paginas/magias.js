@@ -190,6 +190,23 @@
     $('#demora').innerHTML = 'Nem todo golpe cai na hora. O da <a href="#' + m.id + '">' + esc(m.n) + '</a> ' + (tardia(m) ? 'só ' : '') + 'cai <b>' + seg(atraso(m)) + ' depois</b>. ' + (tardia(m) ? 'Em caçada, quase sempre já não há bicho ali, então não gaste ki com ela.' : 'Ele acerta quem estiver no desenho nessa hora.');
   })();
   $('#selos-barra').innerHTML = W.selo('medido') + W.selo('tela');
+  /* bicho fraco pede uma barra, bicho forte pede outra: o teste está em barra_teste, no fixo.json */
+  (function () {
+    var T = D.barra_teste || {}, h = W.cacadas[T.cacada], por = function (n) { return (D.magias[T.guerreiro] || []).filter(function (m) { return m.n === n; })[0]; };
+    var a = por(T.area), u = por(T.um), g = por(T.grande), o = por(T.outra); if (!h || !a || !u || !g || !o) return;
+    var elo = function (m) { return '<a href="#' + m.id + '">' + esc(m.n) + '</a>'; }, vida = function (h) { return Math.max.apply(null, h.mon.map(function (b) { return W.bichos[b].hp; })); }, E = T.empate && W.cacadas[T.empate.cacada];
+    var minimo = Math.max(2, Math.floor(u.forca / a.forca) + 1);
+    $('#qual-barra').hidden = false;
+    $('#qual-l').innerHTML = '<table class="tabela simples"><thead><tr><th>Magia do ' + T.guerreiro + '</th><th>O bicho cai num golpe</th><th>O bicho aguenta vários</th></tr></thead><tbody>' + [
+      ['Área sem recarga', elo(a), 'Com 2 bichos ou mais, ou com o alvo abaixo de 80% da vida', 'Só com ' + minimo + ' ou mais'],
+      ['Mais forte em um alvo', elo(u), 'Só com o alvo acima de 80% da vida', '<b class="ouro">Sempre</b>, sem condição'],
+      ['Área com recarga', elo(g), 'Ainda não medimos', 'Com 2 bichos ou mais']
+    ].map(function (l) { return '<tr><td class="nome"><b>' + l[0] + '</b><br>' + l[1] + '</td><td>' + l[2] + '</td><td>' + l[3] + '</td></tr>'; }).join('') + '</tbody></table>';
+    $('#qual-t').innerHTML = '<p>As magias do quadro são as do ' + T.guerreiro + ' no nível do teste. Em outro nível, o número de bichos pode mudar: veja o seu na <a href="guia.html#barra">barra de exemplo do Guia</a>.</p><p>Num teste com um ' + T.guerreiro + ' no Reborn ' + T.reborn + ', do nível ' + T.de + ' ao ' + T.ate + ', a caçada foi a <a href="cacadas.html#' + h.id + '">' + esc(h.n) + '</a>, com bichos de até ' + W.n(vida(h)) + ' de vida. A barra de bicho fraco fez <b>' + W.dec(T.antes, 1) + ' abates por minuto</b>. A de bicho forte fez <b>' + W.dec(T.depois, 1) + '</b>, ' + W.dec((T.depois / T.antes - 1) * 100, 0) + '% a mais. Foram só ' + T.rodadas + ' rodadas curtas de cada, mas a diferença apareceu em todas.</p>' +
+      '<p>São dois motivos. A ' + elo(a) + ' pegava em média ' + W.dec(T.por_uso, 1) + ' bicho por uso, e num bicho só a ' + elo(u) + ' bate ' + W.dec(u.forca / a.forca, 1) + ' vezes mais. Além disso, a barra de bicho forte usa a ' + elo(g) + ', que estava desligada na outra. Numa medida curta, só ligar ela já deu boa parte do ganho.</p>' +
+      (E ? '<p>Na <a href="cacadas.html#' + E.id + '">' + esc(E.n) + '</a>, com ' + W.n(vida(E)) + ' de vida, ligar ou não a ' + elo(g) + ' e a ' + elo(o) + ' na barra de bicho fraco deu no mesmo: de ' + T.empate.de + ' a ' + T.empate.ate + ' por minuto. A barra de bicho forte ainda não foi testada ali.</p>' : '');
+    $('#qual-s').innerHTML = W.selo('medido');
+  })();
 
   /* ---------- todos os desenhos ---------- */
   var chave = function (a) { return a.alvo ? 'alvo' : quadros(a).length ? a.gira + JSON.stringify(quadros(a).slice().sort(function (p, q) { return p[0] - q[0] || p[1] - q[1]; })) : 'sem'; };
@@ -256,7 +273,7 @@
       if (m.dura) fatos.push(['Dura', seg(m.dura)]);
     }
     var texto = !m ? 'Ainda não sabemos de qual guerreiro ela é, nem o nível, o ki e a força.' : m.tipo === 'cura' ? (m.efeito || 'Magia de cura') + '.' : m.tipo === 'suporte' ? 'Não causa dano. O jogo diz que o apoio serve para se fortalecer, mudar de forma ou criar um efeito. ' + (m.medido || 'O efeito exato desta ainda não está na Wiki.') + (m.dura > m.rec ? ' Dá para soltar de novo em ' + seg(m.rec) + ', mas o efeito já está ligado. A barra espera ele acabar.' : '') : '';
-    if (a) texto = (texto ? esc(texto) + '</p><p>' : '') + descreve(a) + '. ' + (a.alvo ? 'Precisa de um bicho marcado.' : a.gira ? 'Sai para o lado que você olha, sem precisar marcar alvo.' : quadros(a).length ? 'Não precisa marcar alvo.' : '') + (!m && !a.alvo && a.atraso >= 1 ? quadros(a).length ? ' O golpe cai ' + seg(a.atraso) + ' depois do uso.' : ' É uma rajada: bate várias vezes, por cerca de ' + W.dec(a.atraso, 0) + ' s.' : '');
+    if (a) texto = (texto ? esc(texto) + '</p><p>' : '') + descreve(a) + '. ' + (a.alvo ? 'Precisa de um bicho marcado.' : a.gira ? 'Sai para o lado que você olha, sem precisar marcar alvo.' : quadros(a).length ? 'Não precisa marcar alvo.' : '') + (!m && !a.alvo && a.atraso >= 1 ? quadros(a).length ? ' O golpe cai ' + seg(a.atraso) + ' depois do uso.' : ' É uma rajada: bate várias vezes, por cerca de ' + W.dec(a.atraso, 0) + ' s.' : '') + (!m && a.nota ? ' ' + esc(a.nota) : '');
     else texto = esc(texto);
     h = W.volta('Todas as magias') + '<div class="ficha-m' + (desenhada(a) ? '' : ' so-texto') + '"><div class="fm-cab">' + figura(id, 72) + '<div><h1>' + esc(nome) + '</h1><p>' + (m ? '<b class="ouro">Nível ' + m.nv + '</b> · ' + tipoN + ' do ' + g : 'Magia do jogo') + '</p></div></div>' +
       (desenhada(a) ? '<div class="fm-fig">' + radar(a) + '</div>' : '') +
@@ -266,7 +283,7 @@
     if (m && m.forca) h += '<h2>' + (umAlvo(m) ? 'Quando ela vale a pena' : 'Quantos bichos ela precisa acertar') + '</h2><div class="texto">' + dicas(g, m) + '</div><h2>A força dela perto dos outros ataques do ' + g + '</h2>' + escada(g, m);
     else if (m) h += '<h2>' + (m.tipo === 'cura' ? 'Todas as curas' : 'Todos os apoios') + ' do ' + g + '</h2><table class="tabela simples"><thead><tr><th>Magia</th><th class="n">Nível</th><th class="n largo">Ki</th><th class="n largo">Recarga</th></tr></thead><tbody>' +
       D.magias[g].filter(function (o) { return o.tipo === m.tipo; }).map(function (o) { return '<tr' + (o === m ? ' class="esta"' : '') + '><td class="nome">' + liga(o.id, o.n, esc(resumo(o))) + '<span class="mini">' + W.n(o.ki) + ' de ki, recarga ' + seg(o.rec) + '</span></td><td class="n"><b class="ouro">' + o.nv + '</b></td><td class="n largo">' + W.n(o.ki) + '</td><td class="n largo">' + seg(o.rec) + '</td></tr>'; }).join('') + '</tbody></table>' +
-      (m.tipo === 'cura' ? '<p class="nota">Cura de magia gasta a vez do ataque na barra. Poção tem a própria recarga. <a href="#barra">Como a barra funciona</a></p>' : '');
+      (m.tipo === 'cura' ? '<p class="nota">Na barra, a cura não gasta a vez do ataque. Ela divide a vez com o apoio e gasta ki. Poção tem a própria recarga. <a href="#barra">Como a barra funciona</a></p>' : '');
     if (a && !a.alvo && quadros(a).length) {
       var iguais = grupos.filter(function (o) { return o.c === chave(a); })[0], outras = iguais ? iguais.ids.filter(function (k) { return k !== id; }) : [];
       if (outras.length) h += '<h2>Outras magias com este desenho</h2><ul class="elos">' + outras.map(function (k) { return '<li>' + liga(k, D.areas[k].n, esc(deQuem(k)), 32) + '</li>'; }).join('') + '</ul>';
@@ -300,7 +317,7 @@
     lista: $('#lista'), ficha: $('#ficha'), abre: ficha, nome: function (id) { var x = acha(id); return x ? x.m.n : D.areas[id].n; },
     depois: function (id) { var x = acha(id); if (x) status(x.m); },
     naLista: function (id) {
-      if (['comparar', 'barra', 'desenhos'].indexOf(id) < 0) return;
+      if (['comparar', 'barra', 'qual-barra', 'desenhos'].indexOf(id) < 0) return;
       var el = $('#' + id); if (el.closest('[hidden]')) return;
       el.scrollIntoView(); if (document.readyState !== 'complete') addEventListener('load', function () { setTimeout(function () { el.scrollIntoView(); }, 60); });
     }

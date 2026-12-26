@@ -176,7 +176,7 @@
   function textos() {
     var teto = Math.ceil(B.teto / (D.codex[0].itens.length * B.por_tarefa + B.por_pagina)), q = D.codex[0].itens[0][1];
     $('#como').innerHTML = '<ul><li>Abra a Central Z, aba Codex, e entregue ' + q + ' de cada item. <b>Os itens entregues são destruídos.</b></li>' +
-      '<li><b>Na janela da caçada, deixe o destino do item em Guardar.</b> O Codex conta a mochila e o que está em <b>Materiais</b>, no Depot. O item que a caçada manda para o Depot fica fora dos Materiais, junto com as peças, e ali não conta. Já foi para lá? Pare a caçada, abra o Depot, clique no item e use “Levar para a mochila”.</li>' +
+      '<li><b>Na janela da caçada, deixe o destino do item em Guardar ou em Depot.</b> O Codex conta a mochila e o que está em <b>Materiais</b>, no Depot. Desde a atualização de 25/12/2026, o material que a caçada manda para o Depot já cai em Materiais. Se o <a href="reborn.html">Reborn</a> também pede o item, prefira Guardar: lá só vale o que está na mochila. Para trazer de volta, pare a caçada, abra o Depot, clique no item e use “Levar para a mochila”.</li>' +
       '<li>A sua XP não mexeu depois de uma entrega? É normal. O jogo soma Codex, chefes, Bestiário e doações da guilda. Depois arredonda a soma para um número inteiro, antes de dar o <a href="bonus-xp.html">bônus de XP</a>. A diferença pode aparecer só no próximo item.</li>' +
       '<li>As páginas não têm tranca. Você pode começar por qualquer uma e ir pulando entre elas.</li>' +
       '<li>O bônus é para sempre: até ' + pct(B.xp_teto) + ' de XP e ' + pct(B.teto) + ' de poder. Cada item dá ' + pct(B.por_tarefa) + ' de poder, e a página inteira dá mais ' + W.dec(B.por_pagina, 1) + '%.</li>' +

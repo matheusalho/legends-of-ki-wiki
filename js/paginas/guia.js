@@ -60,9 +60,9 @@
     var ordem = function (x) { return x.cx ? 0 : x.c === 'Fragmentos' ? 1 : x.c === 'Materiais' ? 2 : 3; };
     l.guardar.sort(function (a, b) { return ordem(a) - ordem(b); });
     $('#destinos').innerHTML = [
-      ['Guardar', 'inventario', 'Fica com você. Use para o item do <a href="codex.html">Codex</a>, que assim já conta na entrega, e para fragmento, material, comida e peça da sua classe.', l.guardar],
+      ['Guardar', 'inventario', 'Fica com você. Use para o item do <a href="codex.html">Codex</a>, para o que o <a href="reborn.html">Reborn</a> pede e para fragmento, material, comida e peça da sua classe.', l.guardar],
       ['Vender', 'moeda', 'Vira ouro na hora. Peça de outra classe só serve para isso.', l.vender],
-      ['Depot', 'depot', 'O seu armazém. Ele abre pelo botão Depot, na cidade, com a caçada parada. Use para a peça que você quer guardar para depois. Não mande item do Codex para cá: ele só conta quando volta para a mochila.', l.depot]
+      ['Depot', 'depot', 'O seu armazém. Ele abre pelo botão Depot, na cidade, com a caçada parada. Use para a peça que você quer guardar para depois. Item do Codex que vai para cá fica em Materiais e também conta na entrega.', l.depot]
     ].map(function (c) {
       return '<div><h4>' + icone(c[1]) + c[0] + '</h4><p>' + c[2] + '</p>' + (c[3].length ? '<ul>' + c[3].map(function (x) { return '<li>' + W.liga.item(x.id, x.cx ? 'Item do Codex' : x.c === 'Fragmentos' ? 'E as outras raridades' : '', 26) + '</li>'; }).join('') + '</ul>' : '<p class="nota">Nada desta caçada.</p>') + '</div>';
     }).join('');
@@ -109,7 +109,7 @@
     if (pk) add(pk, 'itens.html#pocoes', W.img('itens/' + pk.cid + '.png', 46), 'Ki abaixo de 30%', 'Sem ki, nenhuma magia sai. Também tem recarga própria, então pode ficar aqui na frente.');
     addM(cura, 'Vida abaixo de 35%', 'É a reserva para o aperto. A magia gasta ki, que faz falta para atacar, por isso a condição é mais baixa que a da poção.');
     if (apoio) addM(apoio, 'Sem bicho por perto', 'Dura ' + apoio.dura + ' s e a recarga é de ' + apoio.rec + ' s. Com essa condição, sai entre um grupo e outro e deixa a vez da cura livre durante a luta.');
-    if (grande) addM(grande, '3 alvos ou mais', 'Acerta muitos bichos de uma vez, mas leva ' + W.dec(grande.rec) + ' s para voltar. Com a condição, ela não sai à toa num bicho só.');
+    if (grande) addM(grande, Math.max(2, um ? Math.floor(um.forca / grande.forca) + 1 : 2) + ' alvos ou mais', 'Acerta muitos bichos de uma vez, mas leva ' + W.dec(grande.rec) + ' s para voltar. Com a condição, ela não sai à toa num bicho só.');
     addM(area, alvos + ' alvos ou mais', 'Acerta vários bichos por perto. ' + (real < 2 ? 'Bate mais que o seu ataque de um alvo só até num bicho sozinho, mas gasta mais ki.' : 'A partir de ' + real + ', rende mais que o seu ataque de um alvo só.'));
     addM(um, 'Sempre', 'O seu ataque mais forte em um bicho só. Fica sem condição, para sair quando nada da frente servir.');
     addM(resto, 'Sempre', 'Gasta menos ki que o anterior. Entra quando falta ki ou quando o outro ainda está voltando.');
