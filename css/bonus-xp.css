@@ -1,6 +1,7 @@
 /* Bônus de XP: a conta escrita com os números do jogador */
-.sims { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.sims .chip { padding: 8px 6px; }
+#vip { width: 100%; }
+.sims { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.sims .chip { padding: 8px 4px; font-variant-numeric: tabular-nums; }
 .tres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .tres label { font: 600 13px/1.35 var(--corpo); color: var(--suave); }
 .tres .campo { margin-top: 5px; padding: 0 8px; gap: 4px; }
