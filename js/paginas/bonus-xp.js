@@ -121,6 +121,7 @@
     '<li><b>Duas da mesma força somam o tempo.</b></li>' +
     '<li><b>A mais forte entra na hora</b> no lugar da mais fraca, e o tempo que sobrava da fraca se perde. Se puder, espere a fraca acabar.</li>' +
     '<li>Com a forte ligada, a mais fraca fica guardada para depois.</li>' +
+    '<li>Para usar Dragon Coins, a conta precisa ter o <b>e-mail confirmado</b>.</li>' +
     '<li><b>Cuidado com os nomes.</b> A Suprema II é a de 3 horas, com +50%. A Suprema 2 é a de 1 hora, com +200%.</li>' +
     (iguais.length > 1 ? '<li>' + lista(iguais.map(function (p, i) { return (i ? 'a ' : 'A ') + curto(p); })) + ' dão <b>a mesma XP extra por Dragon Coin</b>. A mais forte junta tudo em menos tempo, então gasta menos stamina.' + (piores.length ? ' ' + piores.map(function (p) { return 'A ' + p.n + ' comum, de ' + p.h + ' h, sai ' + W.dec((custo(p) / menor - 1) * 100, 0) + '% mais cara.'; }).join(' ') : '') + '</li>' : '') +
     '<li>Não gaste poção em caçada fraca só para juntar item do Codex. O bônus é sobre a XP do bicho, e bicho fraco dá pouca.</li>' +
