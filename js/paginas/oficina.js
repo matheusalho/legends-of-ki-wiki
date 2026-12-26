@@ -139,7 +139,7 @@
 
   /* ---------- conjuntos ---------- */
   var somaComum = CONJUNTO.reduce(function (s, sl) { return s + frags(RAR[0], sl); }, 0);
-  $('#conj-texto').innerHTML = '<p>O conjunto são 5 peças da mesma equipe: capacete, armadura, pernas, botas e arma. O bônus de conjunto aparece com 2, 3 e 5 peças vestidas. Montar as 5 na Comum pede ' + somaComum + ' Fragmentos Comuns, em qualquer tier.</p>';
+  $('#conj-texto').innerHTML = '<p>O conjunto são 5 peças da mesma equipe: capacete, armadura, pernas, botas e arma. O bônus de conjunto aparece com 2, 3 e 5 peças vestidas.</p><p><b>Cada tier é uma equipe diferente.</b> Se você trocar só algumas peças, fica sem o bônus das 5 até completar o conjunto novo.</p><p>Montar as 5 na Comum pede ' + somaComum + ' Fragmentos Comuns, em qualquer tier.</p>';
   $('#conj-mult').textContent = 'A raridade multiplica: ' + lista(O.raridade.slice(1).map(function (r) { return r[0] + ' × ' + W.dec(r[1]); })) + '.';
   function conjuntos() {
     var n = W.nivel(), meu = n ? tierDoNivel(n) : 0;

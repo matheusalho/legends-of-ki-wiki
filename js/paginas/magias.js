@@ -192,6 +192,12 @@
     var t = l.map(function (m) { return '<a href="#' + m.id + '">' + esc(m.n) + '</a> (' + seg(trava(m)) + ')'; });
     $('#trava').innerHTML = '<b>Algumas magias travam o relógio do ataque por mais tempo:</b> ' + (t.length > 1 ? t.slice(0, -1).join(', ') + ' e ' : '') + t[t.length - 1] + '. Enquanto isso, nenhum outro ataque sai. Por isso a que bate mais por uso nem sempre é a que rende mais na barra.';
   })();
+  (function () {                                                   // o que sobe o Nível de Ki, com o que já foi medido
+    var t = (D.imbuements.testes || []).filter(function (x) { return x.efeito === 'Poder de ki'; })[0], s = D.reborn.subida || {}; if (!t) return;
+    $('#ler-ki').hidden = false;
+    $('#selos-tab').innerHTML += W.selo('medido');
+    $('#ler-ki').innerHTML = '<b>Dá para subir o Nível de Ki</b> com o <a href="imbuements.html">Imbuement</a> de Poder de ki, na arma, com o anel do seu tier e com o conjunto de peças da mesma <a href="oficina.html#conjuntos">equipe</a>. Num teste com um ' + t.guerreiro + ' no nível ' + t.nv + ', o Imbuement ' + D.imbuements.graus[t.grau][0] + ' aumentou em ' + W.dec(t.dano, 1) + '% o dano que a janela mostra, em todas as magias.' + (s.ki_do_conjunto ? ' Em outro, vestir o conjunto ' + esc(D.tiers[0].fam) + ' inteiro somou ' + s.ki_do_conjunto + ' no Nível de Ki.' : '');
+  })();
   $('#ler-res').hidden = !D.bichos.some(function (b) { return W.resiste(b) > 0; });
   (function () {                                                   // a magia de área que mais demora para cair
     var l = []; Object.keys(D.magias).forEach(function (g) { ataques(g).forEach(function (m) { if (atraso(m) >= AVISA) l.push(m); }); });

@@ -6,7 +6,7 @@
   var REG = D.regras.chefe, POR_PESSOA = REG.vida_por_pessoa, GRUPO_MAX = REG.pessoas, EFEITO = REG.efeito_raro;
   var FEM = { Raro: 'Rara', 'Muito raro': 'Muito rara', 'Lendário': 'Lendária' };
   var pessoas = 1, dps = 0, aberto = null;
-  var BONUS = { poder: ['+', '% de dano'], absorcao: ['', '% menos dano recebido'], ouro: ['+', '% de ouro'], velocidade: ['+', ' de velocidade'], xp: ['+', '% de XP'], vida: ['+', '% de vida'], ki: ['+', '% de ki'], critico: ['+', '% de chance de crítico'], roubo: ['+', '% de roubo de vida'] };
+  var BONUS = { poder: ['+', '% de poder'], absorcao: ['', '% menos dano recebido'], ouro: ['+', '% de ouro'], velocidade: ['+', ' de velocidade'], xp: ['+', '% de XP'], vida: ['+', '% de vida'], ki: ['+', '% de ki'], critico: ['+', '% de chance de crítico'], roubo: ['+', '% de roubo de vida'] };
   var tier = {}; D.tiers.forEach(function (t) { tier[t.T] = t; });
 
   /* ---------- contas ---------- */

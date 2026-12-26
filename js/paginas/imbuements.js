@@ -38,10 +38,12 @@
     if (c) { var sobra = Math.max(0, c - gasta); return '<small class="cx falta">' + p + ': você tem ' + c + '. ' + (c < gasta ? 'Não chega para o Imbuement' : 'Gastando ' + gasta + (sobra === 1 ? ', sobra ' : ', sobram ') + sobra + (q - sobra === 1 ? ' e falta ' : ' e faltam ') + (q - sobra) + ' para os ' + q) + '</small>'; }
     return '<small class="cx">' + p + ': pede ' + q + ' deste item</small>';
   }
+  function teste(efeito, grau) { return (I.testes || []).filter(function (t) { return t.efeito === efeito && t.grau === grau; })[0]; }
   function resultado() {
     var e = I.efeitos[S.e], g = I.graus[S.g], x = e.graus[S.g], t = I.tempo[S.h], n = W.nivel(), ouro = x.ouro * t[1], codex = x.mat.filter(function (m) { return W.itens[m[0]].cx; });
     var h = '<div class="alvo">' + icone(S.e, 48) + '<div><h2>' + esc(g[0]) + ' ' + esc(e.n) + '</h2><p>' + W.maiusc(ONDE[e.p]) + ': +' + x.pct + '% de ' + esc(e.o) + ', por ' + t[0] + ' h de caçada</p></div></div>';
     h += '<dl class="fatos"><div><dt>Ouro</dt><dd class="ouro">' + W.n(ouro) + '</dd></div><div><dt>Ouro por hora</dt><dd>' + W.n(ouro / t[0]) + '</dd></div><div><dt>Nível mínimo</dt><dd>' + g[1] + ' <small>' + (!n ? '' : n >= g[1] ? 'você já pode' : (g[1] - n === 1 ? 'falta ' : 'faltam ') + (g[1] - n)) + '</small></dd></div></dl>';
+    var prova = teste(e.n, S.g); if (prova) h += '<p class="dica"><b>Na prática:</b> num teste com um ' + prova.guerreiro + ' no nível ' + prova.nv + ', o Nível de Ki foi de ' + prova.de + ' para ' + prova.ate + '. O dano que a janela das magias mostra subiu <b>' + W.dec(prova.dano, 1) + '%</b>, igual em todas.</p>';
     h += '<table class="tabela"><thead><tr><th>Material</th><th class="n">Juntar</th><th class="largo onde">Onde cai</th><th class="n largo">Em média</th></tr></thead><tbody>' + x.mat.map(function (m) {
       var q = m[1] * t[1], cai = W.ondeCai(m[0]), o = cai[0], ab = o ? W.n(Math.ceil(q / o.media)) + ' abates' : '';
       return '<tr><td class="nome">' + W.liga.item(m[0]) + avisoCodex(m[0], q) + (m.length > 2 ? '<small class="outro">' + deBaixo(m) + '</small>' : '') + (o ? '<span class="mini">' + ab + ' em <a href="cacadas.html#' + o.h.id + '">' + esc(o.h.n) + '</a>, nível ' + o.h.nv + '</span>' : '') + '</td><td class="n"><span class="qtd">' + q + '</span></td><td class="largo onde">' +
@@ -51,7 +53,7 @@
     if (S.g > 0) h += '<p><b>O ' + esc(g[0]) + ' também gasta os materiais comuns ' + lista(I.graus.slice(0, S.g).map(function (k) { return 'do ' + k[0]; })) + '.</b> Eles já estão na lista. Os itens do Codex dos graus de baixo não entram.</p>';
     h += '<p><b>Quer as três peças?</b> Arma, armadura e capacete no ' + esc(g[0]) + ' por ' + t[0] + ' h custam <b class="ouro">' + W.n(PECA.reduce(function (s, p) { return s + I.efeitos.filter(function (o) { return o.p === p; })[0].graus[S.g].ouro * t[1]; }, 0)) + '</b> de ouro. Cada uma pede os materiais do efeito dela.</p>';
     if (n && n < g[1]) { var pode = I.graus.filter(function (k) { return n >= k[1]; }).map(function (k) { return k[0]; }); h += '<p>No nível ' + n + ' ' + (pode.length ? 'você faz só ' + lista(pode.map(function (k) { return 'o ' + k; })) + '.' : 'ainda não dá para fazer nenhum. O primeiro abre no nível ' + I.graus[0][1] + '.') + '</p>'; }
-    $('#resultado').innerHTML = h + '</div><div class="selos">' + W.selo('tela') + W.selo('jogo') + '</div>';
+    $('#resultado').innerHTML = h + '</div><div class="selos">' + W.selo('tela') + W.selo('jogo') + (prova ? W.selo('medido') : '') + '</div>';
   }
 
   /* ---------- caçadas que juntam mais de um ---------- */
@@ -76,7 +78,8 @@
     '<li>Se o seu nível ficar abaixo do que ele pede, como depois do <a href="reborn.html#fica">Reborn</a>, ele <b>pausa</b>: para de valer, e o tempo não corre.</li>' +
     '<li><b>Já tinha um antes da atualização de 25/12?</b> Ele mantém o bônus antigo até o tempo acabar: ' + lista(I.graus.map(function (g, i) { return '+' + I.antigos[i] + '% no ' + g[0]; })) + '. Se foi aplicado antes da regra de nível, que chegou em 24/12, também não pausa.</li>' +
     '<li>Contam os materiais que estão na mochila e na bolsa de materiais.</li>' +
-    '<li><b>Força</b> aumenta o ataque da arma na mão, de perto ou de longe. O jogo avisa que ela não vale para cajado, as armas com Staff no nome, que ' + deQuem(function (g) { return D.guerreiros[g].linha === 'Curandeiro'; }) + ' usam. <b>Poder de ki</b> aumenta o poder dos golpes de ki, as magias. Ainda não sabemos quanto isso muda o dano de cada uma.</li>' +
+    '<li><b>Força</b> aumenta o ataque da arma na mão, de perto ou de longe. O jogo avisa que ela não vale para cajado, as armas com Staff no nome, que ' + deQuem(function (g) { return D.guerreiros[g].linha === 'Curandeiro'; }) + ' usam. No Goku, ela vale só para o soco: as magias não usam o ataque da luva.</li>' +
+    '<li><b>Poder de ki</b> aumenta o Nível de Ki, uma das coisas que mudam o <a href="magias.html">dano das magias</a>.' + (I.testes || []).filter(function (t) { return t.efeito === 'Poder de ki'; }).map(function (t) { var e = I.efeitos.filter(function (e) { return e.n === t.efeito; })[0]; return ' O bônus do ' + I.graus[t.grau][0] + ' é de +' + e.graus[t.grau].pct + '%, mas num teste o dano das magias subiu ' + W.dec(t.dano, 1) + '%.'; }).join('') + '</li>' +
     '<li>' + deQuem(function (g) { return D.guerreiros[g].linha === 'Curandeiro'; }) + ' batem com magia, e a arma deles é fraca de propósito. Para eles, escolha Poder de ki, e não Força.</li>' +
     '<li><b>Vitalidade</b> e <b>Ki ampliado</b> aumentam a vida e o ki máximos. Eles não disputam lugar com o da arma. Comece pela Vitalidade se você morre na caçada, ou pelo Ki ampliado se fica sem ki.</li>' +
     '<li>A Oficina também usa estes materiais: fundir uma peça em Místico pede 3 iguais do Powerful. Veja na <a href="oficina.html">Oficina</a>.</li></ul>';
