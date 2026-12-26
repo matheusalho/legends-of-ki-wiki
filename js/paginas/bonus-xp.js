@@ -71,7 +71,7 @@
     if (!S.vip) poe('Conta VIP', VIP.coins + ' Dragon Coins por ' + VIP.dias + ' dias', { vip: true }, VIP.dias + ' dias');
     FORCAS.forEach(function (v) {                                       // uma linha por força; com uma poção ligada, só as mais fortes, no lugar dela
       var q = POCOES.filter(function (p) { return p.pct === v; });
-      poe('Poção de XP de +' + v + '%', q.map(function (p, i) { return (i ? '' : p.n.replace('Poção de XP ', '') + ': ') + p.coins + (i ? ' por ' : ' Dragon Coins por ') + p.h + ' h' + (i ? ' na ' + p.n.replace('Poção de XP ', '') : ''); }).join(', ou ').replace(/^Poção de XP: /, '') + (S.pocao ? '. Vale no lugar da de +' + S.pocao + '%' : ''), { pocao: v }, q.map(function (p) { return p.h + ' h'; }).join(' ou '));
+      poe('Poção de XP de +' + v + '%', q.map(function (p, i) { return (i ? '' : p.n.replace('Poção de XP ', '') + ': ') + p.coins + (i ? ' por ' : ' Dragon Coins por ') + p.h + ' h' + (i ? ' na ' + p.n.replace('Poção de XP ', '') : ''); }).join(', ou ').replace(/^Poção de XP: /, '') + (S.pocao ? '. Entra na hora no lugar da de +' + S.pocao + '%, e o tempo que sobrava dela se perde' : ''), { pocao: v }, q.map(function (p) { return p.h + ' h'; }).join(' ou '));
     });
     var pag = D.codex.map(function (p) {                                // página incompleta com mais XP por item que falta
       var i = p.T - 1, falta = p.itens.filter(function (t) { return !(c[t[0]] >= t[1]); }).length; return { p: p, falta: falta, xp: falta ? Math.round((falta * CB.xp_tarefa[i] + CB.xp_pagina[i]) * 10) / 10 : 0 };
@@ -117,7 +117,10 @@
   var custo = function (p) { return p.coins / (p.pct * p.h); }, menor = Math.min.apply(null, POCOES.map(custo)), curto = function (p) { return p.n.replace('Poção de XP ', '') + ' (+' + p.pct + '% por ' + p.h + ' h)'; };
   var iguais = POCOES.filter(function (p) { return custo(p) - menor < 1e-9; }), piores = POCOES.filter(function (p) { return custo(p) - menor >= 1e-9; }), lista = function (l) { return l.join(', ').replace(/, (?=[^,]*$)/, ' e '); };
   $('#dicas').innerHTML = '<ul><li>Use em <b>caçada longa</b>, no melhor mapa que você aguenta. O tempo começa a contar quando você usa.</li>' +
-    '<li><b>Só uma poção vale por vez.</b> Uma não soma com a outra. Ela soma com o VIP e fica no personagem que comprou.</li>' +
+    '<li><b>Só uma poção vale por vez.</b> O bônus de uma não soma com o da outra, só com o do VIP. A poção fica no personagem que comprou.</li>' +
+    '<li><b>Duas da mesma força somam o tempo.</b></li>' +
+    '<li><b>A mais forte entra na hora</b> no lugar da mais fraca, e o tempo que sobrava da fraca se perde. Se puder, espere a fraca acabar.</li>' +
+    '<li>Com a forte ligada, a mais fraca fica guardada para depois.</li>' +
     '<li><b>Cuidado com os nomes.</b> A Suprema II é a de 3 horas, com +50%. A Suprema 2 é a de 1 hora, com +200%.</li>' +
     (iguais.length > 1 ? '<li>' + lista(iguais.map(function (p, i) { return (i ? 'a ' : 'A ') + curto(p); })) + ' dão <b>a mesma XP extra por Dragon Coin</b>. A mais forte junta tudo em menos tempo, então gasta menos stamina.' + (piores.length ? ' ' + piores.map(function (p) { return 'A ' + p.n + ' comum, de ' + p.h + ' h, sai ' + W.dec((custo(p) / menor - 1) * 100, 0) + '% mais cara.'; }).join(' ') : '') + '</li>' : '') +
     '<li>Não gaste poção em caçada fraca só para juntar item do Codex. O bônus é sobre a XP do bicho, e bicho fraco dá pouca.</li>' +
