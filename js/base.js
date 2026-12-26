@@ -267,7 +267,8 @@
   /* a medida no ritmo Insano (fixo.json, medidas.insano). O XP dela e com os bonus da lista, por isso fica fora da tabela das outras */
   W.insano = function (aqui) {
     var m = D.medidas || {}, x = m.insano, h = x && W.cacadas[x.id]; if (!h) return '';
-    return 'Num teste ' + (aqui ? 'aqui' : 'em <a href="cacadas.html#' + h.id + '">' + esc(h.n) + '</a>') + ', um ' + m.guerreiro + ' no Reborn ' + x.reborn + ', do nível ' + x.de + ' ao ' + x.ate + ', fez <b>' + W.dec(x.xph / 1e6, 1) + ' milhões de XP por hora</b> no Insano, em ' + x.min + ' minutos. Ele estava com ' + x.com.join(', ').replace(/, ([^,]*)$/, ' e $1') + '. A vida nunca ficou abaixo de ' + x.vida + '%.';
+    return 'Num teste ' + (aqui ? 'aqui' : 'em <a href="cacadas.html#' + h.id + '">' + esc(h.n) + '</a>') + ', um ' + m.guerreiro + ' no Reborn ' + x.reborn + ', do nível ' + x.de + ' ao ' + x.ate + ', fez <b>' + W.dec(x.xph / 1e6, 1) + ' milhões de XP por hora</b> no Insano, em ' + x.min + ' minutos. Ele estava com ' + x.com.join(', ').replace(/, ([^,]*)$/, ' e $1') + '. A vida nunca ficou abaixo de ' + x.vida + '%.' +
+      (x.suprema ? ' Depois, nos níveis ' + x.suprema.de + ' e ' + x.suprema.ate + ', com a ' + x.suprema.n + ' (+' + x.suprema.pct + '%), foram <b>' + W.dec(x.suprema.xph / 1e6, 1) + ' milhões por hora</b>, numa medida de ' + W.dec(x.suprema.min, 1) + ' minutos.' : '');
   };
   W.volta = function (texto) { return '<a class="volta" href="#">' + esc(texto) + '</a>'; };
 
