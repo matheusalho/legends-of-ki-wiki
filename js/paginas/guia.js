@@ -100,18 +100,21 @@
     var pv = pocao('vida'), pk = pocao('ki');
     var cura = maior(function (m) { return m.tipo === 'cura' && m.rec <= 5 && /^Recupera \d+% da vida/.test(m.efeito || ''); }, 'nv') || maior(function (m) { return m.tipo === 'cura' && m.rec <= 5; }, 'nv');
     var apoio = maior(function (m) { return m.tipo === 'suporte' && m.dura && m.rec >= m.dura; }, 'nv');       // os Power Up
-    var um = maior(function (m) { return m.tipo === 'ataque' && m.alvo && m.rec <= 1; }, 'forca');
+    /* trava = segundos em que nenhum outro ataque sai depois da magia. O que conta na barra é a força por segundo de trava */
+    var trava = function (m) { return m.trava || 1; }, rende = function (m) { return m.forca / trava(m); };
+    var um = tem.filter(function (m) { return m.tipo === 'ataque' && m.alvo && m.rec <= trava(m); }).sort(function (a, b) { return rende(b) - rende(a); })[0];
     var resto = um && maior(function (m) { return m.tipo === 'ataque' && m.alvo && m.rec <= 1 && m.ki < um.ki; }, 'forca');
-    var area = maior(function (m) { return m.tipo === 'ataque' && !m.alvo && m.rec <= 1; }, 'forca');
-    var grande = maior(function (m) { return m.tipo === 'ataque' && !m.alvo && m.rec > 1 && !m.nota && !((D.areas[m.id] || {}).atraso > 3) && (!area || m.forca > area.forca); }, 'forca');
-    var real = um && area ? Math.floor(um.forca / area.forca) + 1 : 2, alvos = Math.max(2, real);
+    var cheia = function (m) { var a = D.areas[m.id]; return m.forca * Math.min(5, a && a.q[0] ? a.q[0].length : 1); };      // força somada em até 5 bichos, o que cabe no desenho
+    var area = tem.filter(function (m) { return m.tipo === 'ataque' && !m.alvo && m.rec <= 1; }).sort(function (a, b) { return cheia(b) - cheia(a); })[0];
+    var grande = maior(function (m) { return m.tipo === 'ataque' && !m.alvo && m.rec > 1 && !m.nota && !((D.areas[m.id] || {}).atraso > 3) && (!area || rende(m) > rende(area)); }, 'forca');
+    var real = um && area ? Math.floor(rende(um) / rende(area)) + 1 : 2, alvos = Math.max(2, real);
     if (pv) add(pv, 'itens.html#pocoes', W.img('itens/' + pv.cid + '.png', 46), 'Vida abaixo de 50%', 'Vem na frente de tudo, porque sem vida a caçada acaba. Ela tem recarga própria e não atrasa os ataques. Em mapa forte, suba a condição para 70%.');
     if (pk) add(pk, 'itens.html#pocoes', W.img('itens/' + pk.cid + '.png', 46), 'Ki abaixo de 30%', 'Sem ki, nenhuma magia sai. Também tem recarga própria, então pode ficar aqui na frente.');
     addM(cura, 'Vida abaixo de 35%', 'É a reserva para o aperto. A magia gasta ki, que faz falta para atacar, por isso a condição é mais baixa que a da poção.');
     if (apoio) addM(apoio, 'Sem bicho por perto', 'Dura ' + apoio.dura + ' s e a recarga é de ' + apoio.rec + ' s. Com essa condição, sai entre um grupo e outro e deixa a vez da cura livre durante a luta.');
-    if (grande) addM(grande, Math.max(2, um ? Math.floor(um.forca / grande.forca) + 1 : 2) + ' alvos ou mais', 'Acerta muitos bichos de uma vez, mas leva ' + W.dec(grande.rec) + ' s para voltar. Com a condição, ela não sai à toa num bicho só.');
+    if (grande) addM(grande, Math.max(2, um ? Math.floor(rende(um) / rende(grande)) + 1 : 2) + ' alvos ou mais', 'Acerta muitos bichos de uma vez, mas leva ' + W.dec(grande.rec) + ' s para voltar. Com a condição, ela não sai à toa num bicho só.');
     addM(area, alvos + ' alvos ou mais', 'Acerta vários bichos por perto. ' + (real < 2 ? 'Bate mais que o seu ataque de um alvo só até num bicho sozinho, mas gasta mais ki.' : 'A partir de ' + real + ', rende mais que o seu ataque de um alvo só.'));
-    addM(um, 'Sempre', 'O seu ataque mais forte em um bicho só. Fica sem condição, para sair quando nada da frente servir.');
+    addM(um, 'Sempre', 'O ataque que mais rende em um bicho só. Fica sem condição, para sair quando nada da frente servir.');
     addM(resto, 'Sempre', 'Gasta menos ki que o anterior. Entra quando falta ki ou quando o outro ainda está voltando.');
     return l;
   }

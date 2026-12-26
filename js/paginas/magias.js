@@ -43,6 +43,8 @@
 
   /* ---------- magias ---------- */
   var porKi = function (m) { return m.forca && m.ki ? m.forca / m.ki * 1000 : null; };
+  /* trava = segundos em que nenhum outro ataque sai depois dela (quase todas: 1 s). rende = força por segundo de trava, que é o que conta na barra */
+  var trava = function (m) { return m.trava || 1; }, rende = function (m) { return m.forca / trava(m); };
   var porSeg = function (m) { return m.forca && m.rec ? m.forca / m.rec : null; };
   var seg = function (s) { return W.dec(s, 1) + ' s'; };
   var ataques = function (g) { return (D.magias[g] || []).filter(function (m) { return m.tipo === 'ataque' && m.forca; }); };
@@ -85,14 +87,14 @@
       $('#nv-m').oninput = function () { W.setNivel(this.value); };
     }
     if (document.activeElement !== $('#nv-m')) $('#nv-m').value = n || '';
-    if (!n) { $('#melhores-n').innerHTML = ''; $('#melhores-l').innerHTML = '<li class="pede">Diga o seu nível para ver aqui os ataques mais fortes que você já tem e o próximo que abre.</li>'; return; }
-    var meus = ataques(quem).filter(function (m) { return m.nv <= n; }), um = maior(meus.filter(umAlvo), forca), areas = meus.filter(function (m) { return !umAlvo(m) && !tardia(m); });
-    var area = maior(areas, forca), rapida = maior(areas, function (m) { return m.forca * Math.min(5, cabem(m)) / m.rec; }), prox = D.magias[quem].filter(function (m) { return m.nv > n; }).sort(function (a, b) { return a.nv - b.nv; });
+    if (!n) { $('#melhores-n').innerHTML = ''; $('#melhores-l').innerHTML = '<li class="pede">Diga o seu nível para ver aqui os ataques que mais rendem e o próximo que abre.</li>'; return; }
+    var meus = ataques(quem).filter(function (m) { return m.nv <= n; }), um = maior(meus.filter(umAlvo), rende), areas = meus.filter(function (m) { return !umAlvo(m) && !tardia(m); });
+    var livres = areas.filter(function (m) { return !m.nota; }), area = maior(livres.length ? livres : areas, function (m) { return rende(m) * Math.min(5, cabem(m)); }), rapida = maior(areas, function (m) { return m.forca * Math.min(5, cabem(m)) / m.rec; }), prox = D.magias[quem].filter(function (m) { return m.nv > n; }).sort(function (a, b) { return a.nv - b.nv; });
     var carta = function (t, m, sub) { return m ? '<li><a href="#' + m.id + '">' + figura(m.id, 48) + '<span><small>' + t + '</small><b>' + esc(m.n) + '</b><small>' + sub + '</small></span></a></li>' : ''; };
-    var dados = function (m) { return 'Força ' + W.dec(m.forca, 1) + (umAlvo(m) ? '' : ' em ' + cabem(m) + ' quadrados') + (m.rec > 1 ? ', recarga ' + seg(m.rec) : '') + (atraso(m) >= AVISA ? ', cai ' + seg(atraso(m)) + ' depois' : ''); };
+    var dados = function (m) { return 'Força ' + W.dec(m.forca, 1) + (umAlvo(m) ? '' : ' em ' + cabem(m) + ' quadrados') + (m.rec > 1 ? ', recarga ' + seg(m.rec) : '') + (trava(m) > 1 ? ', trava os ataques por ' + seg(trava(m)) : '') + (atraso(m) >= AVISA ? ', cai ' + seg(atraso(m)) + ' depois' : ''); };
     var sobra = meus.filter(tardia);
-    $('#melhores-n').innerHTML = sobra.length ? sobra.map(function (m) { return 'A <a href="#' + m.id + '">' + esc(m.n) + '</a>'; }).join(' e ') + (sobra.length > 1 ? ' ficam' : ' fica') + ' fora desta escolha: o golpe só cai ' + seg(atraso(sobra[0])) + ' depois do uso, e em caçada quase sempre já não há bicho ali.' : area && area.nota ? '<b>' + esc(area.n) + ':</b> ' + esc((area.medido ? area.medido + ' ' : '') + area.nota) : '';
-    $('#melhores-l').innerHTML = carta('Mais forte em um alvo', um, um && dados(um)) + carta('Mais forte em área', area, area && dados(area)) + (rapida && rapida !== area ? carta('Melhor área para repetir', rapida, dados(rapida)) : '') +
+    $('#melhores-n').innerHTML = sobra.length ? sobra.map(function (m) { return 'A <a href="#' + m.id + '">' + esc(m.n) + '</a>'; }).join(' e ') + (sobra.length > 1 ? ' ficam' : ' fica') + ' fora desta escolha: o golpe só cai ' + seg(atraso(sobra[0])) + ' depois do uso, e em caçada quase sempre já não há bicho ali.' : areas.filter(function (m) { return m.nota && m !== area && rende(m) > rende(area); }).map(function (m) { return 'A <a href="#' + m.id + '">' + esc(m.n) + '</a> fica fora desta escolha. ' + esc((m.medido ? m.medido + ' ' : '') + m.nota); }).join(' ');
+    $('#melhores-l').innerHTML = carta('Rende mais em um alvo', um, um && dados(um)) + carta('Rende mais em área', area, area && dados(area)) + (rapida && rapida !== area ? carta('Melhor área para repetir', rapida, dados(rapida)) : '') +
       (prox[0] ? carta('Próxima que abre', prox[0], 'Nível ' + prox[0].nv + (prox[0].forca ? ', força ' + W.dec(prox[0].forca, 1) : ', ' + TIPOS[prox[0].tipo][0].toLowerCase()) + (prox[1] && prox[1].nv === prox[0].nv ? ', junto com ' + prox.filter(function (m) { return m !== prox[0] && m.nv === prox[0].nv; }).map(function (m) { return esc(m.n); }).join(' e ') : '')) : '');
   }
 
@@ -145,7 +147,7 @@
   function iniciaComparador(escolhidas) {
     var l = ataques(quem), n = W.nivel() || D.reborn.passos[0].nv, meus = l.filter(function (m) { return m.nv <= n; });      // sem nível, começa pelo nível em que dá para renascer
     var areas = meus.filter(function (m) { return !umAlvo(m) && !tardia(m); }).sort(function (a, b) { return b.nv - a.nv; });
-    comp = (escolhidas || [maior(meus.filter(umAlvo), forca)].concat(areas.slice(0, 2)).concat(meus.slice().sort(function (a, b) { return b.forca - a.forca; }).concat(l)).filter(Boolean).map(function (m) { return m.id; })).filter(function (x, i, t) { return x && t.indexOf(x) === i; }).slice(0, 3);
+    comp = (escolhidas || [maior(meus.filter(umAlvo), rende)].concat(areas.slice(0, 2)).concat(meus.slice().sort(function (a, b) { return b.forca - a.forca; }).concat(l)).filter(Boolean).map(function (m) { return m.id; })).filter(function (x, i, t) { return x && t.indexOf(x) === i; }).slice(0, 3);
     var op = function (sel, vazia) {
       var g = function (nome, f) { return '<optgroup label="' + nome + '">' + l.filter(f).map(function (m) { return '<option value="' + m.id + '"' + (m.id === sel ? ' selected' : '') + '>' + esc(m.n) + ' (nível ' + m.nv + ')</option>'; }).join('') + '</optgroup>'; };
       return (vazia ? '<option value="">Nenhuma</option>' : '') + g('Um alvo', umAlvo) + g('Área', function (m) { return !umAlvo(m); });
@@ -155,25 +157,25 @@
     compara();
   }
   function frase(a, s) {                                          // área a contra alvo único s
-    var teto = cabem(a), nf = Math.floor(s.forca / a.forca + 1e-9) + 1, nk = a.ki && s.ki ? Math.max(1, Math.ceil(porKi(s) / porKi(a) - 1e-9)) : 0, A = 'A <b>' + esc(a.n) + '</b>', S = 'a <b>' + esc(s.n) + '</b>';
-    var t = a.forca > s.forca ? A + ' já bate mais que ' + S + ' com um bicho só.' : nf > teto ? A + ' não alcança ' + S + ' em força, nem com o desenho cheio.' : A + ' passa d' + S + ' a partir de <b>' + W.n(nf) + ' bichos</b>.';
+    var teto = cabem(a), nf = Math.floor(rende(s) / rende(a) + 1e-9) + 1, nk = a.ki && s.ki ? Math.max(1, Math.ceil(porKi(s) / porKi(a) - 1e-9)) : 0, A = 'A <b>' + esc(a.n) + '</b>', S = 'a <b>' + esc(s.n) + '</b>';
+    var t = (rende(a) > rende(s) ? A + ' já rende mais que ' + S + ' com um bicho só' : nf > teto ? A + ' não rende mais que ' + S + ' nem com o desenho cheio' : A + ' passa d' + S + ' a partir de <b>' + W.n(nf) + ' bichos</b>') + (trava(a) > 1 || trava(s) > 1 ? ', descontado o tempo em que cada uma trava os ataques.' : '.');
     if (nk) t += nk === 1 ? ' Por ki gasto, ' + (porKi(a) > porKi(s) + 1e-9 ? 'também rende mais.' : 'as duas rendem igual com um bicho e a área rende mais daí em diante.') : nk > teto ? ' Por ki gasto, ela nunca rende igual.' : ' Para render o mesmo por ki gasto, precisa de <b>' + W.n(nk) + '</b>.';
     return t;
   }
   function compara() {
     var l = comp.map(function (id) { return id && acha(id); }).filter(Boolean).map(function (x) { return x.m; });
     l = l.filter(function (m, i) { return l.indexOf(m) === i; });
-    var total = function (m, n) { return m.forca * Math.min(n, cabem(m)); }, teto = Math.max.apply(null, l.map(function (m) { return total(m, 12); })), melhor = Math.max.apply(null, l.map(function (m) { return total(m, bichos); }));
+    var total = function (m, n) { return rende(m) * Math.min(n, cabem(m)); }, teto = Math.max.apply(null, l.map(function (m) { return total(m, 12); })), melhor = Math.max.apply(null, l.map(function (m) { return total(m, bichos); }));
     $('#qb-n').textContent = bichos;
     $('#comp-l').innerHTML = l.map(function (m) {
       var t = total(m, bichos);
       return '<div class="comp-r' + (t === melhor ? ' melhor' : '') + '">' + mini(areaDe(m), 64) + '<div class="cr-n">' + liga(m.id, m.n, 'Força ' + W.dec(m.forca, 1) + ', ' + W.n(m.ki) + ' de ki, recarga ' + seg(m.rec) + (atraso(m) >= 1 ? ', cai ' + seg(atraso(m)) + ' depois' : ''), 34) + '</div>' +
-        '<div class="cr-b"><div class="barra"><i style="width:' + (t / teto * 100).toFixed(1) + '%"></i></div><span>Força somada <b>' + W.dec(t, 1) + '</b></span><span>Por mil de ki <b>' + (m.ki ? W.dec(t / m.ki * 1000, 0) : '–') + '</b></span></div></div>';
+        '<div class="cr-b"><div class="barra"><i style="width:' + (t / teto * 100).toFixed(1) + '%"></i></div><span>Força somada <b>' + W.dec(t * trava(m), 1) + '</b></span>' + (trava(m) > 1 ? '<span>Trava os ataques por ' + seg(trava(m)) + ': rende <b>' + W.dec(t, 1) + '</b> por segundo</span>' : '') + '<span>Por mil de ki <b>' + (m.ki ? W.dec(t * trava(m) / m.ki * 1000, 0) : '–') + '</b></span></div></div>';
     }).join('');
     var areas = l.filter(function (m) { return !umAlvo(m); }), uns = l.filter(umAlvo), fr = [];
     areas.forEach(function (a) { uns.forEach(function (s) { fr.push(frase(a, s)); }); });
-    if (!fr.length && l.length > 1) { var o = l.slice().sort(function (a, b) { return b.forca - a.forca; }); fr.push('A <b>' + esc(o[0].n) + '</b> bate ' + (o[0].forca === o[1].forca ? 'igual à ' : W.dec((o[0].forca / o[1].forca - 1) * 100, 0) + '% mais que a ') + '<b>' + esc(o[1].n) + '</b> em cada bicho.'); }
-    $('#comp-t').innerHTML = '<ul>' + fr.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul><p class="nota">O ritmo da caçada diz quantos bichos vêm por canto: 5 no Cauteloso, 8 no Ousado e 12 no Agressivo. Conte só os que cabem no desenho da área. A conta é por uso: enquanto uma área demora na recarga, as outras magias continuam saindo.</p>';
+    if (!fr.length && l.length > 1) { var o = l.slice().sort(function (a, b) { return rende(b) - rende(a); }), tr = trava(o[0]) > 1 || trava(o[1]) > 1; fr.push('A <b>' + esc(o[0].n) + '</b> ' + (tr ? 'rende ' : 'bate ') + (rende(o[0]) === rende(o[1]) ? 'igual à ' : W.dec((rende(o[0]) / rende(o[1]) - 1) * 100, 0) + '% mais que a ') + '<b>' + esc(o[1].n) + '</b> em cada bicho' + (tr ? ', já descontando o tempo em que cada uma trava os ataques' : '') + '.'); }
+    $('#comp-t').innerHTML = '<ul>' + fr.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul><p class="nota">O ritmo da caçada diz quantos bichos vêm por canto: 5 no Cauteloso, 8 no Ousado e 12 no Agressivo. Conte só os que cabem no desenho da área. A conta divide a força pelo tempo em que a magia trava os outros ataques, e não pela recarga. Por isso o valor pode ser diferente da “Força por segundo” da tabela. Passada a trava, as outras magias saem enquanto ela recarrega.</p>';
   }
   $('#comparador').addEventListener('input', function (e) {
     if (e.target.id === 'qb') { bichos = +e.target.value; compara(); }
@@ -183,6 +185,13 @@
   /* ---------- a barra ---------- */
   var recs = D.pocoes.map(function (p) { return p.rec; }), r0 = Math.min.apply(null, recs), r1 = Math.max.apply(null, recs);
   $('#pocoes').innerHTML = 'As poções não usam esses relógios. Cada uma tem a própria recarga, de ' + (r0 === r1 ? seg(r0) : W.dec(r0, 1) + ' a ' + seg(r1)) + '. Curar com <a href="itens.html#pocoes">poção</a> não gasta ki, e ele sobra para os ataques.';
+  (function () {                                                   // as que travam os outros ataques por mais de 1 s
+    var l = []; Object.keys(D.magias).forEach(function (g) { ataques(g).forEach(function (m) { if (trava(m) > 1) l.push(m); }); });
+    if (!l.length) { $('#trava').hidden = true; return; }
+    l.sort(function (a, b) { return trava(b) - trava(a) || a.nv - b.nv; });
+    var t = l.map(function (m) { return '<a href="#' + m.id + '">' + esc(m.n) + '</a> (' + seg(trava(m)) + ')'; });
+    $('#trava').innerHTML = '<b>Algumas magias travam o relógio do ataque por mais tempo:</b> ' + (t.length > 1 ? t.slice(0, -1).join(', ') + ' e ' : '') + t[t.length - 1] + '. Enquanto isso, nenhum outro ataque sai. Por isso a que bate mais por uso nem sempre é a que rende mais na barra.';
+  })();
   $('#ler-res').hidden = !D.bichos.some(function (b) { return W.resiste(b) > 0; });
   (function () {                                                   // a magia de área que mais demora para cair
     var l = []; Object.keys(D.magias).forEach(function (g) { ataques(g).forEach(function (m) { if (atraso(m) >= AVISA) l.push(m); }); });
@@ -202,7 +211,7 @@
       ['Mais forte em um alvo', elo(u), 'Só com o alvo acima de 80% da vida', '<b class="ouro">Sempre</b>, sem condição'],
       ['Área com recarga', elo(g), 'Ainda não medimos', 'Com 2 bichos ou mais']
     ].map(function (l) { return '<tr><td class="nome"><b>' + l[0] + '</b><br>' + l[1] + '</td><td>' + l[2] + '</td><td>' + l[3] + '</td></tr>'; }).join('') + '</tbody></table>';
-    $('#qual-t').innerHTML = '<p>As magias do quadro são as do ' + T.guerreiro + ' no nível do teste. Em outro nível, o número de bichos pode mudar: veja o seu na <a href="guia.html#barra">barra de exemplo do Guia</a>.</p><p>Num teste com um ' + T.guerreiro + ' no Reborn ' + T.reborn + ', do nível ' + T.de + ' ao ' + T.ate + ', a caçada foi a <a href="cacadas.html#' + h.id + '">' + esc(h.n) + '</a>, com bichos de até ' + W.n(vida(h)) + ' de vida. A barra de bicho fraco fez <b>' + W.dec(T.antes, 1) + ' abates por minuto</b>. A de bicho forte fez <b>' + W.dec(T.depois, 1) + '</b>, ' + W.dec((T.depois / T.antes - 1) * 100, 0) + '% a mais. Foram só ' + T.rodadas + ' rodadas curtas de cada, mas a diferença apareceu em todas.</p>' +
+    $('#qual-t').innerHTML = '<p>As magias do quadro são as do ' + T.guerreiro + ' no nível do teste. Em outro nível, o número de bichos pode mudar: veja o seu na <a href="guia.html#barra">barra de exemplo do Guia</a>.</p><p>Num teste com um ' + T.guerreiro + ' no Reborn ' + T.reborn + ', do nível ' + T.de + ' ao ' + T.ate + ', a caçada foi a <a href="cacadas.html#' + h.id + '">' + esc(h.n) + '</a>, com bichos de até ' + W.n(vida(h)) + ' de vida. A barra de bicho fraco fez <b>' + W.dec(T.antes, 1) + ' abates por minuto</b>. A de bicho forte fez <b>' + W.dec(T.depois, 1) + '</b>, ' + W.dec((T.depois / T.antes - 1) * 100, 0) + '% a mais. Foram só ' + T.rodadas + ' rodadas curtas de cada, mas a diferença apareceu em todas.' + (T.longo ? ' Depois, em ' + T.longo.minutos + ' minutos seguidos, a barra de bicho forte fez ' + W.dec(T.longo.por_minuto, 1) + ' por minuto.' : '') + '</p>' +
       '<p>São dois motivos. A ' + elo(a) + ' pegava em média ' + W.dec(T.por_uso, 1) + ' bicho por uso, e num bicho só a ' + elo(u) + ' bate ' + W.dec(u.forca / a.forca, 1) + ' vezes mais. Além disso, a barra de bicho forte usa a ' + elo(g) + ', que estava desligada na outra. Numa medida curta, só ligar ela já deu boa parte do ganho.</p>' +
       (E ? '<p>Na <a href="cacadas.html#' + E.id + '">' + esc(E.n) + '</a>, com ' + W.n(vida(E)) + ' de vida, ligar ou não a ' + elo(g) + ' e a ' + elo(o) + ' na barra de bicho fraco deu no mesmo: de ' + T.empate.de + ' a ' + T.empate.ate + ' por minuto. A barra de bicho forte ainda não foi testada ali.</p>' : '');
     $('#qual-s').innerHTML = W.selo('medido');
@@ -246,19 +255,22 @@
   function dicas(g, m) {                                          // o que a magia faz perto das outras: quando compensa e quando trocar
     var l = ataques(g).slice().sort(function (a, b) { return a.nv - b.nv; }), h = [], n = Math.max(m.nv, W.nivel() || 0), nome = function (x) { return '<a href="#' + x.id + '">' + esc(x.n) + '</a>'; };
     if (umAlvo(m)) {
-      var antes = maior(l.filter(function (x) { return umAlvo(x) && x !== m && x.nv <= m.nv; }), forca), depois = l.filter(function (x) { return umAlvo(x) && x !== m && x.nv >= m.nv && x.forca > m.forca; })[0];
-      if (antes) h.push(antes.forca < m.forca ? 'Bate ' + W.dec((m.forca / antes.forca - 1) * 100, 0) + '% mais que a ' + nome(antes) + ', a mais forte de um alvo até ali.' : antes.forca === m.forca ? 'Bate igual à ' + nome(antes) + (antes.rec !== m.rec ? ', que tem recarga de ' + seg(antes.rec) : '') + '.' : 'Bate menos que a ' + nome(antes) + ', do nível ' + antes.nv + '.');
-      h.push(depois ? 'A próxima de um alvo que bate mais é a ' + nome(depois) + ', no nível ' + depois.nv + ': ' + W.dec((depois.forca / m.forca - 1) * 100, 0) + '% a mais.' : 'Nenhuma outra magia de um alvo do ' + g + ' bate mais que ela.');
+      var antes = maior(l.filter(function (x) { return umAlvo(x) && x !== m && x.nv <= m.nv; }), rende), base = antes && rende(antes) > rende(m) ? antes : m, depois = l.filter(function (x) { return umAlvo(x) && x !== m && x.nv >= m.nv && rende(x) > rende(base); })[0], pc = function (a, b) { return W.dec((a / b - 1) * 100, 0) + '%'; };
+      if (antes) h.push(antes.forca < m.forca ? 'Por uso, bate ' + pc(m.forca, antes.forca) + ' mais que a ' + nome(antes) + ', a que mais rende em um alvo até ali.' : antes.forca === m.forca ? 'Bate igual à ' + nome(antes) + (antes.rec !== m.rec ? ', que tem recarga de ' + seg(antes.rec) : '') + '.' : 'Bate menos que a ' + nome(antes) + ', do nível ' + antes.nv + '.');
+      if (antes && trava(antes) > trava(m) && rende(m) > rende(antes)) h.push('Ela trava os ataques por ' + seg(trava(m)) + ', e a ' + nome(antes) + ', por ' + seg(trava(antes)) + '. Por segundo, ela rende ' + (rende(m) >= rende(antes) * 2 ? W.dec(rende(m) / rende(antes), 1) + ' vezes mais' : pc(rende(m), rende(antes)) + ' mais') + '.');
+      else if (antes && trava(m) > 1) h.push('<b>Mas ela trava os ataques por ' + seg(trava(m)) + '</b>, e a ' + nome(antes) + ', por ' + seg(trava(antes)) + '. ' + (rende(antes) > rende(m) ? 'Nesse tempo, a ' + nome(antes) + ' rende ' + (rende(antes) >= rende(m) * 2 ? W.dec(rende(antes) / rende(m), 1) + ' vezes mais' : pc(rende(antes), rende(m)) + ' mais') + '. Pela conta, não vale pôr a ' + esc(m.n) + ' na frente dela.' : 'Mesmo assim, por segundo ela rende ' + pc(rende(m), rende(antes)) + ' mais.'));
+      h.push(depois ? 'A próxima de um alvo que rende mais que ' + (base === m ? 'ela' : 'a ' + nome(base)) + ' é a ' + nome(depois) + ', no nível ' + depois.nv + ': ' + pc(rende(depois), rende(base)) + ' a mais' + (trava(depois) > 1 ? ', já descontando os ' + seg(trava(depois)) + ' em que ela trava os ataques' : '') + '.' : 'Nenhuma outra magia de um alvo do ' + g + ' rende mais que ' + (base === m ? 'ela' : 'a ' + nome(base)) + '.');
     } else {
-      var s = maior(l.filter(function (x) { return umAlvo(x) && x.nv <= n; }), forca), depoisA = l.filter(function (x) { return !umAlvo(x) && x !== m && x.nv >= m.nv && x.forca > m.forca; })[0];
+      var s = maior(l.filter(function (x) { return umAlvo(x) && x.nv <= n; }), rende), depoisA = l.filter(function (x) { return !umAlvo(x) && x !== m && x.nv >= m.nv && rende(x) > rende(m); })[0];
       if (tardia(m)) h.push('<b>O golpe só cai ' + seg(atraso(m)) + ' depois do uso.</b> Ele acerta quem estiver nos quadrados nessa hora. Em caçada, quase sempre já não há ninguém ali.');
       else if (atraso(m) >= 1) h.push('O golpe cai ' + seg(atraso(m)) + ' depois do uso' + (atraso(m) >= AVISA ? ', em quem estiver nos quadrados nessa hora.' : '.'));
       if (m.medido || m.nota) h.push(esc([m.medido, m.nota].filter(Boolean).join(' ')));
-      if (s) h.push((tardia(m) ? 'Se todos ficarem parados: no nível ' : 'No nível ') + n + ', a mais forte de um alvo é a ' + nome(s) + '. ' + frase(m, s));
-      if (depoisA) h.push('A próxima de área que bate mais é a ' + nome(depoisA) + ', no nível ' + depoisA.nv + '.');
+      if (s) h.push((tardia(m) ? 'Se todos ficarem parados: no nível ' : 'No nível ') + n + ', a que mais rende em um alvo é a ' + nome(s) + '. ' + frase(m, s));
+      if (trava(m) > 1) h.push('Ela trava os ataques por ' + seg(trava(m)) + ': nesse tempo, nenhum outro sai.');
+      if (depoisA) h.push('A próxima de área que rende mais por bicho é a ' + nome(depoisA) + ', no nível ' + depoisA.nv + '.');
     }
     if (m.acertos > 1) h.push('São ' + m.acertos + ' acertos. A força ' + W.dec(m.forca, 1) + ' já soma todos.');
-    if (m.rec > 1) h.push('Depois de usar, ela demora ' + seg(m.rec) + ' para sair de novo.');
+    if (m.rec > 1 && m.rec > trava(m)) h.push('Depois de usar, ela demora ' + seg(m.rec) + ' para sair de novo.');
     return '<ul>' + h.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>';
   }
   function ficha(id) {
@@ -269,6 +281,7 @@
     if (m) {
       fatos.push(['Nível', m.nv], ['Ki', W.n(m.ki)], ['Recarga', seg(m.rec)]);
       if (m.forca) fatos.push(['Força', W.dec(m.forca, 1) + (umAlvo(m) ? '' : ' <small>por bicho</small>')], ['Força por mil de ki', porKi(m) ? W.dec(porKi(m), 0) : '–'], ['Força por segundo', W.dec(porSeg(m), 1)]);
+      if (m.tipo === 'ataque' && trava(m) > 1) fatos.push(['Trava os ataques', seg(trava(m))]);
       if (atraso(m) >= 1) fatos.push(['O golpe cai', seg(atraso(m)) + ' <small>depois do uso</small>']);
       if (m.dura) fatos.push(['Dura', seg(m.dura)]);
     }
@@ -301,7 +314,7 @@
     if (b) { olha = +b.dataset.lado; $('.fm-fig').innerHTML = radar(naFicha); $('[data-lado="' + olha + '"]').focus(); }
     if (c) {
       var x = acha(c.dataset.comparar); if (x.g !== quem) troca(x.g);
-      var l = ataques(quem), n = Math.max(x.m.nv, W.nivel() || 0), outro = function (f) { var o = maior(l.filter(function (y) { return y !== x.m && y.nv <= n && f(y); }), forca); return o && o.id; };
+      var l = ataques(quem), n = Math.max(x.m.nv, W.nivel() || 0), outro = function (f) { var o = maior(l.filter(function (y) { return y !== x.m && y.nv <= n && f(y); }), rende); return o && o.id; };
       iniciaComparador([x.m.id, outro(umAlvo), outro(function (y) { return !umAlvo(y); })].filter(Boolean));
     }
   });
