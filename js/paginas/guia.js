@@ -9,7 +9,7 @@
   var icone = function (n) { return '<span class="fig"><img class="pix" src="' + W.icone(n) + '" alt=""></span>'; };
   var elo = function (url, fig, nome, sub) { return '<a class="elo" href="' + url + '">' + fig + '<span>' + esc(nome) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></a>'; };
   var missao = function (id) { return D.missoes.filter(function (m) { return m.id === id; })[0]; };
-  var primeira = D.cacadas.slice().sort(function (a, b) { return a.nv - b.nv || a.id - b.id; })[0], REBORN = D.reborn.passos[0], bless = D.loja_chefe.filter(function (x) { return x.id === 'bless'; })[0];
+  var primeira = D.cacadas.slice().sort(function (a, b) { return a.nv - b.nv || a.id - b.id; })[0], REBORN = D.reborn.passos[0];
 
   /* ---------- números e ligações dentro do texto ---------- */
   poe('[data-primeira]', '<a href="cacadas.html#' + primeira.id + '">' + esc(primeira.n) + '</a>');
@@ -19,7 +19,6 @@
   v('guerreiros', TODOS.length); v('primeira-nv', primeira.nv);
   v('pocoes-livres', junta(D.pocoes.filter(function (p) { return p.nv === 1; }).map(function (p) { return '<a href="itens.html#pocoes">' + esc(p.n) + '</a>'; })));
   (function (p) { if (p) v('livre-ate', p.livre - 1); })(D.pocoes.filter(function (p) { return p.livre; })[0]);
-  if (bless) v('bless-pts', W.plural(bless.pts, 'ponto', 'pontos')); else W.$$('[data-se="bless"]').forEach(function (e) { e.remove(); });
   var mg = missao('e05'); if (mg) v('missao-grupo', ' A missão <a href="missoes.html#' + mg.id + '">' + esc(mg.n) + '</a> ainda paga ' + W.n(mg.rec.ouro) + ' de ouro na primeira vez.');
   (function () {
     var forte = D.cacadas.filter(function (h) { return h.mon.length === 1 && h.nv >= 30; })[0], a = W.bichos[primeira.mon[0]]; if (!forte) return;

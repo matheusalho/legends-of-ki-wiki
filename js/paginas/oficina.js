@@ -106,7 +106,7 @@
     var T = S.T, fs = RAR.map(function (r) { return FRAG[T + '|' + r]; }).filter(Boolean), melhor = {}, hs = cacadasDoTier(T);
     fs.forEach(function (f) { var o = W.ondeCai(f.id)[0]; melhor[f.id] = o ? o.media : 0; });
     var menos = hs.some(function (x) { return x.raro < .97; }), corte = verTodas ? hs.length : 9;
-    var mis = [], loja = D.loja_chefe.filter(function (l) { return /^frag/.test(l.id); }), poc = D.guilda.pocoes.filter(function (p) { return p.id === 'frag'; })[0];
+    var mis = [], poc = D.guilda.pocoes.filter(function (p) { return p.id === 'frag'; })[0];
     D.missoes.forEach(function (m) { (m.rec.frag || []).forEach(function (f) { if (f[0] === T) mis.push('<a href="missoes.html#' + m.id + '">' + esc(m.n) + '</a> (' + f[2] + ' ' + esc(f[1] === 'Comum' ? 'Comuns' : f[1] === 'Incomum' ? 'Incomuns' : f[1] === 'Raro' ? 'Raros' : f[1]) + ')'); }); });
     var h = '<div class="texto"><p>Fragmento do tier ' + T + ' cai nas caçadas do tier ' + T + ' e só serve para peça do tier ' + T + '. ' +
       (menos ? 'As primeiras da lista são as que mais soltam. Entre elas a chance é igual, então vá na que você derruba mais rápido.' : 'A chance é igual em todas. Vá na que você derruba mais rápido.') + '</p></div>' +
@@ -117,7 +117,6 @@
     h += '<h3>A chance de cada fragmento por abate</h3><ul class="elos">' + fs.map(function (f) { return '<li>' + W.liga.item(f.id, melhor[f.id] ? W.pct(melhor[f.id] * 100) + ', ' + W.umEm(melhor[f.id] * 100) : 'Não cai de bicho') + '</li>'; }).join('') + '</ul>';
     h += '<h3>Outros jeitos de conseguir fragmento</h3><div class="texto"><ul>' +
       (mis.length ? '<li>Missões que dão fragmento do tier ' + T + ': ' + lista(mis) + '.</li>' : '') +
-      '<li>Loja dos chefes: ' + lista(loja.map(function (l) { return esc(l.nome) + ' por ' + l.pts + ' pontos'; })) + '.</li>' +
       '<li>Codex: com a página ' + T + ' completa, dá para trocar itens que sobraram e ouro por Fragmento Raro ou Muito raro do tier ' + T + '. Tem limite por semana.</li>' +
       (poc ? '<li>Guilda: ' + esc(poc.nome) + ', por ' + poc.pts + ' pontos.</li>' : '') + '<li>Desmontar uma peça Comum devolve metade dos fragmentos, sem risco.</li></ul></div><div class="selos">' + W.selo('jogo') + W.selo('tela') + '</div>';
     $('#cacar').innerHTML = h;

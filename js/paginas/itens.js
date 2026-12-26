@@ -70,8 +70,6 @@
     if (x.c === 'Fragmentos') {
       var ms = D.missoes.filter(function (m) { return (m.rec.frag || []).some(function (f) { return f[0] === x.t && f[1] === x.r; }); });
       if (ms.length) r.push('Prêmio de missão: ' + lista(ms.map(function (m) { var q = m.rec.frag.filter(function (f) { return f[0] === x.t && f[1] === x.r; })[0][2]; return '<a href="missoes.html#' + m.id + '">' + esc(m.n) + '</a> (' + q + ')'; })));
-      var lj = D.loja_chefe.filter(function (l) { return l.nome.indexOf((x.r === 'Incomum' ? 'Incomuns' : x.r + 's') + ' do seu tier') >= 0 && l.nome.indexOf('Muito') < 0; })[0];
-      if (lj) r.push('Loja dos <a href="chefes.html">chefes</a>: ' + esc(lj.nome) + ' por ' + W.plural(lj.pts, 'ponto', 'pontos'));
       if (x.r === 'Raro' || x.r === 'Muito raro') r.push('Troca do que sobrar do Codex, com a <a href="codex.html#p' + x.t + '">página ' + x.t + '</a> completa');
     }
     if (x.n === 'HP Potion' || x.n === 'Ki Potion') r.push('De graça: o Yajirobe, na horta da <a href="cidade.html">cidade</a>, dá 20 por dia');
