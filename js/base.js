@@ -270,6 +270,12 @@
     return 'Num teste ' + (aqui ? 'aqui' : 'em <a href="cacadas.html#' + h.id + '">' + esc(h.n) + '</a>') + ', um ' + m.guerreiro + ' no Reborn ' + x.reborn + ', do nível ' + x.de + ' ao ' + x.ate + ', fez <b>' + W.dec(x.xph / 1e6, 1) + ' milhões de XP por hora</b> no Insano, em ' + x.min + ' minutos. Ele estava com ' + x.com.join(', ').replace(/, ([^,]*)$/, ' e $1') + '. A vida nunca ficou abaixo de ' + x.vida + '%.' +
       (x.suprema ? ' Depois, nos níveis ' + x.suprema.de + ' e ' + x.suprema.ate + ', com a ' + x.suprema.n + ' (+' + x.suprema.pct + '%), foram <b>' + W.dec(x.suprema.xph / 1e6, 1) + ' milhões por hora</b>, numa medida de ' + W.dec(x.suprema.min, 1) + ' minutos.' : '');
   };
+  /* as medidas depois do nivel 400, com a magia forte (fixo.json, medidas.forte), da que rende mais XP para a que rende menos. base = a mesma conta sem nenhum bônus */
+  W.forte = function () {
+    var f = (D.medidas || {}).forte; if (!f) return null;
+    var l = f.cacadas.filter(function (x) { return W.cacadas[x.id]; }).map(function (x) { var h = W.cacadas[x.id]; return { h: h, pm: x.por_minuto, xph: x.xph, ouro: x.ouro, vida: x.vida, min: x.min, base: h.xp * x.por_minuto * 60 }; }).sort(function (p, q) { return q.xph - p.xph; });
+    return l.length ? { f: f, l: l, com: f.com.join(', ').replace(/, ([^,]*)$/, ' e $1') } : null;
+  };
   W.volta = function (texto) { return '<a class="volta" href="#">' + esc(texto) + '</a>'; };
 
   W.aviso = function (t) {
@@ -349,6 +355,7 @@
     [['Bênçãos e morte', 'guia.html#morte', 'bless', 'morrer blessing kibito perda xp'], ['Stamina', 'guia.html#stamina', 'cacadas', 'energia 24 horas recuperar'], ['Barra de ações', 'guia.html#barra', 'personagem', 'condição cura'],
       ['Caçar em grupo', 'guia.html#grupo', 'party', 'time profissão'], ['Poções da barra', 'itens.html#pocoes', '*itens/' + D.pocoes[0].cid, 'poção vida ki senzu'], ['O que vender', 'itens.html#vender', 'moeda', 'ouro npc loot leilão depot'],
       ['Qual caçada rende mais XP', 'cacadas.html#ritmo', 'cacadas', 'melhor mapa por hora abates por minuto upar subir nível'],
+      ['Onde caçar depois do nível 400', 'cacadas.html#ritmo-400', 'cacadas', 'explosion insano xp por hora melhor caçada turles'], ['Barra do nível 400', 'magias.html#barra-400', 'personagem', 'explosion ki surge poção condição insano'],
       ['Qual barra de magias usar', 'magias.html#qual-barra', 'personagem', 'conjunto bicho forte muita vida abates por minuto condição'],
       ['Conta VIP e poção de XP', 'bonus-xp.html', 'vip', 'poção dragon coins'], ['Conquistas', 'missoes.html#conquistas', 'diaria', 'título pontos missão'], ['Quem é quem na cidade', 'cidade.html#moradores', 'guilda', 'npc mapa'],
       ['Torneios', 'cidade.html#torneio', 'ranking', 'locutor arena'], ['Treino', 'cidade.html#treino', 'personagem', 'popo habilidade'], ['Casas', 'cidade.html#casas', 'centralz', 'aluguel leilão'], ['Guilda', 'cidade.html#guilda', 'guilda', 'yamcha pontos'],

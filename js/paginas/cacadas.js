@@ -61,9 +61,31 @@
     if (M.insano) $('#ritmo-n').innerHTML += '<p><b>E no Insano?</b> ' + W.insano() + ' Não compare com a tabela: nela, a XP está sem nenhum bônus.</p>';
     $('#ritmo-s').innerHTML = W.selo('medido') + W.selo('jogo');
   })();
+  /* ---------- a mesma comparação, com a magia forte do nível 400 ---------- */
+  var FORTE = W.forte(), mi = function (v) { return W.dec(v / 1e6, 1) + ' milhões'; };
+  (function () {
+    if (!FORTE || FORTE.l.length < 2 || MED.length < 2) return;
+    var f = FORTE.f, l = FORTE.l, a = l[0], elo = function (h) { return '<a href="#' + h.id + '">' + W.esc(h.n) + '</a>'; }, mg = (D.magias[f.guerreiro] || []).filter(function (m) { return m.n === f.magia; })[0];
+    var antiga = l.filter(function (x) { return x.h.id === MED[0].h.id; })[0], alta = l.slice().sort(function (p, q) { return q.h.nv - p.h.nv; })[0], rica = l.slice().sort(function (p, q) { return q.ouro - p.ouro; })[0], mins = l.map(function (x) { return x.min; });
+    $('#ritmo-400').hidden = false;
+    $('#forte-h').textContent = 'Do nível ' + f.nv + ' em diante, no Insano';
+    $('#forte-t').innerHTML = '<p>No nível ' + f.nv + ' o ' + f.guerreiro + ' aprende a ' + (mg ? '<a href="magias.html#' + mg.id + '">' + W.esc(mg.n) + '</a>' : W.esc(f.magia)) + ', e a ordem muda. Este é o resultado de um ' + f.guerreiro + ' no Reborn ' + f.reborn + ', do nível ' + f.de + ' ao ' + f.ate + '. Ele estava com ' + FORTE.com + '.</p><p>Aqui a XP <b>já vem com os bônus dele</b>: o painel Bônus mostrava +' + f.painel + '%. O ouro já desconta as poções.</p>';
+    $('#forte-l').innerHTML = '<table class="tabela simples"><thead><tr><th>Caçada</th><th class="n largo">Vida dos bichos</th><th class="n largo">Abates por minuto</th><th class="n">XP por hora</th><th class="n largo">Ouro por hora</th><th class="n largo">Menor vida no teste</th></tr></thead><tbody>' + l.map(function (x) {
+      return '<tr><td class="nome">' + W.liga.cacada(x.h.id, 'Nível ' + x.h.nv) + '<span class="mini">' + x.pm + ' por minuto, ' + W.curto(x.ouro) + ' de ouro por hora</span></td><td class="n largo">' + W.n(x.h.hp) + '</td><td class="n largo">' + x.pm + '</td><td class="n"><b class="ouro">' + W.curto(x.xph) + '</b></td><td class="n largo">' + W.curto(x.ouro) + '</td><td class="n largo">' + x.vida + '%</td></tr>';
+    }).join('') + '</tbody></table>';
+    $('#forte-n').innerHTML = (antiga && antiga !== a ? '<p><b>' + elo(a.h) + ' rendeu mais</b>: ' + Math.round((a.xph / antiga.xph - 1) * 100) + '% de XP acima de ' + elo(antiga.h) + ', que ganhava antes. Os bichos têm ' + W.dec(a.h.hp / antiga.h.hp, 0) + ' vezes a vida, e cada um dá mais XP. Com a ' + W.esc(f.magia) + ', caíram ' + a.pm + ' por minuto, contra ' + antiga.pm + '.' + (alta !== a && alta.pm < a.pm ? ' Subir ainda mais não ajudou: em ' + elo(alta.h) + ', de nível ' + alta.h.nv + ', caíram só ' + alta.pm + ' por minuto.' : '') + '</p>' : '') +
+      (rica !== a ? '<p><b>Para ouro</b>, ' + elo(rica.h) + ' pagou um pouco mais: ' + mi(rica.ouro) + ' por hora, contra ' + mi(a.ouro) + '.</p>' : '') +
+      '<p>Para comparar com a tabela de cima: sem nenhum bônus, ' + W.esc(a.h.n) + ' daria perto de ' + W.dec(a.base / 1e6, 0) + ' milhões de XP por hora. Cada medida durou de ' + W.dec(Math.min.apply(null, mins), 0) + ' a ' + W.dec(Math.max.apply(null, mins), 0) + ' minutos, uma por caçada. Uma diferença pequena entre duas delas pode ser só sorte.</p>' +
+      (f.barra ? '<p><a href="magias.html#barra-400">Ver a barra de magias que ele usou</a></p>' : '');
+    $('#forte-s').innerHTML = W.selo('medido');
+  })();
+  function medidaForte(id) {
+    var x = FORTE && FORTE.l.filter(function (m) { return m.h.id === +id; })[0], f = FORTE && FORTE.f; if (!x) return '';
+    return '<p class="nota">Com a ' + W.esc(f.magia) + ', do nível ' + f.de + ' ao ' + f.ate + ', no Insano, foram <b>' + x.pm + ' abates por minuto</b>, ' + mi(x.xph) + ' de XP e ' + mi(x.ouro) + ' de ouro por hora. Ele estava com ' + FORTE.com + '. A vida nunca ficou abaixo de ' + x.vida + '%. <a href="#ritmo-400">Comparar com as outras do nível ' + f.nv + '</a></p>';
+  }
   function medida(id) {
     var x = MED.filter(function (m) { return m.h.id === +id; })[0];
-    return x ? '<p class="nota">Num teste, um ' + M.guerreiro + ' no Reborn ' + x.reborn + ' derrubou ' + x.ritmo + ' por minuto aqui, no ' + M.modo + '.' + (x.curta ? ' A medida foi curta, então vale só como indício.' : '') + (D.barra_teste && D.barra_teste.cacada === x.h.id ? ' Foi com a barra para bicho de muita vida. Com a de bicho fraco, foram só ' + W.dec(D.barra_teste.antes, 1) + '. <a href="magias.html#qual-barra">Ver as duas barras</a>.' : '') + ' <a href="#ritmo">Comparar com outras caçadas</a></p>' + (M.insano && M.insano.id === x.h.id ? '<p class="nota">' + W.insano(true) + '</p>' : '') : '';
+    return x ? '<p class="nota">Num teste, um ' + M.guerreiro + ' no Reborn ' + x.reborn + ' derrubou ' + x.ritmo + ' por minuto aqui, no ' + M.modo + '.' + (x.curta ? ' A medida foi curta, então vale só como indício.' : '') + (D.barra_teste && D.barra_teste.cacada === x.h.id ? ' Foi com a barra para bicho de muita vida. Com a de bicho fraco, foram só ' + W.dec(D.barra_teste.antes, 1) + '. <a href="magias.html#qual-barra">Ver as duas barras</a>.' : '') + ' <a href="#ritmo">Comparar com outras caçadas</a></p>' + (M.insano && M.insano.id === x.h.id ? '<p class="nota">' + W.insano(true) + '</p>' : '') + medidaForte(id) : medidaForte(id);
   }
 
   /* ---------- ficha ---------- */
@@ -93,12 +115,12 @@
       '<div class="vizinhos"><span>' + (ant ? W.liga.cacada(ant.id) : '') + '</span><span>' + (prox ? W.liga.cacada(prox.id) : '') + '</span></div>';
   }
   W.rota({ lista: $('#lista'), ficha: $('#ficha'), abre: ficha, nome: function (id) { return W.cacadas[id].n; }, naLista: function (id) {
-    var rit = id === 'ritmo' && !$('#ritmo').hidden; if (!rit && (id !== 'meu-nivel' || !W.nivel())) return;
-    var rola = function () { if (rit) return $('#ritmo').scrollIntoView(); var a = $('#tabela tr.aqui') || $('#tabela tbody tr:last-child'); if (a) scrollTo(0, a.getBoundingClientRect().top + scrollY - innerHeight * .45); };
+    var rit = (id === 'ritmo' && !$('#ritmo').hidden || id === 'ritmo-400' && !$('#ritmo-400').hidden) && $('#' + id); if (!rit && (id !== 'meu-nivel' || !W.nivel())) return;
+    var rola = function () { if (rit) return rit.scrollIntoView(); var a = $('#tabela tr.aqui') || $('#tabela tbody tr:last-child'); if (a) scrollTo(0, a.getBoundingClientRect().top + scrollY - innerHeight * .45); };
     rola(); if (document.readyState !== 'complete') addEventListener('load', function () { setTimeout(rola, 60); });
   } });
   /* o link da ficha sempre vai para a comparação, mesmo quando a lista já estava em #ritmo */
   var pedeRitmo = false;
-  $('#ficha').addEventListener('click', function (e) { pedeRitmo = !!e.target.closest('a[href="#ritmo"]'); });
-  addEventListener('hashchange', function () { if (pedeRitmo && W.hash() === 'ritmo') $('#ritmo').scrollIntoView(); pedeRitmo = false; });
+  $('#ficha').addEventListener('click', function (e) { pedeRitmo = !!e.target.closest('a[href^="#ritmo"]'); });
+  addEventListener('hashchange', function () { if (pedeRitmo && /^ritmo(-400)?$/.test(W.hash())) $('#' + W.hash()).scrollIntoView(); pedeRitmo = false; });
 })();

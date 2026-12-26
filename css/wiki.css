@@ -301,7 +301,7 @@ h1.duas span { display: block; width: fit-content; padding-right: .1em; backgrou
   .tabela .mini { display: block; font-size: 12.5px; color: var(--suave); font-weight: 400; line-height: 1.4; margin-top: 2px; }
   .tabela td.nome { min-width: 0; }
   .tabela td, .tabela th { padding-left: 6px; padding-right: 6px; }
-  .palco { padding: 18px; min-height: 0; } .palco .bonecos { margin: 0 auto; } .palco .bonecos img { height: 118px; max-width: 31vw; }
+  .palco { padding: 18px; min-height: 0; } .palco .bonecos { margin: 0 auto; flex-wrap: wrap; justify-content: center; } .palco .bonecos img { height: 118px; max-width: 31vw; } .palco .bonecos a:first-child:nth-last-child(n+4) img, .palco .bonecos a:first-child:nth-last-child(n+4) ~ a img { height: 84px; max-width: 17vw; }
   .palco { background-image: linear-gradient(180deg, rgba(6,9,18,.82) 0%, rgba(6,9,18,.5) 55%, rgba(6,9,18,.12)), url(../img/arte/cenario_goku.webp); }
   .palco.noite { background-image: linear-gradient(180deg, rgba(6,9,18,.82) 0%, rgba(6,9,18,.5) 55%, rgba(6,9,18,.12)), url(../img/arte/cenario_gm.webp); }
   .campo.busca { max-width: none; flex-basis: 100%; }

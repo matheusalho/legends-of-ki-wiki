@@ -26,7 +26,7 @@
     v('xp-exemplo', 'Um <a href="bestiario.html#' + a.id + '">' + esc(a.n) + '</a> dá ' + W.n(a.xp) + ' de XP. Um <a href="bestiario.html#' + b.id + '">' + esc(b.n) + '</a>, da caçada de nível ' + forte.nv + ', dá ' + W.n(b.xp) + '.');
   })();
 
-  v('insano', W.insano());
+  v('insano', W.insano() + (function (x) { return x ? ' Do nível ' + x.f.nv + ' em diante, com a ' + esc(x.f.magia) + ', quem rendeu mais foi <a href="cacadas.html#' + x.l[0].h.id + '">' + esc(x.l[0].h.n) + '</a>: <b>' + W.dec(x.l[0].xph / 1e6, 0) + ' milhões por hora</b>, com os mesmos bônus. <a href="cacadas.html#ritmo-400">Ver as ' + x.l.length + ' caçadas medidas</a>' : ''; })(W.forte()));
   (function (l) {                                                       // num teste, a mais forte não foi a que mais rendeu
     var a = l[0], z = l.filter(function (x) { return a && x.reborn === a.reborn && x.h.nv > a.h.nv; }).sort(function (p, q) { return q.h.nv - p.h.nv; })[0]; if (!z) return;
     v('ritmo-exemplo', 'O mais forte nem sempre ganha: num teste, um ' + D.medidas.guerreiro + ' acima do nível 200 ganhou mais XP por hora em <a href="cacadas.html#' + a.h.id + '">' + esc(a.h.n) + '</a>, de nível ' + a.h.nv + ', que em <a href="cacadas.html#' + z.h.id + '">' + esc(z.h.n) + '</a>, de nível ' + z.h.nv + '. <a href="cacadas.html#ritmo">Ver a comparação</a>');
@@ -91,7 +91,7 @@
 
   /* ---------- exemplo de barra: escolhe sozinho as melhores ações do nível ---------- */
   var quadro = 0, acoes = [];
-  function exemplo(n, magias) {
+  function exemplo(n, magias, dono) {
     var tem = magias.filter(function (m) { return m.nv <= n; }), l = [];
     var pocao = function (o) { return D.pocoes.filter(function (p) { return p.o === o && p.nv <= n; }).sort(function (a, b) { return b.nv - a.nv; })[0]; };
     var maior = function (f, campo) { return tem.filter(f).sort(function (a, b) { return b[campo] - a[campo]; })[0]; };
@@ -107,13 +107,19 @@
     var cheia = function (m) { var a = D.areas[m.id]; return m.forca * Math.min(5, a && a.q[0] ? a.q[0].length : 1); };      // força somada em até 5 bichos, o que cabe no desenho
     var area = tem.filter(function (m) { return m.tipo === 'ataque' && !m.alvo && m.rec <= 1; }).sort(function (a, b) { return cheia(b) - cheia(a); })[0];
     var grande = maior(function (m) { return m.tipo === 'ataque' && !m.alvo && m.rec > 1 && !m.nota && !((D.areas[m.id] || {}).atraso > 3) && (!area || rende(m) > rende(area)); }, 'forca');
+    /* do nível 400 em diante, a barra que foi medida (medidas.forte.barra, no fixo.json) */
+    var X = W.forte(), B = X && X.f.barra, medida = B && X.f.guerreiro === dono && area && area.n === B.area && pk, acha = function (nome) { return tem.filter(function (m) { return m.n === nome; })[0]; };
     var real = um && area ? Math.floor(rende(um) / rende(area)) + 1 : 2, alvos = Math.max(2, real);
     if (pv) add(pv, 'itens.html#pocoes', W.img('itens/' + pv.cid + '.png', 46), 'Vida abaixo de 50%', 'Vem na frente de tudo, porque sem vida a caçada acaba. Ela tem recarga própria e não atrasa os ataques. Em mapa forte, suba a condição para 70%.');
-    if (pk) add(pk, 'itens.html#pocoes', W.img('itens/' + pk.cid + '.png', 46), 'Ki abaixo de 30%', 'Sem ki, nenhuma magia sai. Também tem recarga própria, então pode ficar aqui na frente.');
+    if (pk) add(pk, 'itens.html#pocoes', W.img('itens/' + pk.cid + '.png', 46), medida ? 'Ki até ' + B.pocao_ate + '%' : 'Ki abaixo de 30%', medida ? 'A ' + esc(area.n) + ' gasta ' + W.n(area.ki) + ' de ki por uso, e esta poção devolve ' + W.n(pk.cura) + '. Com a condição alta, o ki não acaba no meio da luta.' : 'Sem ki, nenhuma magia sai. Também tem recarga própria, então pode ficar aqui na frente.');
+    if (medida) addM(acha(B.ki), 'Ki até ' + B.ki_ate + '%', 'Ajuda a poção. ' + ((acha(B.ki) || {}).efeito || '') + ' e volta em ' + (acha(B.ki) || {}).rec + ' s.');
     addM(cura, 'Vida abaixo de 35%', 'É a reserva para o aperto. A magia gasta ki, que faz falta para atacar, por isso a condição é mais baixa que a da poção.');
     if (apoio) addM(apoio, 'Sem bicho por perto', 'Dura ' + apoio.dura + ' s e a recarga é de ' + apoio.rec + ' s. Com essa condição, sai entre um grupo e outro e deixa a vez da cura livre durante a luta.');
     if (grande) addM(grande, Math.max(2, um ? Math.floor(rende(um) / rende(grande)) + 1 : 2) + ' alvos ou mais', 'Acerta muitos bichos de uma vez, mas leva ' + W.dec(grande.rec) + ' s para voltar. Com a condição, ela não sai à toa num bicho só.');
-    addM(area, alvos + ' alvos ou mais', 'Acerta vários bichos por perto. ' + (real < 2 ? 'Bate mais que o seu ataque de um alvo só até num bicho sozinho, mas gasta mais ki.' : 'A partir de ' + real + ', rende mais que o seu ataque de um alvo só.'));
+    if (medida) {
+      addM(area, '1 alvo ou mais', 'Bate mais que o seu ataque de um alvo só até num bicho sozinho. Num teste, a barra com ela na frente fez ' + B.depois + ' abates por minuto, contra ' + B.antes + ' da barra sem ela. <a href="magias.html#barra-400">Ver o teste</a>');
+      addM(acha(B.reserva), '1 alvo ou mais', 'Fica de reserva. Gasta só ' + W.n((acha(B.reserva) || {}).ki || 0) + ' de ki, então ainda sai quando falta ki para a ' + esc(area.n) + '.');
+    } else addM(area, alvos + ' alvos ou mais', 'Acerta vários bichos por perto. ' + (real < 2 ? 'Bate mais que o seu ataque de um alvo só até num bicho sozinho, mas gasta mais ki.' : 'A partir de ' + real + ', rende mais que o seu ataque de um alvo só.'));
     addM(um, 'Sempre', 'O ataque que mais rende em um bicho só. Fica sem condição, para sair quando nada da frente servir.');
     addM(resto, 'Sempre', 'Gasta menos ki que o anterior. Entra quando falta ki ou quando o outro ainda está voltando.');
     return l;
@@ -121,7 +127,7 @@
   function barra() {
     var com = TODOS.filter(function (g) { return D.magias[g] && D.magias[g].length; }), g = W.guerreiro(); if (!com.length) { $('.exemplo').hidden = true; return; }
     var dono = com.indexOf(g) >= 0 ? g : com[0], n = W.nivel() || 60;
-    acoes = exemplo(n, D.magias[dono]); if (quadro >= acoes.length) quadro = 0;
+    acoes = exemplo(n, D.magias[dono], dono); if (quadro >= acoes.length) quadro = 0;
     $('#barra-t').innerHTML = 'Uma barra do ' + dono + ' no nível ' + n + '. Toque num quadrado para ver por que ele está ali.' + (g && g !== dono ? ' Ainda não temos as magias do ' + g + ', mas a ordem é a mesma.' : '');
     $('#quadros').innerHTML = acoes.map(function (a, i) { return '<button type="button" data-q="' + i + '"><u>' + (i + 1) + '</u>' + a.fig + '<span class="fora">' + esc(a.n) + '. </span><small>' + a.cond + '</small></button>'; }).join('');
     explica(quadro);

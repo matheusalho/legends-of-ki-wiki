@@ -223,6 +223,26 @@
     $('#qual-s').innerHTML = W.selo('medido');
   })();
 
+  /* a barra do nível 400, com a magia forte: medidas.forte.barra, no fixo.json */
+  (function () {
+    var X = W.forte(), f = X && X.f, b = f && f.barra, h = b && W.cacadas[b.cacada]; if (!h) return;
+    var por = function (n) { return (D.magias[f.guerreiro] || []).filter(function (m) { return m.n === n; })[0]; }, a = por(b.area), r = por(b.reserva), u = por(b.um), k = por(b.ki), p = D.pocoes.filter(function (x) { return x.n === b.pocao; })[0]; if (!a || !r || !u || !k || !p) return;
+    var elo = function (m) { return '<a href="#' + m.id + '">' + esc(m.n) + '</a>'; }, vidas = X.l.reduce(function (s, x) { return s.concat(x.h.mon.map(function (m) { return W.bichos[m].hp; })); }, []), milhar = function (v) { return Math.round(v / 1000) + ' mil'; };
+    $('#barra-400').hidden = false;
+    $('#b400-h').textContent = 'Do nível ' + f.nv + ' em diante: a ' + b.area + ' na frente';
+    $('#b400-t').innerHTML = '<p>Com a ' + elo(a) + ', uma barra só serviu para todas as caçadas do teste, com bichos de ' + milhar(Math.min.apply(null, vidas)) + ' a ' + milhar(Math.max.apply(null, vidas)) + ' de vida. A poção de vida e as curas continuam no lugar de sempre. O resto fica nesta ordem:</p>';
+    $('#b400-l').innerHTML = '<table class="tabela simples"><thead><tr><th>Ação, na ordem</th><th>Quando</th></tr></thead><tbody>' + [
+      ['<a href="itens.html#pocoes">' + esc(p.n) + '</a>', 'Ki até ' + b.pocao_ate + '%'],
+      [elo(k), 'Ki até ' + b.ki_ate + '%'],
+      [elo(a), 'Com 1 bicho ou mais'],
+      [elo(r), 'Com 1 bicho ou mais'],
+      [elo(u), '<b class="ouro">Sempre</b>, sem condição']
+    ].map(function (l, i) { return '<tr><td class="nome">' + (i + 1) + '. ' + l[0] + '</td><td>' + l[1] + '</td></tr>'; }).join('') + '</tbody></table>';
+    $('#b400-n').innerHTML = '<p>O cuidado é com o ki. A ' + esc(a.n) + ' gasta ' + W.n(a.ki) + ' por uso, e uma ' + esc(p.n) + ' devolve ' + W.n(p.cura) + '. Por isso a condição do ki é tão alta. A ' + esc(r.n) + ' gasta só ' + W.n(r.ki) + ' e fica de reserva.</p>' +
+      '<p>Em <a href="cacadas.html#' + h.id + '">' + esc(h.n) + '</a>, no Insano, esta barra fez <b>' + b.depois + ' abates por minuto</b>, em ' + b.rodadas[1] + ' rodadas. A barra de antes, sem a ' + esc(a.n) + ', fez ' + b.antes + ', em ' + b.rodadas[0] + '.' + (b.sem_ki ? ' Só pôr a ' + esc(a.n) + ', sem mudar a poção nem usar a ' + esc(k.n) + ', deu ' + b.sem_ki[0] + ', em ' + b.sem_ki[1] + '. O resto do ganho veio do ki.' : '') + ' <a href="cacadas.html#ritmo-400">Ver onde ela rendeu mais</a></p>';
+    $('#b400-s').innerHTML = W.selo('medido') + W.selo('tela');
+  })();
+
   /* ---------- todos os desenhos ---------- */
   var chave = function (a) { return a.alvo ? 'alvo' : quadros(a).length ? a.gira + JSON.stringify(quadros(a).slice().sort(function (p, q) { return p[0] - q[0] || p[1] - q[1]; })) : 'sem'; };
   var grupos = (function () {
@@ -336,7 +356,7 @@
     lista: $('#lista'), ficha: $('#ficha'), abre: ficha, nome: function (id) { var x = acha(id); return x ? x.m.n : D.areas[id].n; },
     depois: function (id) { var x = acha(id); if (x) status(x.m); },
     naLista: function (id) {
-      if (['comparar', 'barra', 'qual-barra', 'desenhos'].indexOf(id) < 0) return;
+      if (['comparar', 'barra', 'qual-barra', 'barra-400', 'desenhos'].indexOf(id) < 0) return;
       var el = $('#' + id); if (el.closest('[hidden]')) return;
       el.scrollIntoView(); if (document.readyState !== 'complete') addEventListener('load', function () { setTimeout(function () { el.scrollIntoView(); }, 60); });
     }
