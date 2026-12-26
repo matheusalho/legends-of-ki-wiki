@@ -27,6 +27,7 @@
     v('xp-exemplo', 'Um <a href="bestiario.html#' + a.id + '">' + esc(a.n) + '</a> dá ' + W.n(a.xp) + ' de XP. Um <a href="bestiario.html#' + b.id + '">' + esc(b.n) + '</a>, da caçada de nível ' + forte.nv + ', dá ' + W.n(b.xp) + '.');
   })();
 
+  v('insano', W.insano());
   (function (l) {                                                       // num teste, a mais forte não foi a que mais rendeu
     var a = l[0], z = l.filter(function (x) { return a && x.reborn === a.reborn && x.h.nv > a.h.nv; }).sort(function (p, q) { return q.h.nv - p.h.nv; })[0]; if (!z) return;
     v('ritmo-exemplo', 'O mais forte nem sempre ganha: num teste, um ' + D.medidas.guerreiro + ' acima do nível 200 ganhou mais XP por hora em <a href="cacadas.html#' + a.h.id + '">' + esc(a.h.n) + '</a>, de nível ' + a.h.nv + ', que em <a href="cacadas.html#' + z.h.id + '">' + esc(z.h.n) + '</a>, de nível ' + z.h.nv + '. <a href="cacadas.html#ritmo">Ver a comparação</a>');
@@ -42,7 +43,7 @@
   }
 
   /* ---------- ritmo, destino dos itens e missões ---------- */
-  $('#ritmos').innerHTML = D.regras.ritmos.map(function (r, i) { return r.concat(['Para começar e para testar mapa novo.', 'Quando a vida quase não desce no Cauteloso.', 'Quando você mata rápido e tem poção. Rende mais que os dois de cima.', 'Dá 10% a mais de ouro que o Agressivo. O próprio jogo avisa que é bem perigoso.'][i] || ''); }).map(function (r) {
+  $('#ritmos').innerHTML = D.regras.ritmos.map(function (r, i) { return r.concat(['Para começar e para testar mapa novo.', 'Quando a vida quase não desce no Cauteloso.', 'Quando você mata rápido e tem poção. Rende mais que os dois de cima.', 'Só depois do Reborn. Dá 10% a mais de ouro que o Agressivo, mas o jogo avisa que é bem perigoso.'][i] || ''); }).map(function (r) {
     var f = ''; for (var i = 0; i < r[1]; i++) f += W.bichoImg(primeira.mon[i % primeira.mon.length], 30);
     return '<div><b>' + r[0] + '</b><span class="bando">' + f + '</span><span class="q">' + r[1] + ' bichos por canto</span><small>' + r[2] + '</small></div>';
   }).join('');
@@ -61,7 +62,7 @@
     l.guardar.sort(function (a, b) { return ordem(a) - ordem(b); });
     $('#destinos').innerHTML = [
       ['Guardar', 'inventario', 'Fica com você. Use para o item do <a href="codex.html">Codex</a>, para o que o <a href="reborn.html">Reborn</a> pede e para fragmento, material, comida e peça da sua classe.', l.guardar],
-      ['Vender', 'moeda', 'Vira ouro na hora. Peça de outra classe só serve para isso.', l.vender],
+      ['Vender', 'moeda', 'Vira ouro na hora. Peça Comum de outra classe só serve para isso.', l.vender],
       ['Depot', 'depot', 'O seu armazém. Ele abre pelo botão Depot, na cidade, com a caçada parada. Use para a peça que você quer guardar para depois. Item do Codex que vai para cá fica em Materiais e também conta na entrega.', l.depot]
     ].map(function (c) {
       return '<div><h4>' + icone(c[1]) + c[0] + '</h4><p>' + c[2] + '</p>' + (c[3].length ? '<ul>' + c[3].map(function (x) { return '<li>' + W.liga.item(x.id, x.cx ? 'Item do Codex' : x.c === 'Fragmentos' ? 'E as outras raridades' : '', 26) + '</li>'; }).join('') + '</ul>' : '<p class="nota">Nada desta caçada.</p>') + '</div>';

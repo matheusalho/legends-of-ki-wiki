@@ -264,6 +264,11 @@
       return { h: h, de: a, ate: b, vida: x.vida, curta: !!x.curta, golpe: !!x.um_golpe, reborn: x.reborn || m.reborn, xph: h.xp * (a + b) / 2 * 60, ritmo: a === b ? String(a) : a + ' a ' + b };
     }).sort(function (p, q) { return q.xph - p.xph; });
   };
+  /* a medida no ritmo Insano (fixo.json, medidas.insano). O XP dela e com os bonus da lista, por isso fica fora da tabela das outras */
+  W.insano = function (aqui) {
+    var m = D.medidas || {}, x = m.insano, h = x && W.cacadas[x.id]; if (!h) return '';
+    return 'Num teste ' + (aqui ? 'aqui' : 'em <a href="cacadas.html#' + h.id + '">' + esc(h.n) + '</a>') + ', um ' + m.guerreiro + ' no Reborn ' + x.reborn + ', do nível ' + x.de + ' ao ' + x.ate + ', fez <b>' + W.dec(x.xph / 1e6, 1) + ' milhões de XP por hora</b> no Insano, em ' + x.min + ' minutos. Ele estava com ' + x.com.join(', ').replace(/, ([^,]*)$/, ' e $1') + '. A vida nunca ficou abaixo de ' + x.vida + '%.';
+  };
   W.volta = function (texto) { return '<a class="volta" href="#">' + esc(texto) + '</a>'; };
 
   W.aviso = function (t) {

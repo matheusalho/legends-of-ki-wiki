@@ -155,15 +155,13 @@
   $('#selos-lista').innerHTML = W.selo('jogo') + W.selo('medido');
 
   /* ---------- ficha ---------- */
-  var moeda = function (id) { var m = /Vale ([\d.]+) de ouro/.exec(W.itens[id].d); return m ? +m[1].replace(/\./g, '') : 1; };
-  function listaDrops(b) {                                                  // junta as linhas repetidas do mesmo item; as moedas viram uma média de ouro
-    var it = {}, ouro = 0;
-    W.cacadas[b.cac].lm[b.id].forEach(function (l) {
-      var x = W.itens[l[0]]; if (!x) return;
-      if (x.c === 'Moedas') { ouro += l[1] / 100 * (1 + l[2]) / 2 * moeda(x.id); return; }
+  function listaDrops(b) {                                                  // junta as linhas repetidas do mesmo item; a média de ouro das moedas já vem pronta
+    var it = {}, h = W.cacadas[b.cac];
+    h.lm[b.id].forEach(function (l) {
+      var x = W.itens[l[0]]; if (!x || x.c === 'Moedas') return;
       var t = it[x.id] || (it[x.id] = { x: x, ch: 0, max: 1, media: 0 }); t.ch += l[1]; t.max = Math.max(t.max, l[2]); t.media += l[1] / 100 * (1 + l[2]) / 2;
     });
-    return { ouro: ouro, itens: Object.keys(it).map(function (k) { return it[k]; }).sort(function (p, q) { return q.ch - p.ch || q.media - p.media; }) };
+    return { ouro: h.ouro[b.id], itens: Object.keys(it).map(function (k) { return it[k]; }).sort(function (p, q) { return q.ch - p.ch || q.media - p.media; }) };
   }
   function fraseNivel(b) {
     var n = W.nivel(); if (!n) return '';

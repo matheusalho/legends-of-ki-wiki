@@ -253,7 +253,7 @@
     var hs = D.cacadas.filter(cabe).sort(function (a, b) { return b.moeda + b.venda - a.moeda - a.venda; }).slice(0, 10);
     $('#tab-vender').innerHTML = '<div class="colunas vende"><div><h3>O NPC paga mais por estes' + ate + '</h3>' + (its.length ? '<table class="tabela simples"><thead><tr><th>Item</th><th class="n">NPC paga</th></tr></thead><tbody>' + its.map(function (x) { var m = melhor(x.id); return '<tr><td class="nome">' + W.liga.item(x.id, 'Cai em ' + esc(m.h.n) + ', nível ' + m.h.nv + ', ' + curtoMedia(m.media)) + '</td><td class="n"><b class="ouro">' + W.n(x.v) + '</b></td></tr>'; }).join('') + '</tbody></table>' : '<p class="nota">Até este nível, nada do que cai tem preço no NPC.</p>') + '</div>' +
       '<div><h3>Caçadas com mais ouro' + ate + '</h3><table class="tabela simples"><thead><tr><th>Caçada</th><th class="n">Ouro por abate</th></tr></thead><tbody>' + hs.map(function (h) { return '<tr><td class="nome">' + W.liga.cacada(h.id, 'Nível ' + h.nv + (h.venda ? ', ' + W.n(h.venda) + ' vêm dos itens' : ''), 34) + '</td><td class="n"><b class="ouro">' + W.n(h.moeda + h.venda) + '</b></td></tr>'; }).join('') + '</tbody></table></div></div>' +
-      '<p class="nota">O ouro por abate é uma média: as moedas que caem mais o preço dos itens no NPC, sem nenhum bônus. Peças de tier alto também caem em caçadas fracas, mas só uma vez em centenas de milhares de abates: elas ficaram fora da lista.</p>';
+      '<p class="nota">O ouro por abate é uma média: as moedas que caem mais o preço dos itens no NPC, sem nenhum bônus. A peça de equipamento conta como Comum. Peças de tier alto também caem em caçadas fracas, mas só uma vez em centenas de milhares de abates: elas ficaram fora da lista.</p>';
     var g = D.itens.filter(function (x) { return x.v && GUARDA[x.id]; });
     $('#nao-venda').innerHTML = g.length ? '<p class="dica">Antes de vender ' + lista(g.map(function (x) { return '<a href="#' + x.id + '">' + esc(x.n) + '</a>'; })) + ', separe o que o Reborn pede: ' + g.map(function (x) { return W.n(GUARDA[x.id].reduce(function (s, p) { return s + p.q; }, 0)) + ' no total (' + lista(GUARDA[x.id].map(function (p) { return p.q + ' no Reborn ' + p.n; })) + ')'; }).join('; ') + '.</p>' : '';
   }
@@ -268,7 +268,7 @@
     if (nv) l.push(x.c === 'Fragmentos' ? ['Peças do nível', nv] : ['Nível para usar', nv]);
     if (x.at) l.push(['Ataque', x.at]); if (x.ar) l.push(['Armadura', x.ar]); if (x.de) l.push(['Defesa', x.de]);
     if (x.p) l.push(['Preço na loja', W.n(x.p) + ' <small>de ouro</small>']);
-    if (x.c !== 'Moedas') l.push(['NPC paga', x.v ? W.n(x.v) + ' <small>de ouro</small>' : 'Não compra']);
+    if (x.c !== 'Moedas') l.push(['NPC paga', x.v ? W.n(x.v) + ' <small>de ouro' + (x.t && x.sl ? ', só a Comum' : '') + '</small>' : 'Não compra']);
     if (c.length) l.push(['Cai em', W.plural(c.length, 'caçada', 'caçadas')], [W.nivel() && cabe(m.h) ? 'Chance no seu nível' : 'Melhor chance', curtoMedia(m.media)]);
     return '<dl class="fatos">' + l.map(function (k) { return '<div><dt>' + k[0] + '</dt><dd>' + k[1] + '</dd></div>'; }).join('') + '</dl>';
   }

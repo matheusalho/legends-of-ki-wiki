@@ -58,11 +58,12 @@
     }).join('') + '</tbody></table>';
     $('#ritmo-n').innerHTML = (outras.length && a.golpe ? '<p><b>A caçada de nível mais alto nem sempre ganha.</b> Em ' + W.esc(a.h.n) + ' quase todo bicho caía num golpe só. Nas de nível ' + outras.map(function (x) { return x.h.nv; }).filter(function (n, i, l) { return l.indexOf(n) === i; }).sort(function (p, q) { return p - q; }).join(', ').replace(/, (\d+)$/, ' e $1') + ', com o mesmo Reborn ' + a.reborn + ', cada um tem mais de ' + Math.floor(Math.min.apply(null, vez('hp'))) + ' vezes a vida e dá no máximo ' + Math.round((Math.max.apply(null, vez('xp')) - 1) * 100) + '% de XP a mais. Por minuto caíram de ' + Math.min.apply(null, outras.map(function (x) { return x.de; })) + ' a ' + Math.max.apply(null, outras.map(function (x) { return x.ate; })) + ', contra ' + a.ritmo + ' em ' + W.esc(a.h.n) + '.</p>' : '') +
       '<p>O seu número vai ser outro, porque depende do nível, das magias e do equipamento. Na dúvida entre dois mapas, conte os abates de 5 minutos em cada um e multiplique pela XP por abate. Conta VIP e poção de XP juntas dobram o resultado. Os outros bônus estão em <a href="bonus-xp.html">Bônus de XP</a>.</p>';
+    if (M.insano) $('#ritmo-n').innerHTML += '<p><b>E no Insano?</b> ' + W.insano() + ' Não compare com a tabela: nela, a XP está sem nenhum bônus.</p>';
     $('#ritmo-s').innerHTML = W.selo('medido') + W.selo('jogo');
   })();
   function medida(id) {
     var x = MED.filter(function (m) { return m.h.id === +id; })[0];
-    return x ? '<p class="nota">Num teste, um ' + M.guerreiro + ' no Reborn ' + x.reborn + ' derrubou ' + x.ritmo + ' por minuto aqui, no ' + M.modo + '.' + (x.curta ? ' A medida foi curta, então vale só como indício.' : '') + (D.barra_teste && D.barra_teste.cacada === x.h.id ? ' Foi com a barra para bicho de muita vida. Com a de bicho fraco, foram só ' + W.dec(D.barra_teste.antes, 1) + '. <a href="magias.html#qual-barra">Ver as duas barras</a>.' : '') + ' <a href="#ritmo">Comparar com outras caçadas</a></p>' : '';
+    return x ? '<p class="nota">Num teste, um ' + M.guerreiro + ' no Reborn ' + x.reborn + ' derrubou ' + x.ritmo + ' por minuto aqui, no ' + M.modo + '.' + (x.curta ? ' A medida foi curta, então vale só como indício.' : '') + (D.barra_teste && D.barra_teste.cacada === x.h.id ? ' Foi com a barra para bicho de muita vida. Com a de bicho fraco, foram só ' + W.dec(D.barra_teste.antes, 1) + '. <a href="magias.html#qual-barra">Ver as duas barras</a>.' : '') + ' <a href="#ritmo">Comparar com outras caçadas</a></p>' + (M.insano && M.insano.id === x.h.id ? '<p class="nota">' + W.insano(true) + '</p>' : '') : '';
   }
 
   /* ---------- ficha ---------- */
