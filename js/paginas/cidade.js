@@ -23,6 +23,7 @@
     ['diaria', 'diaria', 'Presente do dia', 'No botão Diária, ou com o Jaco. Com 10 e com 30 dias seguidos vem um baú.'],
     ['pesca', figPeixe, 'Pescaria', '5 peixes, na ponta de um píer do lago ou com o Android 17.'],
     ['horta', figPocao, 'Horta', '20 ' + pocoes + ', com o Yajirobe.'],
+    ['liga', 'liga', 'Lutas da Liga Z', D.regras.liga.lutas + ' por dia, no botão <a href="#liga">Liga Z</a>. Voltam às 6h.', D.regras.liga.nv],
     ['guilda', 'guilda', 'Missão da guilda', W.n(G.missao_dia) + ' abates em qualquer caçada valem ' + W.plural(G.pts_dia, 'ponto', 'pontos') + ' de guilda.', 20]
   ];
   function hoje() { var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
@@ -49,6 +50,17 @@
   setInterval(virou, 30000); document.addEventListener('visibilitychange', virou);
   addEventListener('storage', function (e) { if (e.key === 'wikiki:diario') diario(); });
 
+  /* ---------- Liga Z (regras.liga, no fixo.json; lido na aba Como funciona) ---------- */
+  (function () {
+    var L = D.regras.liga, li = function (l) { return l.map(function (t) { return '<li>' + t + '</li>'; }).join(''); };
+    $('#liga-p').innerHTML = 'É a disputa entre os lutadores dos jogadores. O seu <b>luta sozinho</b>: ninguém precisa estar online. Quem perde só perde pontos. Abre no nível ' + L.nv + ', pelo botão Liga Z.';
+    $('#liga-e').innerHTML = li(['Na aba Equipe, escolha arma, capacete, armadura, calça e bota. O acessório é opcional.', '<b>As peças continuam com você.</b> Dá para caçar com elas normalmente.', 'Ponha ' + L.magias + ' magias em ordem. O lutador usa a primeira que estiver pronta.', 'Aperte Entrar na Liga. Cada conta entra com 1 lutador por temporada.', 'Quem passa do nível máximo da Liga conta como se estivesse nele. A janela mostra o número.']);
+    $('#liga-l').innerHTML = li(['São <b>' + L.lutas + ' lutas por dia</b>. Elas voltam às 6h.', 'Você escolhe um de ' + L.rivais + ' rivais. Cada rival só pode ser atacado por você 1 vez por dia.', 'A luta é automática e dura até 1 minuto. Dá para assistir ou pular.', 'Todos começam com ' + W.n(L.comeco) + ' pontos. Vencer quem tem mais pontos vale mais, até ' + L.maximo + ' por luta.', 'Quem é atacado também ganha ou perde pontos.', 'O Histórico guarda o replay, inclusive de quando atacaram você.']);
+    $('#liga-t').innerHTML = '<table class="tabela simples"><thead><tr><th>Lugar</th><th class="n">Dragon Coins</th><th>Também ganha</th></tr></thead><tbody>' + L.coins.map(function (c, i) { return '<tr><td class="nome">' + (i + 1) + 'º</td><td class="n"><b class="ouro">' + c + '</b></td><td>Medalha para a casa e troféu de estante</td></tr>'; }).join('') + '</tbody></table>';
+    $('#liga-n').innerHTML = 'A temporada dura ' + L.dias + ' dias. Para ganhar prêmio, você precisa <b>atacar pelo menos ' + L.minimo + ' vezes</b> nela. O troféu é um boneco com a taça, e você escolhe o personagem.';
+    $('#liga-f').innerHTML = '<table class="tabela simples"><thead><tr><th>Faixa</th><th class="n">Pontos</th></tr></thead><tbody>' + L.faixas.map(function (f, i) { return '<tr><td class="nome">' + esc(f[0]) + '</td><td class="n">' + (i ? W.n(f[1]) + ' ou mais' : 'até ' + W.n(L.faixas[1][1] - 1)) + '</td></tr>'; }).join('') + '</tbody></table>';
+  })();
+
   /* ---------- mapa e moradores: [nome, ícone, o que faz, como abrir sem andar, 1 = o botão só leva até ele] ---------- */
   var REG = [
     ['jardim', 'Jardim e horta', figPocao, 'verde', [['Yajirobe', figPocao, 'Dá 20 ' + pocoes + ' por dia. Fica na horta.']]],
@@ -72,7 +84,7 @@
       ['Os 8 mestres', 'personagem', 'Ficam na Torre das Profissões. Pise na plataforma da sua cor para ir ao andar do seu, que mostra as transformações e evolui você.', 'botão Perfil']]],
     ['comercio', 'Rua do comércio', 'comercio', 'terra', [
       ['Bulma', 'forja', 'Vende cápsulas de decoração para a <a href="#casas">casa</a> e leva à Oficina.', 'botão Oficina'],
-      ['Mestre Karin', figPocao, 'Vende <a href="itens.html#pocoes">poções</a>.', 'Loja, aba NPC'],
+      ['Mestre Karin', figPocao, 'Vende <a href="itens.html#pocoes">poções</a>, as <a href="itens.html#faixas">faixas de 1 hora</a> e a Band Of Loss.', 'Loja, aba NPC'],
       ['Chi-Chi', porNome('Meat') ? '*itens/' + porNome('Meat').s : 'comercio', 'Vende comida.', 'Loja, aba NPC'],
       ['Giru', 'cyclopedia', 'Conta as histórias das sagas, na biblioteca. Uma parte em cada andar.']]],
     ['praca', 'Praça central', 'moeda', 'terra', [

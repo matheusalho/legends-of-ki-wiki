@@ -276,6 +276,11 @@
     var l = f.cacadas.filter(function (x) { return W.cacadas[x.id]; }).map(function (x) { var h = W.cacadas[x.id]; return { h: h, pm: x.por_minuto, xph: x.xph, ouro: x.ouro, vida: x.vida, min: x.min, base: h.xp * x.por_minuto * 60 }; }).sort(function (p, q) { return q.xph - p.xph; });
     return l.length ? { f: f, l: l, com: f.com.join(', ').replace(/, ([^,]*)$/, ' e $1') } : null;
   };
+  /* o nome de um passo do Reborn; o último é o Ultra God */
+  W.passo = function (n) { var p = D.reborn.passos.filter(function (x) { return x.n === n; })[0]; return p && p.ug ? 'Ultra God' : n === 1 ? 'Renascer' : 'Reborn ' + n; };
+  /* item do Codex que só vem do parceiro de um chefe: devolve { b: o chefe, d: a dupla } */
+  W.dupla = function (id) { var x = W.itens[id], b = x && x.dup && W.chefes[x.dup]; return b && b.dupla ? { b: b, d: b.dupla } : null; };
+  W.nomeChefe = function (b) { return b.n + (b.dupla ? ' e ' + b.dupla.n : ''); };
   W.volta = function (texto) { return '<a class="volta" href="#">' + esc(texto) + '</a>'; };
 
   W.aviso = function (t) {
@@ -353,7 +358,7 @@
     var poe = function (grupo, nome, url, fig, sub, extra) { indice.push({ g: grupo, n: nome, u: url, f: fig, s: sub, k: W.sem(nome), x: W.sem(extra || '') }); };
     W.paginas.forEach(function (g) { g[1].forEach(function (p) { poe('Páginas', p[1], p[0] + '.html', '<span class="fig"><img class="pix" src="' + W.icone(p[2]) + '" alt=""></span>', '', p[3]); }); });
     [['Bênçãos e morte', 'guia.html#morte', 'bless', 'morrer blessing kibito perda xp'], ['Stamina', 'guia.html#stamina', 'cacadas', 'energia 24 horas recuperar'], ['Barra de ações', 'guia.html#barra', 'personagem', 'condição cura'],
-      ['Caçar em grupo', 'guia.html#grupo', 'party', 'time profissão'], ['Poções da barra', 'itens.html#pocoes', '*itens/' + D.pocoes[0].cid, 'poção vida ki senzu'], ['O que vender', 'itens.html#vender', 'moeda', 'ouro npc loot leilão depot'],
+      ['Caçar em grupo', 'guia.html#grupo', 'party', 'time profissão'], ['Faixas de 1 hora (Bands)', 'itens.html#faixas', 'comercio', 'band anel karin ouro fragmento velocidade dano'], ['Liga Z', 'cidade.html#liga', 'liga', 'pvp luta temporada coins medalha troféu ranking'], ['Ultra God', 'reborn.html#10', 'reborn', 'nível 800 depois do reborn 9'], ['Chefes em dupla', 'chefes.html', 'ranking', 'champa furie cell golden freeza buutenks evil janemba parceiro'], ['Poções da barra', 'itens.html#pocoes', '*itens/' + D.pocoes[0].cid, 'poção vida ki senzu'], ['O que vender', 'itens.html#vender', 'moeda', 'ouro npc loot leilão depot'],
       ['Qual caçada rende mais XP', 'cacadas.html#ritmo', 'cacadas', 'melhor mapa por hora abates por minuto upar subir nível'],
       ['Onde caçar depois do nível 400', 'cacadas.html#ritmo-400', 'cacadas', 'explosion insano xp por hora melhor caçada turles'], ['Barra do nível 400', 'magias.html#barra-400', 'personagem', 'explosion ki surge poção condição insano'],
       ['Qual barra de magias usar', 'magias.html#qual-barra', 'personagem', 'conjunto bicho forte muita vida abates por minuto condição'],
@@ -363,7 +368,8 @@
     ].forEach(function (a) { poe('Assuntos', a[0], a[1], '<span class="fig"><img class="pix" src="' + W.icone(a[2]) + '" alt=""></span>', '', a[3]); });
     D.cacadas.forEach(function (h) { poe('Caçadas', h.n, 'cacadas.html#' + h.id, W.bichoImg(h.mon[0], 34), 'Nível ' + h.nv, h.reg); });
     D.bichos.forEach(function (b) { poe('Bichos', b.n, 'bestiario.html#' + b.id, W.bichoImg(b.id, 34), 'Nível ' + b.nv); });
-    D.chefes.forEach(function (b) { poe('Chefes', b.n, 'chefes.html#' + b.id, W.chefeImg(b.id, 34), 'Entra no nível ' + b.entra); });
+    D.chefes.forEach(function (b) { poe('Chefes', b.n, 'chefes.html#' + b.id, W.chefeImg(b.id, 34), 'Entra no nível ' + b.entra);
+      if (b.dupla) poe('Chefes', b.dupla.n, 'chefes.html#' + b.id, W.img('looks/' + b.dupla.look + '.png', 34), 'Faz dupla com ' + b.n + ', nível ' + b.entra); });
     D.itens.forEach(function (x) { poe('Itens', x.n, 'itens.html#' + x.id, W.itemImg(x.id, 34), x.cx ? 'Codex, página ' + x.cx : x.c, x.c); });
     Object.keys(D.magias).forEach(function (g) { D.magias[g].forEach(function (m) { poe('Magias', m.n, 'magias.html#' + m.id, W.img('magias/' + m.id + '.png', 34), g + ', nível ' + m.nv); }); });
     var comLista = {}; Object.keys(D.magias).forEach(function (g) { D.magias[g].forEach(function (m) { comLista[m.id] = 1; }); });

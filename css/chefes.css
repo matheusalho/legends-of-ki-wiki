@@ -71,6 +71,11 @@ button.link:hover { text-decoration-color: currentColor; }
 .retrato.p { width: 34px; height: 34px; }
 
 /* ficha */
+.dupla-luta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 12px; max-width: 860px; margin-bottom: 12px; }
+.dupla-luta > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px 16px; border: 1px solid var(--fria); border-radius: 10px; background: #090d18; }
+.dupla-luta img { justify-self: center; max-width: 92px; height: 104px; object-fit: contain; object-position: bottom; }
+.dupla-luta b { font-size: 16.5px; color: var(--creme); }
+.dupla-luta ul { margin: 6px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.5; }
 .palco.chefe { min-height: 330px; background: #090c15; }
 .palco.chefe .arte { position: absolute; z-index: -1; inset: 0; background: center 22% / cover no-repeat; }
 .palco.chefe .arte::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,9,18,.9) 0%, rgba(6,9,18,.66) 38%, rgba(6,9,18,0) 66%); }

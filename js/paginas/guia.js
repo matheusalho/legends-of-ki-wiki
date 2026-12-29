@@ -26,6 +26,7 @@
     v('xp-exemplo', 'Um <a href="bestiario.html#' + a.id + '">' + esc(a.n) + '</a> dá ' + W.n(a.xp) + ' de XP. Um <a href="bestiario.html#' + b.id + '">' + esc(b.n) + '</a>, da caçada de nível ' + forte.nv + ', dá ' + W.n(b.xp) + '.');
   })();
 
+  (function (x) { if (x && x.p) v('band', '. Custa ' + W.n(x.p) + ' de ouro'); })(D.itens.filter(function (x) { return x.n === 'Band Of Loss'; })[0]);
   v('insano', W.insano() + (function (x) { return x ? ' Do nível ' + x.f.nv + ' em diante, com a ' + esc(x.f.magia) + ', quem rendeu mais foi <a href="cacadas.html#' + x.l[0].h.id + '">' + esc(x.l[0].h.n) + '</a>: <b>' + W.dec(x.l[0].xph / 1e6, 0) + ' milhões por hora</b>, com os mesmos bônus. <a href="cacadas.html#ritmo-400">Ver as ' + x.l.length + ' caçadas medidas</a>' : ''; })(W.forte()));
   (function (l) {                                                       // num teste, a mais forte não foi a que mais rendeu
     var a = l[0], z = l.filter(function (x) { return a && x.reborn === a.reborn && x.h.nv > a.h.nv; }).sort(function (p, q) { return q.h.nv - p.h.nv; })[0]; if (!z) return;
@@ -207,7 +208,7 @@
   function marcos(f) {
     var g = W.guerreiro(), l = {}, add = function (nv, html) { if (nv >= f.de && (!f.ate || nv < f.ate)) (l[nv] = l[nv] || []).push(html); };
     var peca = function (t) { var q = D.itens.filter(function (x) { return x.t === t.T && x.sl === 'body'; }), m = g && q.filter(function (x) { return x.ln === D.guerreiros[g].linha; })[0]; return m || q[0]; };
-    if (g) (D.formas[g] || []).forEach(function (x) { if (x.fase === 'Fase 1' || x.fase === 'Ultra God') add(x.nv, elo('guerreiros.html#' + W.slug(g), W.img('looks/' + x.look + '.png', 38), x.fase === 'Fase 1' ? 'Forma ' + x.forma : 'Ultra God', x.fase === 'Fase 1' ? 'Evolua no botão Perfil' : 'Com o NPC Ultra God, depois do último Reborn')); });
+    if (g) (D.formas[g] || []).forEach(function (x) { if (x.fase === 'Fase 1' || x.fase === 'Ultra God') add(x.nv, elo('guerreiros.html#' + W.slug(g), W.img('looks/' + x.look + '.png', 38), x.fase === 'Fase 1' ? 'Forma ' + x.forma : 'Ultra God', x.fase === 'Fase 1' ? 'Evolua no botão Perfil' : 'No botão Reborn, depois do último passo')); });
     else {
       var quem = {}; TODOS.forEach(function (p) { (D.formas[p] || []).forEach(function (x) { if (x.fase === 'Fase 1') (quem[x.nv] = quem[x.nv] || []).push(p); }); });
       Object.keys(quem).forEach(function (nv) { add(+nv, elo('guerreiros.html', icone('personagem'), 'Nova forma', quem[nv].length === TODOS.length ? 'Para todos os guerreiros' : junta(quem[nv]))); });
@@ -222,6 +223,7 @@
     add(20, elo('cidade.html#guilda', icone('guilda'), 'Guilda', 'Já dá para fundar a sua'));
     add(50, elo('cidade.html#casas', icone('centralz'), 'Casas', 'Você já pode dar lance'));
     add(50, elo('cidade.html#moradores', icone('diaria'), 'Missão dos moradores', 'Dá um presente à sua escolha'));
+    if (D.regras.liga) add(D.regras.liga.nv, elo('cidade.html#liga', icone('liga'), 'Liga Z', D.regras.liga.lutas + ' lutas por dia, com prêmio em coins'));
     add(150, elo('cidade.html#moradores', icone('diaria'), 'Segundo presente', 'Outra nuvem, aura ou dragão'));
     return Object.keys(l).map(Number).sort(function (a, b) { return a - b; }).map(function (nv) { return '<li><span class="nv">' + nv + '</span><div>' + l[nv].join('') + '</div></li>'; }).join('');
   }

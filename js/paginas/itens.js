@@ -31,11 +31,11 @@
   function usos(x) {
     var r = [], cx = CODEX[x.id];
     if (cx) r.push({ c: 'Codex', h: '<a href="codex.html#p' + cx.T + '">Codex, página ' + cx.T + '</a>: entregar ' + cx.q });
-    (GUARDA[x.id] || []).forEach(function (p) { r.push({ c: 'Reborn ' + p.n, h: '<a href="reborn.html#' + p.n + '">' + (p.n === 1 ? 'Primeiro Reborn' : 'Reborn ' + p.n) + '</a>, no nível ' + p.nv + ': ' + W.plural(p.q, 'unidade', 'unidades') }); });
+    (GUARDA[x.id] || []).forEach(function (p) { r.push({ c: p.n === 1 ? 'Reborn 1' : W.passo(p.n), h: '<a href="reborn.html#' + p.n + '">' + (p.n === 1 ? 'Primeiro Reborn' : W.passo(p.n)) + '</a>, no nível ' + p.nv + ': ' + W.plural(p.q, 'unidade', 'unidades') }); });
     (IMB[x.id] || []).forEach(function (m) { r.push({ c: 'Imbuement', h: '<a href="imbuements.html">Imbuement ' + esc(m.grau) + ' de ' + esc(m.ef) + '</a>: ' + W.plural(m.q, 'unidade', 'unidades') + ' por ' + D.imbuements.tempo[0][0] + ' horas' }); });
     (x.uso || []).forEach(function (u) {
       var m;
-      if (/^(Renascer|Reborn \d|Imbuement )/.test(u)) return;                                                                   // já veio das listas de Reborn e Imbuements
+      if (/^(Renascer|Reborn \d|Ultra God \(|Imbuement )/.test(u)) return;                                                                   // já veio das listas de Reborn e Imbuements
       if ((m = /^Forja (.+?) das peças do tier (\d+): (\d+) por tentativa/.exec(u))) r.push({ c: 'Forja', h: '<a href="oficina.html">Forja</a> das peças do tier ' + m[2] + ', para tentar ' + lista(m[1].split(', ')) + ': ' + m[3] + ' por tentativa' });
       else if ((m = /(subir para Lendário) no tier (\d+)|roca repetível da página (\d+)/.exec(u))) {
         if (m[2]) r.push({ c: '', h: '<a href="oficina.html">Oficina</a>: subir uma peça do tier ' + m[2] + ' para Lendário' });
@@ -52,7 +52,8 @@
 
   /* como conseguir, fora a queda nas caçadas */
   function origens(x) {
-    var r = [], caiu = W.ondeCai(x.id).length > 0;
+    var r = [], caiu = W.ondeCai(x.id).length > 0, du = W.dupla(x.id);
+    if (du) r.push('Vem 1 por vitória contra o chefe <a href="chefes.html#' + du.b.id + '">' + esc(du.d.n) + '</a>, que faz dupla com ' + esc(du.b.n) + '. São ' + du.b.semana + ' tentativas por semana');
     (x.orig || []).forEach(function (o) {
       var m;
       if ((m = /^Central Z: montar com (\d+) fragmentos? Comu(?:m|ns) (\S+) \(tier (\d+)\)/.exec(o))) { var f = fragmento(+m[3], 'Comum'); r.push('Monte na <a href="oficina.html">Oficina</a> com ' + m[1] + ' × ' + (f ? '<a href="#' + f.id + '">' + esc(f.n) + '</a>' : 'fragmentos Comuns ' + esc(m[2]))); }
@@ -318,7 +319,7 @@
       h += '<h2>Materiais do Imbuement ' + esc(im.grau) + ' de ' + esc(im.ef) + '</h2>' + elos(im.mat.map(function (m) { return m[0]; }), function (y) { var q = im.mat.filter(function (m) { return m[0] === y.id; })[0][1]; return q + ' por ' + D.imbuements.tempo[0][0] + ' horas'; }, id);
     } else if (GUARDA[id]) {
       var p = D.reborn.passos.filter(function (k) { return k.n === GUARDA[id][0].n; })[0];
-      h += '<h2>Tudo o que o ' + (p.n === 1 ? 'primeiro Reborn' : 'Reborn ' + p.n) + ' pede</h2>' + elos(p.itens.map(function (t) { return t[0]; }), function (y) { return W.plural(p.itens.filter(function (t) { return t[0] === y.id; })[0][1], 'unidade', 'unidades'); }, id);
+      h += '<h2>Tudo o que o ' + (p.n === 1 ? 'primeiro Reborn' : W.passo(p.n)) + ' pede</h2>' + elos(p.itens.map(function (t) { return t[0]; }), function (y) { return W.plural(p.itens.filter(function (t) { return t[0] === y.id; })[0][1], 'unidade', 'unidades'); }, id);
     } else {
       var ou = D.itens.filter(function (y) { return y.c === x.c && y !== x && !y.sl && !y.ch && !IMB[y.id] && !GUARDA[y.id]; }), pr = function (y) { return y.n.split(' '); };
       var par = ou.filter(function (y) { return pr(y)[0] === pr(x)[0] || pr(y).pop() === pr(x).pop() || (/^Arma de treino/.test(x.d) && /^Arma de treino/.test(y.d)); });       // parentes: mesma palavra no começo ou no fim do nome
@@ -344,6 +345,15 @@
   /* ---------- liga tudo ---------- */
   $('#taxa').textContent = D.regras.leilao_taxa + '%';
   W.$$('[data-selo]').forEach(function (s) { s.outerHTML = W.selo(s.dataset.selo); });
+  /* as faixas de tempo (Bands): anéis que valem 1 hora no dedo. O efeito sai do texto do item */
+  (function () {
+    var l = D.itens.map(function (x) { var m = /^Faixa de tempo: (.+?)\. Dura (.+?) vestida/.exec(x.d); return m && { x: x, ef: W.maiusc(m[1]), t: m[2] }; }).filter(Boolean).sort(function (a, b) { return (b.x.p || 0) - (a.x.p || 0) || a.x.n.localeCompare(b.x.n); });
+    $('#faixas-cx').hidden = !l.length; if (!l.length) return;
+    $('#faixas-t').innerHTML = '<p>São anéis que valem por <b>' + esc(l[0].t) + '</b>, só enquanto estão no dedo. O Mestre Karin vende: abra a Loja, aba NPC. Só cabe um anel por vez, então a faixa entra no lugar do que você usa.</p>';
+    $('#faixas-l').innerHTML = '<table class="tabela simples"><thead><tr><th>Faixa</th><th>O que faz</th><th class="n">Ouro</th></tr></thead><tbody>' + l.map(function (o) { return '<tr><td class="nome">' + W.liga.item(o.x.id) + '</td><td>' + esc(o.ef) + '</td><td class="n"><b class="ouro">' + (o.x.p ? W.n(o.x.p) : '–') + '</b></td></tr>'; }).join('') + '</tbody></table>';
+    $('#faixas-s').innerHTML = W.selo('jogo');
+  })();
+
   function tudo() { marcas(); monta(); resultado(); pocoes(); vender(); }
   tudo();
   W.aoMudarJogador(function () {
@@ -352,7 +362,7 @@
     var y = scrollY; $('#ficha').innerHTML = ficha(W.hash()); scrollTo(0, y);
   });
   W.rota({ lista: $('#lista'), ficha: $('#ficha'), abre: ficha, nome: function (id) { return W.itens[id].n; }, naLista: function (id) {
-    var alvo = { pocoes: 1, vender: 1, todos: 1 }[id] && document.getElementById(id); if (!alvo) return;
+    var alvo = { pocoes: 1, faixas: 1, vender: 1, todos: 1 }[id] && document.getElementById(id); if (!alvo) return;
     var vai = function () { alvo.scrollIntoView(); }; vai();
     if (document.readyState !== 'complete') addEventListener('load', function () { setTimeout(vai, 60); });
   } });

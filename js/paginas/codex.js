@@ -70,6 +70,9 @@
     if (document.activeElement !== $('#nv')) $('#nv').value = n || '';
     $('#acima-l').hidden = !n;
     $('#cacar-conta').textContent = !tudo.length ? '' : !l.length ? '' : (n ? (acima ? 'Contando todas: ' : 'Até o nível ' + n + ': ') : 'Em todos os níveis: ') + W.plural(l.length, 'caçada', 'caçadas') + ' com item que falta. Para fechar todas, cerca de ' + W.curto(soma) + ' abates.' + (n ? '' : ' Diga o seu nível para tirar da lista o que ainda é forte demais.');
+    var chefe = Object.keys(pede).map(Number).filter(function (id) { return W.dupla(id) && falta(id); }).sort(function (a, b) { return W.dupla(a).b.entra - W.dupla(b).b.entra; });
+    $('#so-chefe').innerHTML = chefe.length ? '<h3>Só de chefe</h3><p>' + (chefe.length === 1 ? 'Este não cai' : 'Estes não caem') + ' em caçada. Cada vitória contra o parceiro do chefe dá 1.</p><ul class="elos">' + chefe.map(function (id) { var du = W.dupla(id); return '<li>' + W.liga.item(id, 'Chefe ' + W.esc(du.d.n) + ', nível ' + du.b.entra + '. ' + (falta(id) === 1 ? 'Falta 1' : 'Faltam ' + falta(id))) + '</li>'; }).join('') + '</ul>' : '';
+    if (!tudo.length && chefe.length) { el.innerHTML = '<div class="vazio">Não falta nenhum item que cai em caçada. Agora são só os dos chefes.</div>'; return; }
     if (!tudo.length) { el.innerHTML = '<div class="vazio">Você entregou tudo. Não falta nenhum item do Codex.</div>'; return; }
     if (!l.length) { var p = tudo.slice().sort(function (a, b) { return a.h.nv - b.h.nv; })[0]; el.innerHTML = '<div class="vazio">Você já fechou tudo o que cai até o nível ' + n + '. A próxima com item que falta é ' + W.esc(p.h.n) + ', no nível ' + p.h.nv + '.<br><button type="button" class="btn" data-acima>Mostrar as acima do meu nível</button></div>'; return; }
     ver = Math.max(ver, POR);
@@ -98,11 +101,11 @@
       '<div class="pecas">' + p.itens.map(function (t) { return '<button type="button" class="pc" id="i' + t[0] + '" data-i="' + t[0] + '" aria-expanded="false">' + W.itemImg(t[0], 40) + '<b>' + W.esc(W.itens[t[0]].n) + '</b><small></small><span class="q"></span><i></i></button>'; }).join('') + '</div></section>';
   }).join('');
   function peca(id) {
-    var b = $('#i' + id), e = estado(id), m = melhor(id), r = reborn(id), im = $('.rb', b);
+    var b = $('#i' + id), e = estado(id), m = melhor(id), du = W.dupla(id), r = reborn(id), im = $('.rb', b);
     b.dataset.e = e; $('.q', b).textContent = e === 1 ? tem(id) : ''; $(':scope > i', b).style.width = tem(id) / pede[id] * 100 + '%';
-    $('small', b).innerHTML = e === 2 ? 'Entregue' : m ? '<span>Nível ' + m.h.nv + ',</span> <span>' + W.n(abates(id)) + ' abates</span>' : 'Ainda não sabemos onde cai';
+    $('small', b).innerHTML = e === 2 ? 'Entregue' : m ? '<span>Nível ' + m.h.nv + ',</span> <span>' + W.n(abates(id)) + ' abates</span>' : du ? '<span>Chefe ' + W.esc(du.d.n) + ',</span> <span>1 por vitória</span>' : 'Ainda não sabemos onde cai';
     if (r.length && !im) b.insertAdjacentHTML('beforeend', '<img class="rb pix" src="img/icones/reborn.png" alt="">'); else if (!r.length && im) im.remove();
-    b.setAttribute('aria-label', W.itens[id].n + ': ' + (e === 2 ? 'entregue' : 'tenho ' + tem(id) + ' de ' + pede[id] + (m ? '. Cai em ' + m.h.n + ', nível ' + m.h.nv + ', cerca de ' + W.n(abates(id)) + ' abates' : '')) + (r.length ? '. O Reborn também pede' : ''));
+    b.setAttribute('aria-label', W.itens[id].n + ': ' + (e === 2 ? 'entregue' : 'tenho ' + tem(id) + ' de ' + pede[id] + (m ? '. Cai em ' + m.h.n + ', nível ' + m.h.nv + ', cerca de ' + W.n(abates(id)) + ' abates' : du ? '. Vem do chefe ' + du.d.n + ', 1 por vitória' : '')) + (r.length ? '. O Reborn também pede' : ''));
   }
   function folha(T) {
     var p = pagina[T], el = $('#p' + T), cheia = p.itens.every(function (t) { return estado(t[0]) === 2; }), b = $('[data-inteira]', el);
@@ -110,11 +113,12 @@
     p.itens.forEach(function (t) { peca(t[0]); });
   }
 
+  function semanas(id, du) { var s = Math.ceil(falta(id) / du.b.semana); return s === 1 ? 'cabe em uma semana' : 'são pelo menos ' + s + ' semanas'; }
   /* o controle: régua de 0 a 50, número e "Entregue" */
   function texto(id) {
-    var m = melhor(id), r = reborn(id), q = r.reduce(function (s, x) { return s + x[1]; }, 0), e = estado(id);
-    return (m ? '<p>' + (e === 2 ? 'Já entregue. Se precisar de mais, cai em ' : (falta(id) === 1 ? 'Falta ' : 'Faltam ') + falta(id) + ', cerca de <b>' + W.n(abates(id)) + ' abates</b> em ') + '<a href="cacadas.html#' + m.h.id + '">' + W.esc(m.h.n) + '</a> (nível ' + m.h.nv + ', um a cada ' + W.n(1 / m.media) + ' abates em média).</p>' : '<p>Ainda não sabemos onde este item cai.</p>') +
-      (r.length ? '<p>' + r.map(function (x) { return '<a href="reborn.html#' + x[0] + '">' + (x[0] === 1 ? 'Renascer' : 'O Reborn ' + x[0]) + '</a> também pede ' + x[1] + '. '; }).join('') + (e === 2 ? 'Os que você entregou não contam: junte mais ' + q + '.' : 'Junte ' + (pede[id] + q) + ' no total.') + '</p>' : '');
+    var m = melhor(id), du = W.dupla(id), r = reborn(id), q = r.reduce(function (s, x) { return s + x[1]; }, 0), e = estado(id);
+    return (m ? '<p>' + (e === 2 ? 'Já entregue. Se precisar de mais, cai em ' : (falta(id) === 1 ? 'Falta ' : 'Faltam ') + falta(id) + ', cerca de <b>' + W.n(abates(id)) + ' abates</b> em ') + '<a href="cacadas.html#' + m.h.id + '">' + W.esc(m.h.n) + '</a> (nível ' + m.h.nv + ', um a cada ' + W.n(1 / m.media) + ' abates em média).</p>' : du ? '<p>' + (e === 2 ? 'Já entregue. ' : (falta(id) === 1 ? 'Falta ' : 'Faltam ') + falta(id) + '. ') + 'Não cai em caçada: vem <b>1 por vitória</b> contra o chefe <a href="chefes.html#' + du.b.id + '">' + W.esc(du.d.n) + '</a>, que faz dupla com ' + W.esc(du.b.n) + '.' + (e === 2 ? '' : ' Com ' + du.b.semana + ' tentativas por semana, ' + semanas(id, du) + '.') + '</p>' : '<p>Ainda não sabemos onde este item cai.</p>') +
+      (r.length ? '<p>' + r.map(function (x) { return '<a href="reborn.html#' + x[0] + '">' + (x[0] === 1 ? 'Renascer' : 'O ' + W.passo(x[0])) + '</a> também pede ' + x[1] + '. '; }).join('') + (e === 2 ? 'Os que você entregou não contam: junte mais ' + q + '.' : 'Junte ' + (pede[id] + q) + ' no total.') + '</p>' : '');
   }
   function mostra(id, menos) {                                    // atualiza o controle aberto sem tirar o foco de quem está digitando
     var a = $('.ajuste'); if (!a || aberto !== id) return;

@@ -81,7 +81,7 @@
     $('#fila').innerHTML = D.chefes.map(function (b) {
       var pode = n && b.entra <= n, linha = '';
       if (n && !pode && !posta) { posta = true; linha = '<li class="divisa">Você está aqui, no nível ' + n + '</li>'; }
-      return linha + '<li class="faixa' + (n && !pode ? ' fechado' : '') + '"><span class="arte" style="background-image:url(img/chefes/' + b.arte + '.png)"></span><div class="dentro"><h2><a href="chefes.html#' + b.id + '"><span>' + esc(b.n) + '</span></a></h2>' +
+      return linha + '<li class="faixa' + (n && !pode ? ' fechado' : '') + '"><span class="arte" style="background-image:url(img/chefes/' + b.arte + '.png)"></span><div class="dentro"><h2><a href="chefes.html#' + b.id + '"><span>' + esc(W.nomeChefe(b)) + '</span></a></h2>' +
         '<p class="quando"><b>Entra no nível ' + b.entra + '</b>' + (!n ? '' : pode ? ' · <span class="sim">você já pode lutar</span>' : ' · ' + (b.entra - n === 1 ? 'falta 1 nível' : 'faltam ' + (b.entra - n) + ' níveis')) + '</p><p class="como">' + esc(b.como) + '</p>' +
         '<dl class="numeros" data-num="' + b.id + '"></dl><p class="veredito" data-ver="' + b.id + '" hidden></p>' +
         '<div class="placar" data-placar="' + b.id + '">' + contador(b) + trilha(vitorias(b.id)) + '<span class="txt">' + falta(vitorias(b.id)) + '</span></div></div></li>';
@@ -111,7 +111,7 @@
   /* ---------- tabela para comparar ---------- */
   var num = function (t, f, x) { return Object.assign({ t: t, n: 1, largo: 1, desc: 1, o: f, f: function (b) { return W.n(f(b)); } }, x || {}); };
   W.tabela($('#tabela'), { linhas: D.chefes, ordem: 1, colunas: [
-    { t: 'Chefe', o: function (b) { return b.n; }, f: function (b) { return liga(b) + '<span class="mini">Soco ' + W.n(b.soco) + ', golpe forte ' + W.n(b.forte) + ', em área ' + W.n(b.area) + '.<br>' + b.fases + ' fases, ' + b.semana + ' tentativas por semana.</span>'; } },
+    { t: 'Chefe', o: function (b) { return b.n; }, f: function (b) { return liga(b, b.dupla ? 'ou ' + esc(b.dupla.n) : '') + '<span class="mini">Soco ' + W.n(b.soco) + ', golpe forte ' + W.n(b.forte) + ', em área ' + W.n(b.area) + '.<br>' + b.fases + ' fases, ' + b.semana + ' tentativas por semana.</span>'; } },
     { t: 'Nível', n: 1, o: function (b) { return b.entra; }, f: function (b) { return '<b class="ouro">' + b.entra + '</b>'; } },
     num('Vida', function (b) { return b.hp; }), num('Dano por segundo', function (b) { return precisa(b, 1); }), num('Soco', function (b) { return b.soco; }), num('Golpe forte', function (b) { return b.forte; }), num('Golpe em área', function (b) { return b.area; }),
     num('Fases', function (b) { return b.fases; }), num('Tentativas por semana', function (b) { return b.semana; }), num('Ouro por vitória', function (b) { return b.ouro; })
@@ -124,6 +124,8 @@
     '<li><b>Morrer na arena não tem penalidade.</b> Você não perde XP nem item, então pode tentar antes de se sentir pronto.</li>' +
     '<li><b>As tentativas voltam toda segunda às 6h.</b> São ' + Math.min.apply(null, porSemana) + ' a ' + Math.max.apply(null, porSemana) + ' por semana, e cada chefe tem o seu limite.</li>' +
     '<li><b>Dá para ir em grupo de até ' + GRUPO_MAX + '.</b> A vida do chefe sobe ' + W.dec(POR_PESSOA * 100) + '% por pessoa a mais, mas o dano que cada um precisa fazer diminui. Com ' + GRUPO_MAX + ', cada um faz ' + W.dec((1 - (1 + POR_PESSOA * (GRUPO_MAX - 1)) / GRUPO_MAX) * 100, 0) + '% menos do que faria sozinho.</li>' +
+    (function (l) { return l.length ? '<li><b>' + (['', 'Um chefe tem', 'Dois chefes têm', 'Três chefes têm', 'Quatro chefes têm', 'Cinco chefes têm'][l.length] || l.length + ' chefes têm') + ' um parceiro.</b> Você escolhe contra quem lutar: ' + l.map(function (b) { return '<a href="chefes.html#' + b.id + '">' + esc(b.n) + ' ou ' + esc(b.dupla.n) + '</a>'; }).join(', ').replace(/, (?=[^,]*$)/, ' e ') + '. A força e os prêmios são iguais, e o parceiro ainda dá 1 item do Codex por vitória.</li>' : ''; })(D.chefes.filter(function (b) { return b.dupla; })) +
+    '<li><b>Dá para sair direto da caçada.</b> Se você vencer, a caçada volta sozinha.</li>' +
     '<li><b>Cada chefe tem um efeito visual raro só dele.</b> A chance é de 1 em ' + EFEITO + ' por vitória, e dá para vender por ouro enquanto você não usar.</li>' +
     medidos() +
     '<li><b>A luta não dá XP.</b> Ela paga em ouro, peças, fragmentos e bônus. Uma boa hora para lutar é quando a stamina está baixa e você não vai caçar.</li></ul><div class="selos">' + W.selo('jogo') + W.selo('tela') + '</div>';
@@ -136,6 +138,14 @@
   function tabelaGrupo(b) {
     var l = ''; for (var p = 1; p <= GRUPO_MAX; p++) { var v = veredito(b, p); l += '<tr><td class="quem">' + (p === 1 ? 'Sozinho' : p + ' pessoas') + '</td><td class="n">' + W.n(vida(b, p)) + '</td><td class="n"><b>' + W.n(precisa(b, p)) + '</b></td>' + (dps ? '<td class="n"><span class="veredito ' + v[0] + '">' + (v[0] === 'sim' ? relogio(vida(b, p) / (dps * p)) : 'não dá tempo') + '</span></td>' : '') + '</tr>'; }
     return '<table class="tabela simples"><thead><tr><th>Quem luta</th><th class="n">Vida do chefe</th><th class="n">Cada um faz, por segundo</th>' + (dps ? '<th class="n">Tempo com o seu dano</th>' : '') + '</tr></thead><tbody>' + l + '</tbody></table>';
+  }
+  /* chefe em dupla: os dois adversários lado a lado */
+  function dupla(b) {
+    var d = b.dupla; if (!d) return '';
+    var x = d.item && W.itens[d.item], pede = x && W.codexPede[x.id], mist = b.direto.mistico;
+    var lado = function (nome, look, m, extra) { return '<div>' + (look ? '<img class="pix" src="img/looks/' + look + '.png" alt="">' : '') + '<div><b>' + esc(nome) + '</b><ul>' + (m && mist ? '<li>' + m + ' ' + (/a$/.test(m) ? 'Mística' : 'Místico') + ': ' + chance(mist) + '</li>' : '') + '<li>' + extra + '</li></ul></div></div>'; };
+    return '<h2>Escolha o adversário</h2><div class="dupla-luta">' + lado(b.n, b.look, b.m, 'Os prêmios do chefe') + lado(d.n, d.look, d.m, 'Os mesmos prêmios' + (x ? ', e mais 1 <a href="itens.html#' + x.id + '">' + esc(x.n) + '</a> por vitória' : '')) + '</div>' +
+      '<div class="texto"><p>Os dois têm a mesma vida, os mesmos golpes e os mesmos prêmios. As tentativas da semana e as vitórias são somadas.' + (x && x.cx ? ' O <a href="codex.html#p' + x.cx + '">Codex, na página ' + x.cx + '</a>, pede ' + pede + ' ' + esc(x.n) + ': com ' + b.semana + ' tentativas, são pelo menos ' + Math.ceil(pede / b.semana) + ' semanas.' : '') + '</p></div>';
   }
   function chance(c) { return W.pct(c * 100); }
   function cada(c) { return c >= 1 ? 'toda vitória' : W.dec(1 / c, 1 / c < 10 ? 1 : 0) + ' vitórias'; }
@@ -153,8 +163,9 @@
     var mis = D.missoes.filter(function (m) { return new RegExp('chefe ' + b.n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(m.d); });
     var estado = !n ? '' : b.entra > n ? (b.entra - n === 1 ? 'Falta 1 nível' : 'Faltam ' + (b.entra - n) + ' níveis') + ' para você entrar.' : 'No nível ' + n + ' você já pode lutar.';
     return W.volta('Todos os chefes') +
-      '<div class="palco chefe"><span class="arte" style="background-image:url(img/chefes/' + b.arte + '.png)"></span>' + (b.look ? '<figure class="na-luta"><img class="pix" src="img/looks/' + b.look + '.png" alt=""><figcaption>Na luta</figcaption></figure>' : '') + '<div class="quem"><h1>' + esc(b.n) + '</h1><p><b class="ouro">Entra no nível ' + b.entra + '</b>' + (estado ? '. ' + estado : '') + '</p><p>' + esc(b.como) + '</p>' + (cura ? '<p>Ele se cura durante a luta. Leve mais dano do que o mínimo da tabela.</p>' : '') + '</div>' + '</div>' +
+      '<div class="palco chefe"><span class="arte" style="background-image:url(img/chefes/' + b.arte + '.png)"></span>' + (b.look ? '<figure class="na-luta"><img class="pix" src="img/looks/' + b.look + '.png" alt=""><figcaption>Na luta</figcaption></figure>' : '') + '<div class="quem"><h1>' + esc(W.nomeChefe(b)) + '</h1><p><b class="ouro">Entra no nível ' + b.entra + '</b>' + (estado ? '. ' + estado : '') + '</p><p>' + esc(b.como) + '</p>' + (cura ? '<p>Ele se cura durante a luta. Leve mais dano do que o mínimo da tabela.</p>' : '') + '</div>' + '</div>' +
       '<dl class="fatos quatro"><div><dt>Vida</dt><dd>' + W.n(b.hp) + '</dd></div><div><dt>Dano por segundo mínimo</dt><dd>' + W.n(precisa(b, 1)) + ' <small>em ' + relogio(b.tempo) + '</small></dd></div><div><dt>Fases da luta</dt><dd>' + b.fases + (b.limiar && b.limiar.length ? ' <small>muda com ' + b.limiar.map(function (l) { return W.dec(l * 100, 0) + '%'; }).join(', ') + ' da vida</small>' : '') + '</dd></div><div><dt>Tentativas por semana</dt><dd>' + b.semana + '</dd></div><div><dt>Soco</dt><dd>' + W.n(b.soco) + '</dd></div><div><dt>Golpe forte</dt><dd>' + W.n(b.forte) + '</dd></div><div><dt>Golpe em área</dt><dd>' + W.n(b.area) + '</dd></div><div><dt>Ouro por vitória</dt><dd>' + W.n(b.ouro) + '</dd></div></dl>' +
+      dupla(b) +
       '<section class="painel vitorias"><div><h2>Suas vitórias</h2><p class="nota">No jogo, a conta fica na Central Z, aba Chefes. O que você marcar aqui fica só neste navegador.</p><div class="linha">' + contador(b) + '</div></div><div id="progresso">' + progresso(b) + '</div></section>' +
       '<h2>Quanto dano você precisa fazer</h2><div class="junto-luta"><label for="dps2">Seu dano por segundo</label><span class="campo num dps"><input id="dps2" type="text" inputmode="numeric" autocomplete="off" placeholder="se souber" value="' + (dps ? W.n(dps) : '') + '"></span></div><div id="grupo">' + tabelaGrupo(b) + '</div>' + medida(b) +
       '<p class="nota">A luta dura até ' + relogio(b.tempo) + '. A conta divide o dano por igual entre as pessoas' + (cura ? ' e não inclui a cura do chefe' : '') + '.' + (W.resiste(b) === null ? '' : W.resiste(b) ? ' O ' + esc(b.n) + ' ' + W.resTexto(W.resiste(b)) + ' do dano, então a magia tira menos do que a janela dela mostra.' : ' Ele não resiste: o dano da magia entra inteiro.') + '</p>' +
@@ -168,7 +179,8 @@
       (d.peca ? linhaPremio(pecaFig('body'), 'Peça de equipamento do tier ' + b.T, 'Raridade até ' + esc(b.ate), chance(d.peca), cada(d.peca)) : '') +
       acc.map(function (p) { return '<tr><td class="nome">' + W.liga.item(p.id, bonusDe(p)) + '</td><td class="n">' + chance(d.acc / acc.length) + '</td><td class="n largo">' + cada(d.acc / acc.length) + '</td></tr>'; }).join('') +
       (d.arma ? linhaPremio(pecaFig('weapon'), 'Arma do tier ' + b.T, 'Raridade até ' + esc(b.ate), chance(d.arma), cada(d.arma)) : '') +
-      (d.mistico ? linhaPremio(pecaFig('body'), 'Peça Mística', 'A raridade mais alta', chance(d.mistico), cada(d.mistico)) : '') +
+      (d.mistico ? linhaPremio(pecaFig('body'), 'Peça Mística', b.dupla && b.m && b.dupla.m ? b.m + ' contra ' + esc(b.n) + '. ' + b.dupla.m + ' contra ' + esc(b.dupla.n) : 'A raridade mais alta', chance(d.mistico), cada(d.mistico)) : '') +
+      (b.dupla && b.dupla.item ? premioItem(b.dupla.item, 'Item do Codex. Só na luta contra ' + esc(b.dupla.n), 'sempre 1', cada(1)) : '') +
       '</tbody></table><p class="nota">Ainda tem o efeito visual raro do ' + esc(b.n) + ((LUTAS[b.id] || {}).efeito ? ', a ' + esc(LUTAS[b.id].efeito) : '') + ', com 1 chance em ' + EFEITO + ' por vitória.</p>' +
       (custo ? '<h2>O que dá para forjar com os fragmentos dele</h2><div class="texto"><p>As ' + armas.length + ' armas dele só existem na forja. O acessório também pode cair na luta.' + (t ? ' Para usar, você precisa do nível ' + t.nv + '.' : '') + '</p></div><table class="tabela simples"><thead><tr><th>Item</th><th class="largo">Quem usa</th><th class="n">Fragmentos</th><th class="n largo">Vitórias, em média</th></tr></thead><tbody>' +
         acc.map(function (p) { return '<tr><td class="nome">' + W.liga.item(p.id, bonusDe(p)) + '</td><td class="largo">Todos</td>' + precisaFrag(custo[0]) + '</tr>'; }).join('') +

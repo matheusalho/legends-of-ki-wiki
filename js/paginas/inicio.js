@@ -32,13 +32,14 @@
   function marcos() {
     var g = W.guerreiro(), l = [], poe = function (nv, fig, nome, sub, url) { if (nv > nivel) l.push([nv, fig, nome, sub, url]); };
     (g ? D.formas[g] || [] : []).forEach(function (f) { if (f.fase === 'Fase 1') poe(f.nv, W.img('looks/' + f.look + '.png', 38), 'Forma ' + f.forma + ' do ' + g, 'Poder de ki ' + W.dec(f.ki) + '. Evolua no botão Perfil', 'guerreiros.html#' + W.slug(g));
-      if (f.fase === 'Ultra God') poe(f.nv, W.img('looks/' + f.look + '.png', 38), 'Ultra God do ' + g, 'Com o NPC Ultra God, depois do último Reborn', 'guerreiros.html#' + W.slug(g)); });
+      if (f.fase === 'Ultra God') poe(f.nv, W.img('looks/' + f.look + '.png', 38), 'Ultra God do ' + g, 'No botão Reborn, depois do último passo', 'guerreiros.html#' + W.slug(g)); });
     D.chefes.forEach(function (b) { poe(b.entra, W.chefeImg(b.id, 38), 'Chefe ' + b.n, W.n(b.ouro) + ' de ouro por vitória', 'chefes.html#' + b.id); });
     D.tiers.forEach(function (t) { poe(t.nv, '<span class="fig"><img class="pix" src="' + W.icone('forja') + '" alt=""></span>', 'Peças ' + t.fam, 'Equipamento do tier ' + t.T, 'oficina.html'); });
     D.pocoes.forEach(function (p) { poe(p.nv, W.img('itens/' + p.cid + '.png', 34), p.n, 'Recupera ' + W.n(p.cura) + ' de ' + p.o, 'itens.html#pocoes'); });
     D.imbuements.graus.forEach(function (x, k) { poe(x[1], '<span class="fig"><img class="pix" src="' + W.icone('imbuements') + '" alt=""></span>', 'Imbuement ' + x[0], W.maiusc(W.imbueBonus(k)), 'imbuements.html'); });
     poe(20, '<span class="fig"><img class="pix" src="' + W.icone('guilda') + '" alt=""></span>', 'Guilda e torneio', 'Você já pode fundar uma guilda e lutar no torneio', 'cidade.html');
     poe(50, '<span class="fig"><img class="pix" src="' + W.icone('bless') + '" alt=""></span>', 'A morte deixa de ser protegida', 'Compre as bênçãos antes de testar mapa novo', 'guia.html#morte');
+    if (D.regras.liga) poe(D.regras.liga.nv, '<span class="fig"><img class="pix" src="' + W.icone('liga') + '" alt=""></span>', 'Liga Z', D.regras.liga.lutas + ' lutas por dia contra o lutador de outros jogadores', 'cidade.html#liga');
     poe(D.reborn.passos[0].nv, '<span class="fig"><img class="pix" src="' + W.icone('reborn') + '" alt=""></span>', 'Reborn', 'Dá para renascer. Comece a juntar os itens antes', 'reborn.html');
     l.sort(function (a, b) { return a[0] - b[0]; });
     $('#marcos').innerHTML = l.slice(0, 7).map(function (x) { return '<li><span class="nv">' + x[0] + '</span>' + x[1] + '<span><a class="elo" href="' + x[4] + '">' + W.esc(x[2]) + '</a><small>' + W.esc(x[3]) + '</small></span></li>'; }).join('') || '<li><span></span><span></span><span>Você já passou de todos os marcos que conhecemos.</span></li>';

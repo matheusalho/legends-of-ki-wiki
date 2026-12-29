@@ -71,12 +71,12 @@
   }
   function quando(f) {
     if (f.fase === 'Reborn') {
-      var ps = D.reborn.passos, meus = T.fs.filter(function (x) { return x.fase === 'Reborn'; }), p = ps[f.forma - 1];
+      var ps = D.reborn.passos.filter(function (p) { return !p.ug; }), meus = T.fs.filter(function (x) { return x.fase === 'Reborn'; }), p = ps[f.forma - 1];
       var certo = meus.length === ps.length && p && (f.nv === null || p.nv === f.nv);              // só liga ao passo quando as listas batem
       if (f.nv === null) return 'Vem ao renascer. O nível volta a 1 e você ganha +' + W.n(D.reborn.vida_ki) + ' de vida e de ki para sempre. <a href="reborn.html' + (certo ? '#' + p.n : '') + '">O que juntar para renascer</a>';
       return 'A partir do nível ' + f.nv + ', depois de renascer. Pede itens e ouro. <a href="reborn.html' + (certo ? '#' + p.n : '') + '">O que juntar para esta forma</a>';
     }
-    if (f.fase === 'Ultra God') return 'A partir do nível ' + f.nv + ', com o NPC Ultra God.';
+    if (f.fase === 'Ultra God') return 'A partir do nível ' + f.nv + ', no botão Reborn, depois do último passo. Você mantém o nível. <a href="reborn.html#10">O que juntar para o Ultra God</a>';
     return 'A partir do nível ' + f.nv + '. Evolua de graça no botão Perfil, em “Evoluir agora”.';
   }
   function mostra(i, efeito) {                                   // põe a forma i no palco

@@ -17,9 +17,9 @@
   var quem = function () { return W.guerreiro() || 'Goku'; };
   var formas = function (g, fase) { return (D.formas[g] || []).filter(function (f) { return f.fase === fase; }); };
   /* a forma que o passo dá. Quem tem menos formas não passa por todos os passos: o nível é que casa um com o outro */
-  var forma = function (g, p) { return formas(g, 'Reborn').filter(function (f) { return p.n === 1 ? !f.nv : f.nv === p.nv; })[0] || null; };
+  var forma = function (g, p) { if (p.ug) return formas(g, 'Ultra God')[0] || null; return formas(g, 'Reborn').filter(function (f) { return p.n === 1 ? !f.nv : f.nv === p.nv; })[0] || null; };
   var passosDe = function (g) { return P.filter(function (p) { return forma(g, p); }); };
-  var nome = function (p) { var f = forma(quem(), p); return p.n === 1 ? 'Renascer' : 'Reborn ' + (f ? f.forma : p.n); };
+  var nome = function (p) { var f = forma(quem(), p); return p.ug ? 'Ultra God' : p.n === 1 ? 'Renascer' : 'Reborn ' + (f ? f.forma : p.n); };
   var proximo = function () { return passosDe(quem()).filter(function (p) { return p.n > feito(); })[0] || null; };
   var passo = function (n) { return P.filter(function (p) { return p.n === +n; })[0] || null; };
   var img = function (f) { return '<img class="pix" src="img/looks/' + f.look + '.png" alt="">'; };
@@ -78,10 +78,11 @@
   function desenhaPasso() {
     var p = sel, g = quem(), f = forma(g, p), l = passosDe(g), i = l.indexOf(p), ant = p.n === 1 ? formas(g, 'Fase 1').pop() : i > 0 ? forma(g, l[i - 1]) : null, cx = p.itens.filter(function (t) { return W.itens[t[0]].cx; }), n = W.nivel(), h = '';
     var nivel = p.n === 1 ? (n ? (n < p.nv ? (p.nv - n === 1 ? 'falta ' : 'faltam ') + W.plural(p.nv - n, 'nível', 'níveis') : n > R.nivel_max ? 'o seu nível já passou do limite' : 'seu nível já serve') : 'uma vez só') : feito() && n ? (n < p.nv ? (p.nv - n === 1 ? 'falta ' : 'faltam ') + W.plural(p.nv - n, 'nível', 'níveis') : 'seu nível já serve') : 'depois de renascer';
-    h += '<div><h2 id="passo-t" tabindex="-1">' + (p.n === 1 ? 'Para renascer, junte isto' : f ? 'Para o ' + nome(p) + (f.forma !== p.n ? ' <small>(na lista do jogo, Reborn ' + p.n + ')</small>' : '') + ', junte isto' : 'O que pede a forma do nível ' + p.nv) + '</h2>' +
+    h += '<div><h2 id="passo-t" tabindex="-1">' + (p.n === 1 ? 'Para renascer, junte isto' : f ? 'Para o ' + nome(p) + (f.forma !== p.n && !p.ug ? ' <small>(na lista do jogo, Reborn ' + p.n + ')</small>' : '') + ', junte isto' : 'O que pede a forma do nível ' + p.nv) + '</h2>' +
       (f ? '' : '<p class="dica">O ' + g + ' não passa por aqui: ele não tem a forma do nível ' + p.nv + '. ' + (function (l) { return l.length ? 'Este passo é de ' + l.join(', ').replace(/, ([^,]*)$/, ' e $1') : 'Ainda não sabemos de quem é este passo'; })(Object.keys(D.formas).filter(function (x) { return forma(x, p); })) + '.</p>') +
+      (p.ug && R.ultra ? '<p class="dica">É o passo depois do último Reborn, na mesma janela do botão Reborn. <b>Você mantém o nível</b> e ganha +' + W.n(R.ultra.vida_ki) + ' de vida e de ki, para sempre.</p>' : '') +
       '<dl class="fatos"><div><dt>Nível</dt><dd>' + (p.n === 1 ? p.nv + ' a ' + R.nivel_max : p.nv) + '<small>' + nivel + '</small></dd></div><div><dt>Ouro</dt><dd>' + (p.ouro ? W.n(p.ouro) + '<small>o jogo gasta na hora</small>' : 'Ainda não sabemos') + '</dd></div><div><dt>Itens prontos</dt><dd id="pronto"></dd></div></dl>' +
-      (cx.length ? '<p class="dica cuidado"><b>' + cx.length + ' destes itens também são do Codex.</b> O Codex destrói os ' + codexPede[cx[0][0]] + ' que você entrega, e o que você entregou lá não conta aqui. Junte para os dois antes de gastar.</p>' : '') +
+      (cx.length ? '<p class="dica cuidado"><b>' + cx.length + (cx.length === 1 ? ' destes itens também é' : ' destes itens também são') + ' do Codex.</b> O Codex destrói os ' + codexPede[cx[0][0]] + ' que você entrega, e o que você entregou lá não conta aqui. Junte para os dois antes de gastar.</p>' : '') +
       '<ul class="falta">' + p.itens.map(function (t) {
         var id = t[0], q = t[1], x = W.itens[id];
         return '<li data-l="' + id + '" data-q="' + q + '">' + W.liga.item(id, '', 40) + '<p class="onde">' + lugares(id, p) + linhaCodex(id, q) + '</p><label class="campo num"><span class="fora">Quantos ' + W.esc(x.n) + ' tenho na mochila</span><input type="number" inputmode="numeric" min="0" max="99999" data-num="' + id + '"> de ' + q + '</label><button type="button" class="chip tenho" data-tudo="' + id + '">Já tenho</button><div class="barra"><i></i></div></li>';
@@ -154,14 +155,14 @@
     var rot = function (f) { return f === ult ? 'Forma ' + f.forma + ', antes de renascer' : f.fase === 'Reborn' ? (f.forma === 1 ? 'Renascido' : 'Reborn ' + f.forma) : 'Ultra God'; };
     var passa = function (k) { return rs.filter(function (f) { return f[k] > ult[k]; })[0]; }, pk = passa('ki'), pg = golpe && passa(golpe);
     $('#muda-n').innerHTML = '<p>Ao renascer você volta ao nível 1 e ganha ' + W.n(R.vida_ki) + ' de vida e de ki máximos, para sempre. O poder de ki do ' + g + ' ' + (rs[0].ki < ult.ki ? 'cai' : 'vai') + ' de ' + W.dec(ult.ki) + ' para ' + W.dec(rs[0].ki) + (golpe ? ', e o ' + rotG + ', de ' + W.dec(ult[golpe]) + ' para ' + W.dec(rs[0][golpe]) : '') + (golpe ? '. Os dois voltam' : '. Ele volta') + ' a subir nos passos seguintes.' + '</p>' +
-      '<p>' + (pk ? 'O poder de ki passa o da forma antiga no Reborn ' + pk.forma + ' (nível ' + pk.nv + ')' : '') + (golpe && pg ? ', e o golpe, no Reborn ' + pg.forma + ' (nível ' + pg.nv + ')' : '') + '.' + (ug.length ? ' Depois do último passo ainda existe a forma Ultra God, no nível ' + ug[0].nv + ', com o NPC Ultra God.' : '') + '</p>';
+      '<p>' + (pk ? 'O poder de ki passa o da forma antiga no Reborn ' + pk.forma + ' (nível ' + pk.nv + ')' : '') + (golpe && pg ? ', e o golpe, no Reborn ' + pg.forma + ' (nível ' + pg.nv + ')' : '') + '.' + (ug.length ? ' O último passo é o <a href="#10">Ultra God</a>, no nível ' + ug[0].nv + (R.ultra ? ': você mantém o nível e ganha mais ' + W.n(R.ultra.vida_ki) + ' de vida e de ki' : '') + '.' : '') + '</p>';
     var barra = function (v, m) { return W.dec(v) + '<div class="barra"><i style="width:' + Math.max(1, v / m * 100) + '%"></i></div>'; };
     $('#muda').innerHTML = '<table class="tabela simples quadro"><thead><tr><th>Forma do ' + g + '</th><th class="n">Nível</th><th>Poder de ki</th>' + (golpe ? '<th>' + rotG.charAt(0).toUpperCase() + rotG.slice(1) + '</th>' : '') + '</tr></thead><tbody>' + tudo.map(function (f) {
       return '<tr' + (f === ult ? ' class="base"' : '') + '><td class="nome"><span class="elo">' + W.img('looks/' + f.look + '.png', 52) + '<span>' + rot(f) + '</span></span></td><td class="n">' + (f.nv || 1) + '</td><td>' + barra(f.ki, mk) + '</td>' + (golpe ? '<td>' + barra(f[golpe], mg) + '</td>' : '') + '</tr>';
     }).join('') + '</tbody></table><p class="nota">Os números valem para comparar uma forma com a outra. ' + (R.conferido && R.conferido.guerreiro === g ? 'O poder de ki do Reborn ' + R.conferido.de + ' ao ' + R.conferido.ate + ' foi conferido dentro do jogo. ' : '') + 'Todas as formas do ' + g + ' estão na <a href="guerreiros.html#' + W.slug(g) + '">página dele</a>.</p>';
   }
   function desenhaAntes() {
-    var g = quem(), ult = formas(g, 'Fase 1').pop(), ms = D.missoes.filter(function (m) { return /reborn/i.test(m.d + m.n); }), menos = passosDe(g).length < P.length;
+    var g = quem(), ult = formas(g, 'Fase 1').pop(), ms = D.missoes.filter(function (m) { return /reborn/i.test(m.d + m.n); }), menos = passosDe(g).length < P.length, so = function (l) { return l.filter(function (p) { return !p.ug; }).length; };
     var t1 = D.tiers[0], t5 = D.tiers.filter(function (x) { return x.nv <= P[0].nv; }).pop(), linha = D.guerreiros[g].linha;
     var soma = function (T) { return D.itens.filter(function (x) { return x.t === T && x.ln === linha && !x.ch; }).reduce(function (s, x) { return s + (x.ar || 0); }, 0); }, velha = soma(t5.T) * .4, nova = soma(t1.T);
     var golpes = (D.magias[g] || []).filter(function (m) { return m.tipo === 'ataque' && m.nv <= 50; }).sort(function (a, b) { return a.nv - b.nv; });
@@ -175,7 +176,7 @@
       '<li>Depois de renascer, os outros passos mantêm o nível e mudam o guerreiro na hora. O <a href="imbuements.html">Imbuement</a> também não perde tempo neles.</li>' +
       '<li>No ranking por nível, quem fez Reborn fica acima de quem não fez.</li>' +
       (ms.length ? '<li>Missões ligadas ao Reborn: ' + ms.map(function (m) { return '<a href="missoes.html#' + m.id + '">' + W.esc(m.n) + '</a>'; }).join(' e ') + '.</li>' : '') + '</ul>' +
-      (menos ? '<p class="dica">O ' + g + ' tem ' + passosDe(g).length + ' formas no Reborn, uma a menos que outros guerreiros. A lista de itens que o jogo publica é a de ' + P.length + ' passos, então aqui cada forma foi casada com o pedido do mesmo nível. Do nível 400 em diante, confira na janela Reborn antes de gastar.</p>'.replace('Do nível 400 em diante', 'Do nível ' + depoisDoBuraco(g) + ' em diante') : '');
+      (menos ? '<p class="dica">O ' + g + ' tem ' + so(passosDe(g)) + ' formas no Reborn, uma a menos que outros guerreiros. A lista de itens que o jogo publica é a de ' + so(P) + ' passos, então aqui cada forma foi casada com o pedido do mesmo nível. Do nível 400 em diante, confira na janela Reborn antes de gastar.</p>'.replace('Do nível 400 em diante', 'Do nível ' + depoisDoBuraco(g) + ' em diante') : '');
   }
   function depoisDoBuraco(g) { var b = P.filter(function (p) { return !forma(g, p); })[0]; return (passosDe(g).filter(function (p) { return p.n > b.n; })[0] || b).nv; }
   /* o que fica: a conta da vida, com o exemplo do fixo.json */

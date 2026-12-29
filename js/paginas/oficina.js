@@ -168,8 +168,8 @@
     var tot = function (o) { return ks.reduce(function (s, k) { return s + (o.q[k] || 0); }, 0); };
     l.sort(function (a, b) { return tot(b) - tot(a) || a.x.n.localeCompare(b.x.n); });
     $('#forja-tabela').innerHTML = '<table class="tabela forja"><thead><tr><th>Item do Codex</th>' + ks.map(function (k) { return '<th class="n">+' + k + '</th>'; }).join('') + '<th class="n largo">Os 5 sem falhar</th></tr></thead><tbody>' + l.map(function (o) {
-      var h = W.ondeCai(o.x.id)[0], tem = +(c[o.x.id]) || 0;
-      return '<tr><td class="nome">' + W.liga.item(o.x.id, (h ? 'Cai em ' + esc(h.h.n) : '') + (tem >= W.codexPede[o.x.id] ? '. Já entregue no Codex' : tem ? '. Você marcou ' + tem + ' de ' + W.codexPede[o.x.id] : '')) + '</td>' + ks.map(function (k) { return o.q[k] ? '<td class="n">' + o.q[k] + '</td>' : '<td class="n vazia">–</td>'; }).join('') + '<td class="n largo"><b class="ouro">' + tot(o) + '</b></td></tr>';
+      var h = W.ondeCai(o.x.id)[0], du = W.dupla(o.x.id), tem = +(c[o.x.id]) || 0;
+      return '<tr><td class="nome">' + W.liga.item(o.x.id, (h ? 'Cai em ' + esc(h.h.n) : du ? 'Do chefe ' + esc(du.d.n) + ', 1 por vitória' : '') + (tem >= W.codexPede[o.x.id] ? '. Já entregue no Codex' : tem ? '. Você marcou ' + tem + ' de ' + W.codexPede[o.x.id] : '')) + '</td>' + ks.map(function (k) { return o.q[k] ? '<td class="n">' + o.q[k] + '</td>' : '<td class="n vazia">–</td>'; }).join('') + '<td class="n largo"><b class="ouro">' + tot(o) + '</b></td></tr>';
     }).join('') + '</tbody></table><div class="dica cuidado">O <a href="codex.html#p' + S.T + '">Codex</a> pede ' + D.codex[0].itens[0][1] + ' de cada um destes itens. Entregue lá primeiro e forje com o que sobrar.</div>';
   }
 
