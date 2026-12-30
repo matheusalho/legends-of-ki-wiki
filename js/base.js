@@ -276,6 +276,14 @@
     var l = f.cacadas.filter(function (x) { return W.cacadas[x.id]; }).map(function (x) { var h = W.cacadas[x.id]; return { h: h, pm: x.por_minuto, xph: x.xph, ouro: x.ouro, vida: x.vida, min: x.min, base: h.xp * x.por_minuto * 60 }; }).sort(function (p, q) { return q.xph - p.xph; });
     return l.length ? { f: f, l: l, com: f.com.join(', ').replace(/, ([^,]*)$/, ' e $1') } : null;
   };
+  /* as medidas do nivel 600 ao 800 (fixo.json, medidas.alto), na mesma ordem */
+  W.alto = function () {
+    var f = (D.medidas || {}).alto; if (!f) return null;
+    var l = f.cacadas.filter(function (x) { return W.cacadas[x.id]; }).map(function (x) { return { h: W.cacadas[x.id], pm: x.por_minuto, xph: x.xph, ouro: x.moedas, vida: x.vida, min: x.min, reborn: x.reborn, modo: x.modo || 'Insano', curta: !!x.curta }; }).sort(function (p, q) { return q.xph - p.xph; });
+    return l.length > 1 ? { f: f, l: l, com: f.com.join(', ').replace(/, ([^,]*)$/, ' e $1') } : null;
+  };
+  /* 140 -> '2 h 20 min' */
+  W.duracao = function (m) { var h = Math.floor(m / 60), r = Math.round(m % 60); return (h ? h + ' h' + (r ? ' ' : '') : '') + (r || !h ? r + ' min' : ''); };
   /* o nome de um passo do Reborn; o último é o Ultra God */
   W.passo = function (n) { var p = D.reborn.passos.filter(function (x) { return x.n === n; })[0]; return p && p.ug ? 'Ultra God' : n === 1 ? 'Renascer' : 'Reborn ' + n; };
   /* item do Codex que só vem do parceiro de um chefe: devolve { b: o chefe, d: a dupla } */
@@ -360,7 +368,7 @@
     [['Bênçãos e morte', 'guia.html#morte', 'bless', 'morrer blessing kibito perda xp'], ['Stamina', 'guia.html#stamina', 'cacadas', 'energia 24 horas recuperar'], ['Barra de ações', 'guia.html#barra', 'personagem', 'condição cura'],
       ['Caçar em grupo', 'guia.html#grupo', 'party', 'time profissão'], ['Faixas de 1 hora (Bands)', 'itens.html#faixas', 'comercio', 'band anel karin ouro fragmento velocidade dano'], ['Liga Z', 'cidade.html#liga', 'liga', 'pvp luta temporada coins medalha troféu ranking'], ['Ultra God', 'reborn.html#10', 'reborn', 'nível 800 depois do reborn 9'], ['Chefes em dupla', 'chefes.html', 'ranking', 'champa furie cell golden freeza buutenks evil janemba parceiro'], ['Poções da barra', 'itens.html#pocoes', '*itens/' + D.pocoes[0].cid, 'poção vida ki senzu'], ['O que vender', 'itens.html#vender', 'moeda', 'ouro npc loot leilão depot'],
       ['Qual caçada rende mais XP', 'cacadas.html#ritmo', 'cacadas', 'melhor mapa por hora abates por minuto upar subir nível'],
-      ['Onde caçar depois do nível 400', 'cacadas.html#ritmo-400', 'cacadas', 'explosion insano xp por hora melhor caçada turles'], ['Barra do nível 400', 'magias.html#barra-400', 'personagem', 'explosion ki surge poção condição insano'],
+      ['Onde caçar depois do nível 400', 'cacadas.html#ritmo-400', 'cacadas', 'explosion insano xp por hora melhor caçada turles'], ['Onde caçar do nível 600 ao 800', 'cacadas.html#ritmo-600', 'cacadas', 'insano xp por hora ouro por hora melhor caçada elite espacial gamma 1 space soldier granolah'], ['Barra do nível 400', 'magias.html#barra-400', 'personagem', 'explosion ki surge poção condição insano'],
       ['Qual barra de magias usar', 'magias.html#qual-barra', 'personagem', 'conjunto bicho forte muita vida abates por minuto condição'],
       ['Conta VIP e poção de XP', 'bonus-xp.html', 'vip', 'poção dragon coins'], ['Conquistas', 'missoes.html#conquistas', 'diaria', 'título pontos missão'], ['Quem é quem na cidade', 'cidade.html#moradores', 'guilda', 'npc mapa'],
       ['Torneios', 'cidade.html#torneio', 'ranking', 'locutor arena'], ['Treino', 'cidade.html#treino', 'personagem', 'popo habilidade'], ['Casas', 'cidade.html#casas', 'centralz', 'aluguel leilão'], ['Guilda', 'cidade.html#guilda', 'guilda', 'yamcha pontos'],

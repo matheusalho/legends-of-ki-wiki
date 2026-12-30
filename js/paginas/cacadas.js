@@ -79,6 +79,31 @@
       (f.barra ? '<p><a href="magias.html#barra-400">Ver a barra de magias que ele usou</a></p>' : '');
     $('#forte-s').innerHTML = W.selo('medido');
   })();
+  /* ---------- do nível 600 ao 800 ---------- */
+  var ALTO = W.alto();
+  (function () {
+    if (!ALTO || MED.length < 2) return;
+    var f = ALTO.f, l = ALTO.l, a = l[0], elo = function (h) { return '<a href="#' + h.id + '">' + W.esc(h.n) + '</a>'; }, rb = l.map(function (x) { return x.reborn; });
+    var rica = l.slice().sort(function (p, q) { return q.ouro - p.ouro; })[0], fraca = l.filter(function (x) { return x.h.nv > a.h.nv && x.h.mon.length === 1 && x.h.hp > a.h.hp * 3; }).sort(function (p, q) { return p.pm - q.pm; })[0], menor = l.slice().sort(function (p, q) { return p.vida - q.vida; })[0];
+    var curtas = l.filter(function (x) { return x.curta; }), ar = f.area && W.cacadas[f.area.cacada] && f.area;
+    $('#ritmo-600').hidden = false;
+    $('#alto-h').textContent = 'Do nível ' + f.nv + ' ao ' + f.fim;
+    $('#alto-t').innerHTML = '<p>Este é o resultado de um ' + f.guerreiro + ', do nível ' + f.de + ' ao ' + f.ate + ', com ' + ALTO.com + '. O Reborn dele foi do ' + Math.min.apply(null, rb) + ' ao ' + Math.max.apply(null, rb) + ', e o equipamento melhorou no caminho. Por isso, trate uma diferença pequena como empate.</p><p>A XP <b>já vem com os bônus dele</b>. O ouro são só as moedas que caem, sem descontar as poções.</p>';
+    $('#alto-l').innerHTML = '<table class="tabela simples"><thead><tr><th>Caçada</th><th class="n largo">Vida dos bichos</th><th class="n largo">Abates por minuto</th><th class="n">XP por hora</th><th class="n largo">Moedas por hora</th><th class="n largo">Menor vida no teste</th></tr></thead><tbody>' + l.map(function (x) {
+      return '<tr><td class="nome">' + W.liga.cacada(x.h.id, 'Nível ' + x.h.nv + ', ' + x.modo + ', ' + W.duracao(x.min) + ' de teste') + '<span class="mini">' + W.dec(x.pm, 0) + ' por minuto, ' + W.curto(x.ouro) + ' em moedas por hora</span></td><td class="n largo">' + W.n(x.h.hp) + '</td><td class="n largo">' + W.dec(x.pm, 0) + '</td><td class="n"><b class="ouro">' + W.curto(x.xph) + '</b></td><td class="n largo">' + W.curto(x.ouro) + '</td><td class="n largo">' + x.vida + '%</td></tr>';
+    }).join('') + '</tbody></table>';
+    $('#alto-n').innerHTML = '<p><b>Para XP, ' + elo(a.h) + '.</b> O nível dela é só ' + a.h.nv + ', mas os bichos têm pouca vida e caem rápido: ' + W.dec(a.pm, 0) + ' por minuto.' + (fraca ? ' Em ' + elo(fraca.h) + ', de nível ' + fraca.h.nv + ', cada um tem quase ' + Math.ceil(fraca.h.hp / a.h.hp) + ' vezes essa vida, e caíram ' + W.dec(fraca.pm, 0) + '.' : '') + '</p>' +
+      (rica !== a ? '<p><b>Para ouro, ' + elo(rica.h) + '.</b> Foram ' + mi(rica.ouro) + ' em moedas por hora, contra ' + mi(a.ouro) + ' em ' + elo(a.h) + '. A XP ficou só ' + Math.round((1 - rica.xph / a.xph) * 100) + '% menor.</p>' : '') +
+      '<p><b>As de XP menor valem pelo item que você procura.</b> Fique de olho na vida: em ' + elo(menor.h) + ' ela desceu até ' + menor.vida + '%.</p>' +
+      (ar ? '<p><b>A área maior ajudou um pouco.</b> No meio do teste, ele pôs numa peça o bônus que aumenta a área da ' + W.esc(ar.magia) + ' em 1 quadrado. Em ' + elo(W.cacadas[ar.cacada]) + ', os abates foram de ' + W.dec(ar.antes, 0) + ' para ' + W.dec(ar.depois, 0) + ' por minuto, uns ' + Math.round((ar.depois / ar.antes - 1) * 100) + '% a mais.</p>' : '') +
+      (curtas.length ? '<p>A medida de ' + curtas.map(function (x) { return elo(x.h) + ' durou só ' + W.plural(x.min, 'minuto', 'minutos'); }).join(', e a de ') + '. Ela vale só como indício.</p>' : '');
+    $('#alto-s').innerHTML = W.selo('medido');
+    $('#forte-n').insertAdjacentHTML('beforeend', '<p><a href="#ritmo-600">Ver as caçadas do nível ' + f.nv + ' ao ' + f.fim + '</a></p>');
+  })();
+  function medidaAlto(id) {
+    var x = ALTO && ALTO.l.filter(function (m) { return m.h.id === +id; })[0], f = ALTO && ALTO.f; if (!x) return '';
+    return '<p class="nota">Num teste do nível ' + f.nv + ' ao ' + f.fim + ', um ' + f.guerreiro + ' no Reborn ' + x.reborn + ' derrubou <b>' + W.dec(x.pm, 0) + ' por minuto</b> aqui, no ' + x.modo + '. Foram ' + mi(x.xph) + ' de XP e ' + mi(x.ouro) + ' em moedas por hora, com ' + ALTO.com + '. A vida nunca ficou abaixo de ' + x.vida + '%.' + (x.curta ? ' A medida foi curta, então vale só como indício.' : '') + ' <a href="#ritmo-600">Comparar com as outras do nível ' + f.nv + ' ao ' + f.fim + '</a></p>';
+  }
   function medidaForte(id) {
     var x = FORTE && FORTE.l.filter(function (m) { return m.h.id === +id; })[0], f = FORTE && FORTE.f; if (!x) return '';
     return '<p class="nota">Com a ' + W.esc(f.magia) + ', do nível ' + f.de + ' ao ' + f.ate + ', no Insano, foram <b>' + x.pm + ' abates por minuto</b>, ' + mi(x.xph) + ' de XP e ' + mi(x.ouro) + ' de ouro por hora. Ele estava com ' + FORTE.com + '. A vida nunca ficou abaixo de ' + x.vida + '%. <a href="#ritmo-400">Comparar com as outras do nível ' + f.nv + '</a></p>';
@@ -101,7 +126,7 @@
       '<div class="palco"><div class="quem"><h1>' + W.esc(h.n) + '</h1><p><b class="ouro">Nível ' + h.nv + '</b> · ' + W.esc(h.reg) + '</p>' + (estado ? '<p>' + estado + '</p>' : '') + '</div><div class="bonecos">' +
       h.mon.map(function (b) { var x = W.bichos[b]; return '<a href="bestiario.html#' + b + '"><img class="pix" src="img/looks/' + x.look + '.png" alt="">' + W.esc(x.n) + '</a>'; }).join('') + '</div></div>' +
       '<dl class="fatos"><div><dt>Vida média</dt><dd>' + W.n(h.hp) + '</dd></div>' + (W.resCacada(h) ? '<div><dt>Resistência</dt><dd>' + (W.resCacada(h)[1] ? (W.resCacada(h)[0] === W.resCacada(h)[1] ? '' : W.dec(W.resCacada(h)[0], 1) + '% a ') + W.dec(W.resCacada(h)[1], 1) + '% <small>do dano</small>' : 'não tem') + '</dd></div>' : '') + '<div><dt>XP por abate</dt><dd>' + W.n(h.xp) + '</dd></div><div><dt>Maior golpe</dt><dd>' + W.n(h.soco) + '</dd></div><div><dt>Ouro por abate</dt><dd>' + W.n(h.moeda + h.venda) + ' <small>' + (h.venda ? W.n(h.venda) + ' em itens' : '') + '</small></dd></div></dl>' + medida(id) +
-      (h.mon.length > 1 ? '<h2>Os bichos</h2><div class="rola"><table class="tabela simples"><thead><tr><th>Bicho</th><th class="n">Vida</th><th class="n">XP</th><th class="n largo">Soco</th><th class="n largo">Golpe especial</th></tr></thead><tbody>' + h.mon.map(function (b) { var x = W.bichos[b], a = x.at.slice().sort(function (p, q) { return q.max - p.max; })[0]; return '<tr><td class="nome">' + W.liga.bicho(b) + '</td><td class="n">' + W.n(x.hp) + '</td><td class="n">' + W.n(x.xp) + '</td><td class="n largo">' + (x.soco ? W.n(x.soco) : '–') + '</td><td class="n largo">' + (a ? W.n(a.max) + ' <small class="suave">' + W.esc(a.n) + '</small>' : '–') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') +
+      medidaAlto(id) + (h.mon.length > 1 ? '<h2>Os bichos</h2><div class="rola"><table class="tabela simples"><thead><tr><th>Bicho</th><th class="n">Vida</th><th class="n">XP</th><th class="n largo">Soco</th><th class="n largo">Golpe especial</th></tr></thead><tbody>' + h.mon.map(function (b) { var x = W.bichos[b], a = x.at.slice().sort(function (p, q) { return q.max - p.max; })[0]; return '<tr><td class="nome">' + W.liga.bicho(b) + '</td><td class="n">' + W.n(x.hp) + '</td><td class="n">' + W.n(x.xp) + '</td><td class="n largo">' + (x.soco ? W.n(x.soco) : '–') + '</td><td class="n largo">' + (a ? W.n(a.max) + ' <small class="suave">' + W.esc(a.n) + '</small>' : '–') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') +
       (W.temElemento ? '<h2>Resistências</h2>' + h.mon.map(function (b) { return h.mon.length > 1 ? '<div class="res-bicho">' + W.liga.bicho(b) + W.res(W.bichos[b]) + '</div>' : W.res(W.bichos[b]); }).join('') : '') +
       (h.codex.length ? '<h2>Itens do Codex</h2><ul class="elos">' + h.codex.map(function (x) { return '<li>' + W.liga.item(x, 'Página ' + W.itens[x].cx + ', ' + W.n(W.codexPede[x] / media[x]) + ' abates para juntar ' + W.codexPede[x]) + '</li>'; }).join('') + '</ul>' + (falta.length < h.codex.length ? '<p class="nota">Você já marcou ' + W.plural(h.codex.length - falta.length, 'item', 'itens') + ' daqui como pronto na página do <a href="codex.html">Codex</a>.</p>' : '') : '') +
       '<h2>Tudo o que cai</h2>' + (ids.length ? '<div class="rola"><table class="tabela simples"><thead><tr><th>Item</th><th class="n">Chance por abate</th><th class="n largo">Um a cada</th>' + (h.mon.length > 1 ? '<th class="largo">Quem derruba</th>' : '') + '<th class="n largo">NPC paga</th></tr></thead><tbody>' +
@@ -115,12 +140,12 @@
       '<div class="vizinhos"><span>' + (ant ? W.liga.cacada(ant.id) : '') + '</span><span>' + (prox ? W.liga.cacada(prox.id) : '') + '</span></div>';
   }
   W.rota({ lista: $('#lista'), ficha: $('#ficha'), abre: ficha, nome: function (id) { return W.cacadas[id].n; }, naLista: function (id) {
-    var rit = (id === 'ritmo' && !$('#ritmo').hidden || id === 'ritmo-400' && !$('#ritmo-400').hidden) && $('#' + id); if (!rit && (id !== 'meu-nivel' || !W.nivel())) return;
+    var rit = (/^ritmo(-[46]00)?$/.test(id) && !$('#' + id).hidden) && $('#' + id); if (!rit && (id !== 'meu-nivel' || !W.nivel())) return;
     var rola = function () { if (rit) return rit.scrollIntoView(); var a = $('#tabela tr.aqui') || $('#tabela tbody tr:last-child'); if (a) scrollTo(0, a.getBoundingClientRect().top + scrollY - innerHeight * .45); };
     rola(); if (document.readyState !== 'complete') addEventListener('load', function () { setTimeout(rola, 60); });
   } });
   /* o link da ficha sempre vai para a comparação, mesmo quando a lista já estava em #ritmo */
   var pedeRitmo = false;
   $('#ficha').addEventListener('click', function (e) { pedeRitmo = !!e.target.closest('a[href^="#ritmo"]'); });
-  addEventListener('hashchange', function () { if (pedeRitmo && /^ritmo(-400)?$/.test(W.hash())) $('#' + W.hash()).scrollIntoView(); pedeRitmo = false; });
+  addEventListener('hashchange', function () { if (pedeRitmo && /^ritmo(-[46]00)?$/.test(W.hash())) $('#' + W.hash()).scrollIntoView(); pedeRitmo = false; });
 })();
