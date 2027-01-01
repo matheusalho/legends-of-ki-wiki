@@ -189,6 +189,11 @@
     '<li><b>Extrair</b> passa um bônus para outra peça da mesma raridade, no lugar de um que ela já tem. Gasta 1 Essência da raridade e ouro. A peça que doa continua sua, mas perde aquela vaga de bônus para sempre: sortear não devolve.</li>' +
     '<li>A Essência se cria em Receitas, com fragmentos de qualquer tier. Chefes também soltam de vez em quando.</li></ul>';
   $('#essencias').innerHTML = essencias.concat(pergs).map(function (x) { return '<li>' + W.liga.item(x.id) + '</li>'; }).join('');
+  $('#trocas-texto').innerHTML = '<p>Estes materiais só servem para isto. Junte a quantidade e troque por 1 Essência, na aba Receitas.</p>';
+  $('#trocas-tabela').innerHTML = '<table class="tabela simples"><thead><tr><th>Material</th><th class="n">Junte</th><th class="largo">Onde cai</th><th class="n largo">Em média</th><th>Vira 1</th></tr></thead><tbody>' + O.trocas.slice().map(function (t) { return { t: t, o: W.ondeCai(t[0])[0] }; }).sort(function (a, b) { return (a.o ? a.o.h.nv : 0) - (b.o ? b.o.h.nv : 0); }).map(function (k) {
+    var t = k.t, o = k.o, ab = o ? W.n(Math.ceil(t[1] / o.media)) + ' abates' : '';
+    return '<tr><td class="nome">' + W.liga.item(t[0]) + (o ? '<span class="mini">' + ab + ' em <a href="cacadas.html#' + o.h.id + '">' + esc(o.h.n) + '</a>, nível ' + o.h.nv + '</span>' : '') + '</td><td class="n">' + t[1] + '</td><td class="largo">' + (o ? W.liga.cacada(o.h.id, 'Nível ' + o.h.nv, 34) : '') + '</td><td class="n largo">' + ab + '</td><td><a href="itens.html#' + t[2] + '">' + esc(W.itens[t[2]].n) + '</a></td></tr>';
+  }).join('') + '</tbody></table>';
 
   /* ---------- peças de chefe ---------- */
   $('#chefe-tabela').innerHTML = '<table class="tabela"><thead><tr><th>Chefe</th><th class="n largo">Fragmentos por vitória</th><th class="n">Acessório</th><th class="n">Arma</th><th class="n">Peça do tier</th></tr></thead><tbody>' + D.chefes.map(function (b) {

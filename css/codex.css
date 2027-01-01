@@ -5,7 +5,7 @@
 .placar span:empty { display: none; }
 .placar .barra { flex: 1 1 260px; height: 14px; border-radius: 8px; }
 .resumo .fatos { margin: 14px 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.indice { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; }
+.indice { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)) minmax(0, 1.5fr); gap: 6px; }
 .indice a { display: block; padding: 6px 8px 8px; border-radius: 7px; border: 1px solid var(--fria); background: rgba(8,11,20,.7); color: #d3d9e8; text-decoration: none; font-weight: 700; font-size: 13px; font-variant-numeric: tabular-nums; }
 .indice a:hover { border-color: var(--linha2); color: #fff; }
 .indice small { float: right; font-weight: 400; color: var(--suave); }
@@ -82,7 +82,7 @@
 }
 @media (max-width: 1140px) {
   .folhas { grid-template-columns: minmax(0, 1fr); }
-  .indice { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .indice { grid-template-columns: repeat(6, minmax(0, 1fr)); } .indice a.extra { grid-column: 1 / -1; }
   .cacar .alvos, .cacar .alvos.quatro { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 720px) {

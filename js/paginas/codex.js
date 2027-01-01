@@ -5,7 +5,8 @@
   var W = window.W, D = W.d, $ = W.$, B = D.codex_bonus, CHAVE = 'codex';
   var meu, pede = {}, pagina = {}, onde = {}, aberto = null, antes = {}, ver = 0, POR = 6, acima = false;
   var pct = function (v) { return '+' + W.dec(v, 1) + '%'; };
-  var TOTAL = D.codex.reduce(function (s, p) { return s + p.itens.length; }, 0);
+  var TOTAL = D.codex.reduce(function (s, p) { return s + p.itens.length; }, 0), PAGS = D.codex.filter(function (p) { return !p.x; }), EXTRA = D.codex.filter(function (p) { return p.x; })[0];
+  var nomeP = function (p) { return p.x ? p.n : 'Página ' + p.T; };
   D.codex.forEach(function (p) { pagina[p.T] = p; p.itens.forEach(function (t) { pede[t[0]] = t[1]; }); });
 
   function le() { var v = W.ler(CHAVE, {}); meu = v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
@@ -34,22 +35,22 @@
   function salva() { if (!W.guardar(CHAVE, Object.keys(meu).length ? meu : null)) W.aviso('Este navegador não deixou guardar. O que você marcar some quando fechar a página.'); }
 
   /* ---------- placar ---------- */
-  $('#frase').textContent = 'São ' + TOTAL + ' itens em ' + D.codex.length + ' páginas. Cada item entregue dá XP e poder para sempre. Marque o que você já tem e veja onde caçar o resto.';
-  $('#indice').innerHTML = D.codex.map(function (p) { return '<a href="#p' + p.T + '">' + p.T + '<small></small><div class="barra"><i></i></div></a>'; }).join('');
+  $('#frase').textContent = 'São ' + PAGS.reduce(function (s, p) { return s + p.itens.length; }, 0) + ' itens em ' + PAGS.length + ' páginas' + (EXTRA ? ', e mais ' + EXTRA.itens.length + ' em ' + EXTRA.n : '') + '. Cada item entregue dá bônus para sempre. Marque o que você já tem e veja onde caçar o resto.';
+  $('#indice').innerHTML = D.codex.map(function (p) { return '<a href="#p' + p.T + '">' + (p.x ? 'Novas' : p.T) + '<small></small><div class="barra"><i></i></div></a>'; }).join('');
   function placar() {
     var b = W.bonus().codex, juntando = 0;
     D.codex.forEach(function (p) {
       var q = 0, soma = 0, a = $('#indice a[href="#p' + p.T + '"]');
       p.itens.forEach(function (t) { var e = estado(t[0]); q += +(e === 2); juntando += +(e === 1); soma += tem(t[0]) / t[1]; });
-      a.className = q === p.itens.length ? 'cheia' : '';
-      a.setAttribute('aria-label', 'Página ' + p.T + ', ' + p.n + ': ' + q + ' de ' + p.itens.length + ' entregues');
+      a.className = (p.x ? 'extra' : '') + (q === p.itens.length ? ' cheia' : '');
+      a.setAttribute('aria-label', (p.x ? p.n : 'Página ' + p.T + ', ' + p.n) + ': ' + q + ' de ' + p.itens.length + ' entregues');
       $('small', a).textContent = q + '/' + p.itens.length; $('i', a).style.width = soma / p.itens.length * 100 + '%';
     });
     $('#r-itens').textContent = b.itens === TOTAL ? 'Codex completo' : b.itens + ' de ' + TOTAL + ' itens entregues';
     $('#r-meio').textContent = juntando ? W.plural(juntando, 'item', 'itens') + ' a caminho' : '';
     $('#r-barra').style.width = b.itens / TOTAL * 100 + '%';
-    $('#r-fatos').innerHTML = '<div><dt>XP extra</dt><dd>' + pct(b.xp) + ' <small>de ' + W.dec(B.xp_teto) + '%</small></dd></div><div><dt>Poder extra</dt><dd>' + pct(b.poder) + ' <small>de ' + W.dec(B.teto) + '%</small></dd></div>' +
-      '<div><dt>Páginas</dt><dd>' + b.paginas + ' <small>de ' + D.codex.length + '</small></dd></div>';
+    $('#r-fatos').innerHTML = '<div><dt>XP extra</dt><dd>' + pct(b.xp) + ' <small>de ' + W.dec(W.codexTeto, 1) + '%</small></dd></div><div><dt>Poder extra</dt><dd>' + pct(b.poder) + ' <small>de ' + W.dec(B.teto) + '%</small></dd></div>' +
+      '<div><dt>Páginas</dt><dd>' + b.paginas + ' <small>de ' + PAGS.length + '</small></dd></div>';
   }
 
   /* ---------- onde caçar agora ---------- */
@@ -95,9 +96,10 @@
   });
 
   /* ---------- as folhas ---------- */
-  function niveis(p) { var l = p.itens.map(function (t) { var m = melhor(t[0]); return m ? m.h.nv : null; }).filter(Boolean); return l.length ? 'Caçadas do nível ' + Math.min.apply(null, l) + ' ao ' + Math.max.apply(null, l) + '. ' : ''; }
+  function faixa(p) { var l = p.itens.map(function (t) { var m = melhor(t[0]); return m ? m.h.nv : null; }).filter(Boolean); return l.length ? [Math.min.apply(null, l), Math.max.apply(null, l)] : []; }
+  function niveis(p) { var f = faixa(p); return f.length ? 'Caçadas do nível ' + f[0] + ' ao ' + f[1] + '. ' : ''; }
   $('#folhas').innerHTML = D.codex.map(function (p) {
-    return '<section class="folha" id="p' + p.T + '" data-p="' + p.T + '" aria-labelledby="pt' + p.T + '"><header><h3 id="pt' + p.T + '">Página ' + p.T + ': ' + W.esc(p.n) + '</h3><p>' + niveis(p) + pct(B.xp_tarefa[p.T - 1]) + ' de XP por item, mais ' + W.dec(B.xp_pagina[p.T - 1], 1) + '% na página inteira.</p><button type="button" class="btn fino" data-inteira="' + p.T + '"></button></header>' +
+    return '<section class="folha" id="p' + p.T + '" data-p="' + p.T + '" aria-labelledby="pt' + p.T + '"><header><h3 id="pt' + p.T + '">' + (p.x ? '' : 'Página ' + p.T + ': ') + W.esc(p.n) + '</h3><p>' + niveis(p) + (p.x ? pct(p.x) + ' de XP por item, por fora do limite de ' + W.dec(B.xp_teto) + '%. Aqui não há bônus de poder.' : pct(B.xp_tarefa[p.T - 1]) + ' de XP por item, mais ' + W.dec(B.xp_pagina[p.T - 1], 1) + '% na página inteira.') + '</p><button type="button" class="btn fino" data-inteira="' + p.T + '"></button></header>' +
       '<div class="pecas">' + p.itens.map(function (t) { return '<button type="button" class="pc" id="i' + t[0] + '" data-i="' + t[0] + '" aria-expanded="false">' + W.itemImg(t[0], 40) + '<b>' + W.esc(W.itens[t[0]].n) + '</b><small></small><span class="q"></span><i></i></button>'; }).join('') + '</div></section>';
   }).join('');
   function peca(id) {
@@ -109,7 +111,7 @@
   }
   function folha(T) {
     var p = pagina[T], el = $('#p' + T), cheia = p.itens.every(function (t) { return estado(t[0]) === 2; }), b = $('[data-inteira]', el);
-    el.classList.toggle('cheia', cheia); b.textContent = cheia ? 'Desmarcar' : 'Marcar tudo'; b.setAttribute('aria-label', (cheia ? 'Desmarcar a página ' : 'Marcar como entregue a página ') + T + ' inteira');
+    el.classList.toggle('cheia', cheia); b.textContent = cheia ? 'Desmarcar' : 'Marcar tudo'; b.setAttribute('aria-label', (cheia ? 'Desmarcar: ' : 'Marcar como entregue: ') + nomeP(p));
     p.itens.forEach(function (t) { peca(t[0]); });
   }
 
@@ -152,7 +154,7 @@
     if (!cheia) { antes['p' + T] = {}; p.itens.forEach(function (x) { antes['p' + T][x[0]] = tem(x[0]); poe(x[0], x[1]); }); }
     else p.itens.forEach(function (x) { poe(x[0], (antes['p' + T] || {})[x[0]] || 0); });      // volta para o que estava antes de marcar tudo
     salva(); folha(T); mostra(aberto); placar(); desenhaCacar();
-    W.aviso(cheia ? 'Página ' + T + ' desmarcada.' : 'Página ' + T + ' completa.');
+    W.aviso(nomeP(p) + (p.x ? (cheia ? ': desmarcado.' : ': tudo entregue.') : cheia ? ' desmarcada.' : ' completa.'));
   });
   $('#folhas').addEventListener('input', function (e) {
     var i = e.target; if (aberto === null || !(i.matches('[data-regua]') || i.matches('[data-num]'))) return;
@@ -183,11 +185,12 @@
       '<li><b>Na janela da caçada, deixe o destino do item em Guardar ou em Depot.</b> O Codex conta a mochila e o que está em <b>Materiais</b>, no Depot. Desde a atualização de 25/12/2026, o material que a caçada manda para o Depot já cai em Materiais. Se o <a href="reborn.html">Reborn</a> também pede o item, prefira Guardar: lá só vale o que está na mochila. Para trazer de volta, pare a caçada, abra o Depot, clique no item e use “Levar para a mochila”.</li>' +
       '<li>A sua XP não mexeu depois de uma entrega? É normal. O jogo soma Codex, chefes, Bestiário e doações da guilda. Depois arredonda a soma para um número inteiro, antes de dar o <a href="bonus-xp.html">bônus de XP</a>. A diferença pode aparecer só no próximo item.</li>' +
       '<li>As páginas não têm tranca. Você pode começar por qualquer uma e ir pulando entre elas.</li>' +
-      '<li>O bônus é para sempre: até ' + pct(B.xp_teto) + ' de XP e ' + pct(B.teto) + ' de poder. Cada item dá ' + pct(B.por_tarefa) + ' de poder, e a página inteira dá mais ' + W.dec(B.por_pagina, 1) + '%.</li>' +
+      '<li>O bônus é para sempre: as ' + PAGS.length + ' páginas dão até ' + pct(B.xp_teto) + ' de XP e ' + pct(B.teto) + ' de poder. Cada item dá ' + pct(B.por_tarefa) + ' de poder, e a página inteira dá mais ' + W.dec(B.por_pagina, 1) + '%.</li>' +
+      (EXTRA ? '<li><b><a href="#p' + EXTRA.T + '">' + W.esc(EXTRA.n) + '</a></b> é uma parte à parte, com itens de caçadas do nível ' + faixa(EXTRA).join(' ao ') + '. Cada item dá ' + pct(EXTRA.x) + ' de XP, mesmo para quem já chegou aos ' + W.dec(B.xp_teto) + '%. São mais ' + W.dec(W.codexExtra, 1) + '% no total, sem bônus de poder.</li>' : '') +
       '<li>O poder chega ao teto com ' + teto + ' páginas completas. Depois disso, as outras só somam XP. A conta inteira está em <a href="bonus-xp.html">Bônus de XP</a>.</li>' +
       '<li>Comece pelas caçadas que dão 3 itens ou mais ao mesmo tempo: cada abate vale por três. Quando elas acabarem, vá para as de 1 item.</li>' +
       ritmo(q) +
-      '<li>Com a página completa abre a troca do que sobrar: itens repetidos dela mais ouro viram fragmentos do mesmo tier. O limite renova na segunda, às 6h.</li></ul>';
+      '<li>Com uma das ' + PAGS.length + ' páginas completa abre a troca do que sobrar: itens repetidos dela mais ouro viram fragmentos do mesmo tier. O limite renova na segunda, às 6h.</li></ul>';
     var rb = Object.keys(pede).filter(function (id) { return reborn(+id).length; }).length;
     $('#gasta').innerHTML = '<ul><li><b><a href="imbuements.html">Imbuements</a>.</b> Todos pedem itens do Codex. Se você está perto dos ' + q + ', entregue primeiro.</li>' +
       '<li><b><a href="oficina.html">Forja do +6 em diante</a>.</b> Até o +5 ela só pede ouro e a cópia da peça. Do +6 em diante gasta itens do Codex a cada tentativa, até quando falha.</li>' +

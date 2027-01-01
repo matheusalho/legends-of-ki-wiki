@@ -18,8 +18,9 @@
   function lista(l) { return l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1]; }
   function texto(x) { return x.d.replace(/\bNao\b/g, 'Não').replace(/\babsorcao\b/g, 'absorção').replace(/\(Medio\)/g, '(Médio)'); }     // três palavras que ainda chegam sem acento
   function nivelDe(x) { var m = /nível (\d+)\+/i.exec(x.d); return x.t && TIER[x.t] ? TIER[x.t].nv : m && (x.sl || x.ch) ? +m[1] : null; }
-  function tierDe(x) { if (x.t || x.cx) return x.t || x.cx; if (!x.ch) return null; var n = nivelDe(x), t = D.tiers.filter(function (k) { return k.nv === n; })[0]; return t ? t.T : null; }
-  function tipo(x) { return x.cx ? 'Codex, página ' + x.cx : x.ch ? (x.ln ? 'Arma de ' + x.ln : 'Acessório') + ' do chefe ' + (W.chefes[x.ch] ? W.chefes[x.ch].n : x.ch) : x.sl ? PARTE[x.sl] + (x.ln ? ' de ' + x.ln : '') : x.c; }
+  function extra(x) { return !!(x.cx && W.codexPag[x.cx].x); }                // item das Caçadas novas: não tem tier
+  function tierDe(x) { if (extra(x)) return null; if (x.t || x.cx) return x.t || x.cx; if (!x.ch) return null; var n = nivelDe(x), t = D.tiers.filter(function (k) { return k.nv === n; })[0]; return t ? t.T : null; }
+  function tipo(x) { return x.cx ? 'Codex, ' + W.cxNome(x.cx) : x.ch ? (x.ln ? 'Arma de ' + x.ln : 'Acessório') + ' do chefe ' + (W.chefes[x.ch] ? W.chefes[x.ch].n : x.ch) : x.sl ? PARTE[x.sl] + (x.ln ? ' de ' + x.ln : '') : x.c; }
   function cabe(h) { var n = W.nivel(); return !n || h.nv <= n; }
   var SORTE = 1 / 20000;                                                     // abaixo disto é sorte grande: peça de tier alto que cai uma vez em centenas de milhares de abates
   function perto(id) { return W.ondeCai(id).filter(function (o) { return cabe(o.h) && o.media >= SORTE; }); }                  // as caçadas que o nível da pessoa alcança e onde o item cai de verdade
@@ -30,13 +31,15 @@
   /* para que serve: [{c: nome curto, h: texto com ligação}] */
   function usos(x) {
     var r = [], cx = CODEX[x.id];
-    if (cx) r.push({ c: 'Codex', h: '<a href="codex.html#p' + cx.T + '">Codex, página ' + cx.T + '</a>: entregar ' + cx.q });
+    if (cx) r.push({ c: 'Codex', h: '<a href="codex.html#p' + cx.T + '">Codex, ' + W.cxNome(cx.T) + '</a>: entregar ' + cx.q });
     (GUARDA[x.id] || []).forEach(function (p) { r.push({ c: p.n === 1 ? 'Reborn 1' : W.passo(p.n), h: '<a href="reborn.html#' + p.n + '">' + (p.n === 1 ? 'Primeiro Reborn' : W.passo(p.n)) + '</a>, no nível ' + p.nv + ': ' + W.plural(p.q, 'unidade', 'unidades') }); });
     (IMB[x.id] || []).forEach(function (m) { r.push({ c: 'Imbuement', h: '<a href="imbuements.html">Imbuement ' + esc(m.grau) + ' de ' + esc(m.ef) + '</a>: ' + W.plural(m.q, 'unidade', 'unidades') + ' por ' + D.imbuements.tempo[0][0] + ' horas' }); });
     (x.uso || []).forEach(function (u) {
       var m;
-      if (/^(Renascer|Reborn \d|Ultra God \(|Imbuement )/.test(u)) return;                                                                   // já veio das listas de Reborn e Imbuements
-      if ((m = /^Forja (.+?) das peças do tier (\d+): (\d+) por tentativa/.exec(u))) r.push({ c: 'Forja', h: '<a href="oficina.html">Forja</a> das peças do tier ' + m[2] + ', para tentar ' + lista(m[1].split(', ')) + ': ' + m[3] + ' por tentativa' });
+      if (/^(Renascer|Reborn \d|Ultra God \(|Imbuement |Codex · )/.test(u)) return;                                                                   // já veio das listas de Reborn e Imbuements
+      if ((m = /^Oficina: (\d+) = 1 (.+)$/.exec(u))) { var es = D.oficina.trocas.filter(function (t) { return t[0] === x.id; })[0]; r.push({ c: 'Oficina', h: '<a href="oficina.html#trocas">Oficina</a>: ' + m[1] + ' viram 1 ' + (es ? '<a href="#' + es[2] + '">' + esc(m[2]) + '</a>' : esc(m[2])) }); }
+      else if ((m = /^Imbuement: (?:vale como|no lugar do) (.+)$/.exec(u))) { var or = D.itens.filter(function (k) { return k.n === m[1]; })[0]; r.push({ c: 'Imbuement', h: '<a href="imbuements.html">Imbuement</a>: vale no lugar de ' + (or ? '<a href="#' + or.id + '">' + esc(or.n) + '</a>' : esc(m[1])) }); }
+      else if ((m = /^Forja (.+?) das peças do tier (\d+): (\d+) por tentativa/.exec(u))) r.push({ c: 'Forja', h: '<a href="oficina.html">Forja</a> das peças do tier ' + m[2] + ', para tentar ' + lista(m[1].split(', ')) + ': ' + m[3] + ' por tentativa' });
       else if ((m = /(subir para Lendário) no tier (\d+)|roca repetível da página (\d+)/.exec(u))) {
         if (m[2]) r.push({ c: '', h: '<a href="oficina.html">Oficina</a>: subir uma peça do tier ' + m[2] + ' para Lendário' });
         var T = +(m[2] || m[3]);
@@ -184,7 +187,7 @@
   }
   var COL = {
     nome: { t: 'Item', o: function (x) { return x.n; }, f: function (x) { return W.liga.item(x.id, esc(tipo(x)), 38) + '<span class="mini">' + resumo(x) + '</span>'; } },
-    tier: { t: 'Tier', c: 'c', largo: 1, o: valor('tier'), f: function (x) { return x.cx ? '<span class="bola" title="Página ' + x.cx + ' do Codex">' + x.cx + '</span>' : tierDe(x) || ''; } },
+    tier: { t: 'Tier', c: 'c', largo: 1, o: valor('tier'), f: function (x) { return x.cx && !extra(x) ? '<span class="bola" title="Página ' + x.cx + ' do Codex">' + x.cx + '</span>' : tierDe(x) || ''; } },
     serve: { t: 'Serve para', largo: 1, f: function (x) { return '<span class="serve">' + esc(curtos(x).join(', ')) + '</span>'; } },
     at: { t: 'Ataque', n: 1, largo: 1, desc: 1, o: valor('at'), f: function (x) { return x.at || ''; } },
     ar: { t: 'Armadura', n: 1, largo: 1, desc: 1, dica: 'Nas armas e nos escudos, é a defesa', o: valor('ar'), f: function (x) { return x.ar || x.de || ''; } },
@@ -263,7 +266,7 @@
   function elos(ids, sub, este) { return '<ul class="elos larga">' + ids.map(function (id) { var l = W.liga.item(id, sub(W.itens[id])); return '<li>' + (id === este ? l.replace('class="elo"', 'class="elo este" aria-current="true"') : l) + '</li>'; }).join('') + '</ul>'; }
   function fatos(x) {
     var c = W.ondeCai(x.id), m = melhor(x.id), nv = nivelDe(x), l = [];
-    if (x.cx) l.push(['Página do Codex', x.cx], ['O Codex pede', CODEX[x.id].q]);
+    if (x.cx) l.push(extra(x) ? ['Parte do Codex', 'Caçadas novas'] : ['Página do Codex', x.cx], ['O Codex pede', CODEX[x.id].q]);
     if (nv) l.push(x.c === 'Fragmentos' ? ['Peças do nível', nv] : ['Nível para usar', nv]);
     if (x.at) l.push(['Ataque', x.at]); if (x.ar) l.push(['Armadura', x.ar]); if (x.de) l.push(['Defesa', x.de]);
     if (x.p) l.push(['Preço na loja', W.n(x.p) + ' <small>de ouro</small>']);
@@ -273,7 +276,7 @@
   }
   function juntarTexto(x) {
     var c = CODEX[x.id], tem = W.ler('codex', {})[x.id] || 0, falta = c.q - tem, m = melhor(x.id), rb = (GUARDA[x.id] || []).reduce(function (s, p) { return s + p.q; }, 0);
-    var r = falta <= 0 ? 'Entregue. Este item já conta na <a href="codex.html#p' + c.T + '">página ' + c.T + '</a>.' : (falta === 1 ? 'Falta 1' : 'Faltam ' + falta) + (m ? ': cerca de ' + W.n(falta / m.media) + ' abates em <a href="cacadas.html#' + m.h.id + '">' + esc(m.h.n) + '</a>, nível ' + m.h.nv + '.' : '.');
+    var r = falta <= 0 ? 'Entregue. Este item já conta no <a href="codex.html#p' + c.T + '">Codex, ' + W.cxNome(c.T) + '</a>.' : (falta === 1 ? 'Falta 1' : 'Faltam ' + falta) + (m ? ': cerca de ' + W.n(falta / m.media) + ' abates em <a href="cacadas.html#' + m.h.id + '">' + esc(m.h.n) + '</a>, nível ' + m.h.nv + '.' : '.');
     if (rb) r += ' O ' + lista(GUARDA[x.id].map(function (p) { return '<a href="reborn.html#' + p.n + '">Reborn ' + p.n + '</a>'; })) + ' também pede ' + rb + (falta > 0 ? ', então junte ' + (c.q + rb) + ' no total.' : ', e o Codex fica com os que você entregou.');
     return r;
   }
@@ -296,7 +299,7 @@
 
     if (x.cx) {
       var pg = CODEX[id].pag, tem = W.ler('codex', {});
-      h += '<h2>Outros itens da página ' + x.cx + ' do Codex</h2>' + elos(pg.itens.map(function (t) { return t[0]; }).filter(function (i) { return i !== id; }), function (y) { var m = melhor(y.id); return tem[y.id] >= CODEX[y.id].q ? 'Entregue' : m ? esc(m.h.n) + ', nível ' + m.h.nv : ''; }) + '<p><a href="codex.html#p' + x.cx + '">Ver a página ' + x.cx + ' inteira no Codex</a></p>';
+      h += '<h2>' + (extra(x) ? 'Os outros itens das Caçadas novas' : 'Outros itens da página ' + x.cx + ' do Codex') + '</h2>' + elos(pg.itens.map(function (t) { return t[0]; }).filter(function (i) { return i !== id; }), function (y) { var m = melhor(y.id); return tem[y.id] >= CODEX[y.id].q ? 'Entregue' : m ? esc(m.h.n) + ', nível ' + m.h.nv : ''; }) + '<p><a href="codex.html#p' + x.cx + '">Ver a ' + (extra(x) ? 'parte Caçadas novas' : 'página ' + x.cx + ' inteira') + ' no Codex</a></p>';
       var todos = [].concat.apply([], D.codex.map(function (p) { return p.itens.map(function (t) { return t[0]; }); })), i = todos.indexOf(id); antes = todos[i - 1]; prox = todos[i + 1];
     } else if (x.t && x.sl) {
       var eq = /^Equipe (.+?) \(/.exec(x.d), ord = function (a, b) { return ORDEM_PARTE.indexOf(a.sl) - ORDEM_PARTE.indexOf(b.sl) || a.id - b.id; }, mesmo = D.itens.filter(function (y) { return y.t === x.t && y.sl; }).sort(ord), ids = function (l) { return l.map(function (y) { return y.id; }); };
@@ -330,7 +333,7 @@
     if (antes || prox) h += '<div class="vizinhos"><span>' + (antes ? W.liga.item(antes, legenda(antes)) : '') + '</span><span>' + (prox ? W.liga.item(prox, legenda(prox)) : '') + '</span></div>';
     return h;
   }
-  function legenda(id) { var x = W.itens[id]; return x.cx ? 'Página ' + x.cx : 'Tier ' + x.t; }
+  function legenda(id) { var x = W.itens[id]; return x.cx ? W.maiusc(W.cxNome(x.cx)) : 'Tier ' + x.t; }
   var antesOk = {};                                              // desmarcar "Já entreguei" devolve o número que estava anotado
   function contaCodex(v) {
     var x = W.itens[W.hash()]; if (!x || !CODEX[x.id]) return;

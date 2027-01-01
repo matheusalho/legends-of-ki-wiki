@@ -30,6 +30,11 @@
 
   /* ---------- resultado ---------- */
   /* material com um terceiro número veio de um grau de baixo: m[2] diz de qual */
+  /* outro item que vale no lugar deste: { id do material: id do outro } */
+  function noLugar(id, q) {
+    var k = (I.no_lugar || {})[id], o = k && W.ondeCai(k)[0]; if (!k) return '';
+    return '<small class="outro">ou <a href="itens.html#' + k + '">' + esc(W.itens[k].n) + '</a>' + (o ? ': ' + W.n(Math.ceil(q / o.media)) + ' abates em <a href="cacadas.html#' + o.h.id + '">' + esc(o.h.n) + '</a>, nível ' + o.h.nv : '') + '</small>';
+  }
   function deBaixo(m) { return m.length > 2 ? 'Material do ' + esc(I.graus[m[2]][0]) : ''; }
   function avisoCodex(id, gasta) {
     var x = W.itens[id]; if (!x.cx) return '';
@@ -46,7 +51,7 @@
     var prova = teste(e.n, S.g); if (prova) h += '<p class="dica"><b>Na prática:</b> num teste com um ' + prova.guerreiro + ' no nível ' + prova.nv + ', o Nível de Ki foi de ' + prova.de + ' para ' + prova.ate + '. O dano que a janela das magias mostra subiu <b>' + W.dec(prova.dano, 1) + '%</b>, igual em todas.</p>';
     h += '<table class="tabela"><thead><tr><th>Material</th><th class="n">Juntar</th><th class="largo onde">Onde cai</th><th class="n largo">Em média</th></tr></thead><tbody>' + x.mat.map(function (m) {
       var q = m[1] * t[1], cai = W.ondeCai(m[0]), o = cai[0], ab = o ? W.n(Math.ceil(q / o.media)) + ' abates' : '';
-      return '<tr><td class="nome">' + W.liga.item(m[0]) + avisoCodex(m[0], q) + (m.length > 2 ? '<small class="outro">' + deBaixo(m) + '</small>' : '') + (o ? '<span class="mini">' + ab + ' em <a href="cacadas.html#' + o.h.id + '">' + esc(o.h.n) + '</a>, nível ' + o.h.nv + '</span>' : '') + '</td><td class="n"><span class="qtd">' + q + '</span></td><td class="largo onde">' +
+      return '<tr><td class="nome">' + W.liga.item(m[0]) + avisoCodex(m[0], q) + (m.length > 2 ? '<small class="outro">' + deBaixo(m) + '</small>' : '') + (o ? '<span class="mini">' + ab + ' em <a href="cacadas.html#' + o.h.id + '">' + esc(o.h.n) + '</a>, nível ' + o.h.nv + '</span>' : '') + noLugar(m[0], q) + '</td><td class="n"><span class="qtd">' + q + '</span></td><td class="largo onde">' +
         (o ? W.liga.cacada(o.h.id, 'Nível ' + o.h.nv + (cai.length > 1 ? ', e em mais ' + (cai.length - 1) : ''), 34) : '<span class="suave">Ainda não sabemos</span>') + '</td><td class="n largo">' + ab + '</td></tr>';
     }).join('') + '</tbody></table><div class="fecho">';
     if (codex.length) h += '<p><b>Cuidado com o Codex.</b> ' + (codex.length === x.mat.length ? 'Todos os materiais são' : W.plural(codex.length, 'material é', 'materiais são')) + ' também do Codex, que pede ' + W.codexPede[codex[0][0]] + ' de cada. Entregue lá primeiro e use aqui o que sobrar.</p>';

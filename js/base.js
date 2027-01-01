@@ -110,15 +110,20 @@
      'codex' = { id do item: quantos já juntou, 50 = entregue }, 'chefes' = { id do chefe: vitórias }, 'bestiario' = { id do bicho: abates }, 'reborn' = { id do item: quantos tem na mochila } */
   var CHAVES = ['nivel', 'guerreiro', 'codex', 'chefes', 'bestiario', 'reborn', 'missoes', 'xp'];
   W.MARCOS_BICHO = D.regras.bestiario.fases; W.MARCOS_CHEFE = D.regras.chefe.marcos;
-  W.codexPede = {}; D.codex.forEach(function (p) { p.itens.forEach(function (t) { W.codexPede[t[0]] = t[1]; }); });      // id do item -> quantos o Codex pede
+  W.codexPede = {}; W.codexPag = {}; D.codex.forEach(function (p) { W.codexPag[p.T] = p; p.itens.forEach(function (t) { W.codexPede[t[0]] = t[1]; }); });      // id do item -> quantos o Codex pede
+  /* 'página 3' ou, na parte extra (p.x = XP por item, por fora do teto), 'Caçadas novas' */
+  W.cxNome = function (T) { var p = W.codexPag[T]; return p && p.x ? p.n : 'página ' + T; };
+  W.codexExtra = Math.round(D.codex.reduce(function (s, p) { return s + (p.x ? p.x * p.itens.length : 0); }, 0) * 10) / 10;
+  W.codexTeto = Math.round((D.codex_bonus.xp_teto + W.codexExtra) * 10) / 10;
   W.bonus = function () {                                        // quanto o progresso guardado dá de XP e de poder, em %
-    var cb = D.codex_bonus, c = W.ler('codex', {}), r = { codex: { xp: 0, poder: 0, itens: 0, paginas: 0 }, chefes: { xp: 0, poder: 0 }, bestiario: { xp: 0, poder: 0 } };
+    var cb = D.codex_bonus, c = W.ler('codex', {}), r = { codex: { xp: 0, poder: 0, itens: 0, paginas: 0, extra: 0 }, chefes: { xp: 0, poder: 0 }, bestiario: { xp: 0, poder: 0 } };
     D.codex.forEach(function (p) {
       var i = p.T - 1, q = p.itens.filter(function (t) { return c[t[0]] >= t[1]; }).length;
-      r.codex.itens += q; r.codex.xp += q * cb.xp_tarefa[i]; r.codex.poder += q * cb.por_tarefa;
+      r.codex.itens += q; if (p.x) { r.codex.extra += q * p.x; return; }
+      r.codex.xp += q * cb.xp_tarefa[i]; r.codex.poder += q * cb.por_tarefa;
       if (q === p.itens.length) { r.codex.paginas++; r.codex.xp += cb.xp_pagina[i]; r.codex.poder += cb.por_pagina; }
     });
-    r.codex.xp = Math.min(cb.xp_teto, Math.round(r.codex.xp * 10) / 10); r.codex.poder = Math.min(cb.teto, Math.round(r.codex.poder * 10) / 10);
+    r.codex.xp = Math.round((Math.min(cb.xp_teto, r.codex.xp) + r.codex.extra) * 10) / 10; r.codex.poder = Math.min(cb.teto, Math.round(r.codex.poder * 10) / 10);
     var v = W.ler('chefes', {}); D.chefes.forEach(function (b) { var n = v[b.id] || 0; var m = W.MARCOS_CHEFE; r.chefes.xp += (n >= m[0]) + (n >= m[1]); r.chefes.poder += +(n >= m[2]); });
     var k = W.ler('bestiario', {}); D.bichos.forEach(function (b) { var n = k[b.id] || 0; r.bestiario.xp += +(n >= W.MARCOS_BICHO[1]); r.bestiario.poder += +(n >= W.MARCOS_BICHO[2]); });
     r.bestiario.xp = Math.min(D.regras.bestiario.teto_xp, r.bestiario.xp); r.bestiario.poder = Math.min(D.regras.bestiario.teto_poder, r.bestiario.poder);
@@ -368,7 +373,7 @@
     [['Bênçãos e morte', 'guia.html#morte', 'bless', 'morrer blessing kibito perda xp'], ['Stamina', 'guia.html#stamina', 'cacadas', 'energia 24 horas recuperar'], ['Barra de ações', 'guia.html#barra', 'personagem', 'condição cura'],
       ['Caçar em grupo', 'guia.html#grupo', 'party', 'time profissão'], ['Faixas de 1 hora (Bands)', 'itens.html#faixas', 'comercio', 'band anel karin ouro fragmento velocidade dano'], ['Liga Z', 'cidade.html#liga', 'liga', 'pvp luta temporada coins medalha troféu ranking'], ['Ultra God', 'reborn.html#10', 'reborn', 'nível 800 depois do reborn 9'], ['Chefes em dupla', 'chefes.html', 'ranking', 'champa furie cell golden freeza buutenks evil janemba parceiro'], ['Poções da barra', 'itens.html#pocoes', '*itens/' + D.pocoes[0].cid, 'poção vida ki senzu'], ['O que vender', 'itens.html#vender', 'moeda', 'ouro npc loot leilão depot'],
       ['Qual caçada rende mais XP', 'cacadas.html#ritmo', 'cacadas', 'melhor mapa por hora abates por minuto upar subir nível'],
-      ['Onde caçar depois do nível 400', 'cacadas.html#ritmo-400', 'cacadas', 'explosion insano xp por hora melhor caçada turles'], ['Onde caçar do nível 600 ao 800', 'cacadas.html#ritmo-600', 'cacadas', 'insano xp por hora ouro por hora melhor caçada elite espacial gamma 1 space soldier granolah'], ['Barra do nível 400', 'magias.html#barra-400', 'personagem', 'explosion ki surge poção condição insano'],
+      ['Onde caçar depois do nível 400', 'cacadas.html#ritmo-400', 'cacadas', 'explosion insano xp por hora melhor caçada turles'], ['Caçadas novas do Codex', 'codex.html#p13', 'centralz', 'extra xp por item pilaf uranai bardock piratas cooler universo 6'], ['Trocar material por Essência', 'oficina.html#trocas', 'forja', 'casca de ovo atadura frasco selo cetro lasca arena essência incomum rara'], ['Onde caçar do nível 600 ao 800', 'cacadas.html#ritmo-600', 'cacadas', 'insano xp por hora ouro por hora melhor caçada elite espacial gamma 1 space soldier granolah'], ['Barra do nível 400', 'magias.html#barra-400', 'personagem', 'explosion ki surge poção condição insano'],
       ['Qual barra de magias usar', 'magias.html#qual-barra', 'personagem', 'conjunto bicho forte muita vida abates por minuto condição'],
       ['Conta VIP e poção de XP', 'bonus-xp.html', 'vip', 'poção dragon coins'], ['Conquistas', 'missoes.html#conquistas', 'diaria', 'título pontos missão'], ['Quem é quem na cidade', 'cidade.html#moradores', 'guilda', 'npc mapa'],
       ['Torneios', 'cidade.html#torneio', 'ranking', 'locutor arena'], ['Treino', 'cidade.html#treino', 'personagem', 'popo habilidade'], ['Casas', 'cidade.html#casas', 'centralz', 'aluguel leilão'], ['Guilda', 'cidade.html#guilda', 'guilda', 'yamcha pontos'],
@@ -378,7 +383,7 @@
     D.bichos.forEach(function (b) { poe('Bichos', b.n, 'bestiario.html#' + b.id, W.bichoImg(b.id, 34), 'Nível ' + b.nv); });
     D.chefes.forEach(function (b) { poe('Chefes', b.n, 'chefes.html#' + b.id, W.chefeImg(b.id, 34), 'Entra no nível ' + b.entra);
       if (b.dupla) poe('Chefes', b.dupla.n, 'chefes.html#' + b.id, W.img('looks/' + b.dupla.look + '.png', 34), 'Faz dupla com ' + b.n + ', nível ' + b.entra); });
-    D.itens.forEach(function (x) { poe('Itens', x.n, 'itens.html#' + x.id, W.itemImg(x.id, 34), x.cx ? 'Codex, página ' + x.cx : x.c, x.c); });
+    D.itens.forEach(function (x) { poe('Itens', x.n, 'itens.html#' + x.id, W.itemImg(x.id, 34), x.cx ? 'Codex, ' + W.cxNome(x.cx) : x.c, x.c); });
     Object.keys(D.magias).forEach(function (g) { D.magias[g].forEach(function (m) { poe('Magias', m.n, 'magias.html#' + m.id, W.img('magias/' + m.id + '.png', 34), g + ', nível ' + m.nv); }); });
     var comLista = {}; Object.keys(D.magias).forEach(function (g) { D.magias[g].forEach(function (m) { comLista[m.id] = 1; }); });
     Object.keys(D.areas).forEach(function (a) { if (!comLista[a]) poe('Magias', D.areas[a].n, 'magias.html#' + a, W.img('magias/' + a + '.png', 34), 'Desenho da área'); });

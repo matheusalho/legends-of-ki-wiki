@@ -5,7 +5,7 @@
   /* preços e bônus da loja de Dragon Coins e do grupo: não estão nos arquivos do jogo, foram lidos na tela */
   var VIP = D.regras.vip, POCOES = D.regras.pocoes_xp, GRUPO = D.regras.grupo;
   var FORCAS = POCOES.map(function (p) { return p.pct; }).filter(function (v, i, l) { return l.indexOf(v) === i; }).sort(function (a, b) { return a - b; });   // +50, +100, +200: só uma poção vale por vez
-  var TETO = { codex: CB.xp_teto, chefes: 2 * D.chefes.length, bestiario: D.regras.bestiario.teto_xp, guilda: D.guilda.bonus_max }, ABATES_XP = W.MARCOS_BICHO[1];
+  var TETO = { codex: W.codexTeto, chefes: 2 * D.chefes.length, bestiario: D.regras.bestiario.teto_xp, guilda: D.guilda.bonus_max }, ABATES_XP = W.MARCOS_BICHO[1];
   var NOMES = { codex: 'Codex', chefes: 'Chefes', bestiario: 'Bestiário', guilda: 'Doações da guilda' }, MARCADOS = ['codex', 'chefes', 'bestiario'];      // a doação da guilda não vem do progresso: a pessoa digita
   var guilda = D.guilda.pocoes.filter(function (p) { return p.id === 'xp'; })[0];
 
@@ -74,9 +74,9 @@
       poe('Poção de XP de +' + v + '%', q.map(function (p, i) { return (i ? '' : p.n.replace('Poção de XP ', '') + ': ') + p.coins + (i ? ' por ' : ' Dragon Coins por ') + p.h + ' h' + (i ? ' na ' + p.n.replace('Poção de XP ', '') : ''); }).join(', ou ').replace(/^Poção de XP: /, '') + (S.pocao ? '. Entra na hora no lugar da de +' + S.pocao + '%, e o tempo que sobrava dela se perde' : ''), { pocao: v }, q.map(function (p) { return p.h + ' h'; }).join(' ou '));
     });
     var pag = D.codex.map(function (p) {                                // página incompleta com mais XP por item que falta
-      var i = p.T - 1, falta = p.itens.filter(function (t) { return !(c[t[0]] >= t[1]); }).length; return { p: p, falta: falta, xp: falta ? Math.round((falta * CB.xp_tarefa[i] + CB.xp_pagina[i]) * 10) / 10 : 0 };
+      var i = p.T - 1, falta = p.itens.filter(function (t) { return !(c[t[0]] >= t[1]); }).length; return { p: p, falta: falta, xp: falta ? Math.round((p.x ? falta * p.x : falta * CB.xp_tarefa[i] + CB.xp_pagina[i]) * 10) / 10 : 0 };
     }).filter(function (x) { return x.falta; }).sort(function (a, b) { return b.xp / b.falta - a.xp / a.falta || a.p.T - b.p.T; })[0];
-    if (pag) poe('<a href="codex.html#p' + pag.p.T + '">Página ' + pag.p.T + ' do Codex</a> completa', (pag.falta === 1 ? 'Falta 1 item' : 'Faltam ' + pag.falta + ' itens') + ', e ela soma +' + W.dec(pag.xp) + '%', { codex: limita('codex', S.codex + pag.xp) }, 'Para sempre');
+    if (pag) poe('<a href="codex.html#p' + pag.p.T + '">' + (pag.p.x ? esc(pag.p.n) + ', no Codex</a>: todos os itens' : 'Página ' + pag.p.T + ' do Codex</a> completa'), (pag.falta === 1 ? 'Falta 1 item' : 'Faltam ' + pag.falta + ' itens') + ', e ela soma +' + W.dec(pag.xp) + '%', { codex: limita('codex', S.codex + pag.xp) }, 'Para sempre');
     var v = W.ler('chefes', {}), alvo = D.chefes.filter(function (b) { return (v[b.id] || 0) < W.MARCOS_CHEFE[1] && (!W.nivel() || b.entra <= W.nivel()); }).map(function (b) { var q = v[b.id] || 0; return { b: b, f: (q < W.MARCOS_CHEFE[0] ? W.MARCOS_CHEFE[0] : W.MARCOS_CHEFE[1]) - q }; }).sort(function (a, b) { return a.f - b.f; })[0];
     if (alvo && S.chefes < TETO.chefes) poe('Mais ' + W.plural(alvo.f, 'vitória', 'vitórias') + ' no <a href="chefes.html#' + alvo.b.id + '">' + esc(alvo.b.n) + '</a>', 'Soma +1% de XP. Ele libera no nível ' + alvo.b.entra, { chefes: S.chefes + 1 }, 'Para sempre');
     var k = W.ler('bestiario', {}), perto = D.bichos.filter(function (b) { return k[b.id] > 0 && k[b.id] < ABATES_XP; }).sort(function (a, b) { return k[b.id] - k[a.id]; })[0], faltaB = ABATES_XP - (perto ? k[perto.id] : 0);
@@ -95,13 +95,13 @@
 
   /* ---------- fontes ---------- */
   function fonte(ic, nome, sub, url) { var f = '<span class="fig" style="--px:36px"><img class="pix" src="' + W.icone(ic) + '" alt=""></span><span>' + nome + (sub ? '<small>' + sub + '</small>' : '') + '</span>'; return url ? '<a class="elo" href="' + url + '">' + f + '</a>' : '<span class="elo">' + f + '</span>'; }
-  var itensCodex = D.codex.reduce(function (s, p) { return s + p.itens.length; }, 0);
+  var itensCodex = D.codex.filter(function (p) { return !p.x; }).reduce(function (s, p) { return s + p.itens.length; }, 0);
   $('#fontes').innerHTML = '<table class="tabela simples fontes"><thead><tr><th>Fonte</th><th>Bônus</th><th class="largo">Como conseguir</th></tr></thead><tbody>' + [
     ['vip', 'Conta VIP', 'Dura ' + VIP.dias + ' dias', null, '+' + VIP.pct + '%', VIP.coins + ' Dragon Coins, na Loja. Vale para todos os personagens da conta. Para testar, o <a href="guia.html#primeiros-minutos">baú do equipamento</a> dá 3 dias de graça, uma vez por conta']
   ].concat(POCOES.map(function (p) {
     return ['comercio', p.n, 'Dura ' + p.h + ' h', null, '+' + p.pct + '%', p.coins + ' Dragon Coins, na Loja' + (p.h > 1 ? '. São ' + W.dec(p.coins / p.h, 0) + ' por hora' : '') + (p.beta ? '. Liberada durante o beta' : '')];
   }), [
-    ['centralz', 'Codex', 'Para sempre', 'codex.html', 'até +' + TETO.codex + '%', 'Entregue os itens. Cada um dá de ' + W.dec(Math.min.apply(null, CB.xp_tarefa)) + '% a ' + W.dec(Math.max.apply(null, CB.xp_tarefa)) + '%, e a página completa dá mais ' + W.dec(Math.min.apply(null, CB.xp_pagina)) + '% a ' + W.dec(Math.max.apply(null, CB.xp_pagina)) + '%. São ' + itensCodex + ' itens em ' + D.codex.length + ' páginas'],
+    ['centralz', 'Codex', 'Para sempre', 'codex.html', 'até +' + W.dec(TETO.codex, 1) + '%', 'Entregue os itens. Cada um dá de ' + W.dec(Math.min.apply(null, CB.xp_tarefa)) + '% a ' + W.dec(Math.max.apply(null, CB.xp_tarefa)) + '%, e a página completa dá mais ' + W.dec(Math.min.apply(null, CB.xp_pagina)) + '% a ' + W.dec(Math.max.apply(null, CB.xp_pagina)) + '%. São ' + itensCodex + ' itens em ' + D.codex.filter(function (p) { return !p.x; }).length + ' páginas, até +' + W.dec(CB.xp_teto) + '%' + D.codex.filter(function (p) { return p.x; }).map(function (p) { return '. Por fora desse limite, <a href="codex.html#p' + p.T + '">' + esc(p.n) + '</a> soma mais ' + W.dec(p.x * p.itens.length, 1) + '%, com ' + p.itens.length + ' itens'; }).join('')],
     ['cyclopedia', 'Bestiário', 'Para sempre', 'bestiario.html', 'até +' + TETO.bestiario + '%', '+1% por bicho com ' + W.n(ABATES_XP) + ' abates'],
     ['ranking', 'Chefes', 'Para sempre', 'chefes.html', 'até +' + TETO.chefes + '%', '+1% com ' + W.MARCOS_CHEFE[0] + ' vitórias no mesmo chefe e mais +1% com ' + W.MARCOS_CHEFE[1] + '. São ' + D.chefes.length + ' chefes'],
     ['party', 'Grupo', 'Enquanto caçam juntos', null, GRUPO.map(function (g) { return '+' + g[1] + '%'; }).join(', '), GRUPO.map(function (g) { return g[0]; }).join(', ').replace(/, (\d+)$/, ' ou $1') + ' profissões diferentes. A XP de cada bicho é dividida entre quem caça junto. A formação completa, com um da frente, Piccolo, Dende e Kaio, dá mais ' + D.regras.formacao_completa + '%'],
